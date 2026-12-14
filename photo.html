@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>사진 올리기</title>
+<style>
+:root{--ink:#191f28;--soft:#f2f4f6;--line:#e5e8eb;--green:#12b76a;--greenbg:#e9f9f1;--greenink:#0b7a4b}
+*{box-sizing:border-box}
+body{margin:0;padding:18px 16px 40px;font:16px/1.5 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;color:var(--ink);background:#fff}
+h1{margin:6px 0 4px;font-size:22px}
+.hint{color:#6b7684;font-size:14px;margin:0 0 18px}
+.row{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+.nm{flex:1;font-weight:700}
+.lb{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--greenbg);color:var(--greenink);font-weight:700;font-size:15px}
+.lb input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:100px}
+.st{font-size:14px;color:#6b7684}
+.big{display:block;width:100%;margin:16px 0;padding:16px;border:2px dashed var(--line);border-radius:16px;background:#fafbfc;text-align:center;font-weight:700;position:relative}
+.big input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:100px}
+#msg{margin-top:14px;font-weight:700;color:var(--greenink);min-height:22px}
+.err{color:#d92d20}
+img.prev{width:64px;height:64px;object-fit:cover;border-radius:10px;background:var(--soft)}
+body.embed{padding:8px 12px 18px}body.embed #hd{display:none}
+body.dark{background:#1b1f23;color:#e8ede9}
+body.dark .hint{color:#9aa5a0}
+body.dark .row{border-color:#2c3238;background:#20252a}
+body.dark .st{color:#9aa5a0}
+body.dark .lb{background:#1f3a2d;color:#7ee2ae}
+body.dark .big{background:#20252a;border-color:#2c3238}
+body.dark #msg{color:#7ee2ae}
+body.embed #esc{display:block}
+#esc{display:none;margin-top:14px;font-size:13px}
+#esc a{color:#0b7a4b;text-decoration:underline}
+</style></head>
+<body>
+<div id="hd"><h1>사진 올리기</h1>
+<p class="hint">사진을 붙일 기록을 고르세요. 사진은 자동으로 줄여서 올라가요.</p></div>
+<div id="list">불러오는 중…</div>
+<div id="msg"></div>
+<div id="esc"></div>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbxmSOqbGJCWJN9dpSdFT-JcBHV7-MsfwP1hOK5q-anr9zDdLcRj4Kv2Q6XIJUQISDgx/exec';
+const BUILD = 'photo-2026-12-14-1200';
+const EMB = new URLSearchParams(location.search).get('embed') === '1';
+if (EMB) { document.body.classList.add('embed'); }
+if (EMB) {
+  const q = new URLSearchParams(location.search); q.delete('embed'); q.delete('dark');
+  document.getElementById('esc').innerHTML = '<a href="photo.html?' + q.toString() + '" target="_blank" rel="noopener">사진 페이지만 따로 열기</a>';
+}
+if (new URLSearchParams(location.search).get('dark') === '1') { document.body.classList.add('dark'); }
+function run(fn, ...args) {
+  const u = API + '?api=1&fn=' + encodeURIComponent(fn) + '&args=' + encodeURIComponent(JSON.stringify(args));
+  return fetch(u).then(r => r.json()).then(j => { if (!j || !j.ok) throw new Error((j && j.error) || 'fail'); return j.data; });
+}
+const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const msg = (t, bad) => { const m = document.getElementById('msg'); m.textContent = t || ''; m.className = bad ? 'err' : ''; };
+function log(s) { try { run('dbg', 'photo.html ' + BUILD + ' ' + s); } catch (e) {} }
+
+function imgOf(b, ms) {
+  return new Promise((ok, no) => {
+    const u = URL.createObjectURL(b), im = new Image();
+    const t = setTimeout(() => { try { URL.revokeObjectURL(u); } catch (e) {} no(new Error('timeout')); }, ms || 10000);
+    im.onload = () => { clearTimeout(t); ok({ im, u }); };
+    im.onerror = () => { clearTimeout(t); try { URL.revokeObjectURL(u); } catch (e) {} no(new Error('decode')); };
+    im.src = u;
+  });
+}
+async function smallJpeg(b, maxBytes) {
+  let out = b, q = .82;
+  for (let i = 0; i < 7; i++) {
+    if (out.size <= maxBytes) return out;
+    q = Math.max(.3, q - .1);
+    let got;
+    try { got = await imgOf(b); } catch (e) { return out; }
+    try {
+      const im = got.im, max = 1280, sc = Math.min(1, max / Math.max(im.width || max, im.height || max));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round((im.width || max) * sc));
+      c.height = Math.max(1, Math.round((im.height || max) * sc));
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      out = await new Promise((ok, no) => c.toBlob(x => x ? ok(x) : no(new Error('blob')), 'image/jpeg', q));
+    } catch (e) { return out; } finally { try { URL.revokeObjectURL(got.u); } catch (e) {} }
+  }
+  return out;
+}
+function toB64(b) {
+  return new Promise((ok, no) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result).split(',')[1] || '');
+    r.onerror = () => no(new Error('read'));
+    r.readAsDataURL(b);
+  });
+}
+async function upload(b) {
+  const blob = await smallJpeg(b, 30000);
+  const b64 = await toB64(blob);
+  if (b64.length > 200000) throw new Error('사진이 너무 커요');
+  const id = await run('photoUpStart');
+  const CH = 4000, n = Math.ceil(b64.length / CH) || 1;
+  for (let i = 0; i < n; i++) {
+    await run('photoUpPut', id, i, b64.slice(i * CH, (i + 1) * CH));
+    msg('사진 올리는 중… ' + Math.round((i + 1) / n * 100) + '%');
+  }
+  const res = await run('photoUpEnd', id, n, 'image/jpeg');
+  if (!res || !res.id) throw new Error('사진을 올리지 못했어요');
+  return res.id;
+}
+
+let MEALS = [];
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+
+async function load() {
+  try {
+    const res = await run('dbLoad');
+    const docs = Array.isArray(res) ? res : (res && res.docs) || [];
+    const now = new Date(), today = iso(now);
+    MEALS = docs.filter(d => d.c === 'meals').map(d => { try { return Object.assign({ id: d.id }, JSON.parse(d.d)); } catch (e) { return null; } }).filter(Boolean)
+      .filter(m => iso(new Date(m.at)) === today).sort((a, b) => a.at - b.at);
+    const want = new URLSearchParams(location.search).get('m');
+    if (want) MEALS = MEALS.filter(m => m.id === want).concat(MEALS.filter(m => m.id !== want));
+    render();
+  } catch (e) { document.getElementById('list').textContent = '불러오지 못했어요: ' + e.message; }
+}
+function render() {
+  const list = document.getElementById('list');
+  if (!MEALS.length) { list.innerHTML = '<div class="row"><span class="nm">오늘 기록이 없어요</span></div>'; return; }
+  list.innerHTML = MEALS.map(m => `<div class="row"><span class="nm">${m.r}${m.ph ? ' <span class="st">· 사진 있음</span>' : ''}</span>
+    <label class="lb">사진 고르기<input type="file" accept="image/*" data-id="${m.id}"></label></div>`).join('');
+}
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (!t || t.type !== 'file' || !t.dataset || !t.dataset.id) return;
+  const f = t.files && t.files[0];
+  const m = MEALS.find(x => x.id === t.dataset.id);
+  if (!f || !m) { msg('사진을 읽지 못했어요', true); return; }
+  log('start ' + f.size + ' ' + f.type + ' meal=' + m.id);
+  try {
+    msg('사진 준비 중…');
+    const fileId = await upload(f);
+    m.ph = fileId;
+    const doc = { r: m.r, at: m.at, star: m.star || 0, memo: m.memo || '', manual: true, ph: fileId };
+    await run('dbSet', 'meals', m.id, JSON.stringify(doc));
+    await run('dbSet', 'photos', rid(), JSON.stringify({ r: m.r, a: fileId, at: Date.now(), m: m.id }));
+    log('done ' + fileId);
+    msg('올렸어요 — ' + m.r);
+    if (EMB && window.parent !== window) { parent.postMessage({ type: 'photo-up', m: m.id }, '*'); render(); return; }
+    const back = document.createElement('a');
+    back.href = '/'; back.textContent = '앱으로 돌아가기';
+    back.style.cssText = 'display:inline-block;margin-top:10px;font-weight:700;color:#0b7a4b';
+    document.getElementById('msg').appendChild(document.createElement('br'));
+    document.getElementById('msg').appendChild(back);
+    render();
+  } catch (err) {
+    log('fail ' + (err && err.message));
+    msg('안 올라갔어요: ' + (err && err.message ? err.message : err), true);
+  }
+});
+load();
+</script>
+</body></html>
