@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-15-0550';
+  const POLL_MS = 15000, BUILD = '2026-12-15-0812';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -1594,7 +1594,7 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
     <div class="setsec" id="vidstWrap" hidden><h3>유튜브 영상 기준 레시피</h3><p class="setsync" id="vidst"></p><p class="hint" id="vidstH"></p></div>
     <div class="setsec"><h3>레시피</h3><p class="setsync" id="rcst">불러오는 중</p><p class="hint" id="rcstH"></p></div>
     <div class="setsec" id="thstWrap" hidden><h3>썸네일 저장</h3><p class="setsync" id="thst"></p><p class="hint" id="thstH"></p></div>
-    <div class="setsec"><h3>화면 판</h3><p class="setsync">2026-12-15-0550</p><p class="hint">폰에 예전 화면이 남아 있는지 확인할 때 써요.</p></div>
+    <div class="setsec"><h3>화면 판</h3><p class="setsync">2026-12-15-0812</p><p class="hint">폰에 예전 화면이 남아 있는지 확인할 때 써요.</p></div>
     <div class="setsec" id="webstWrap" hidden><h3>레시피 사진</h3><p class="setsync" id="webst"></p><p class="hint" id="webstH"></p></div>
     <div class="setsec"><h3>기본 양념</h3><label class="tog"><input type="checkbox" id="basics"><span>기본 양념은 있다고 치기<br><span class="hint">아래에서 초록색으로 고른 양념만 있다고 봐요</span></span></label><div class="bchips" id="bchips"></div></div>
     <div class="setsec"><h3>우리 집 주방</h3><div class="kitb" id="kitb"></div><p class="hint">고른 기구에 맞춰 레시피의 불 세기와 조리 기구 안내가 바뀌어요. 광파오븐이 있으면 오븐·에어프라이어·전자레인지 기능을 모두 쓸 수 있어요.</p></div>
@@ -5224,6 +5224,223 @@ render();
     var d=e.data||{};
     if(d.type==='photo-up'){window.closePS();location.reload()}
   });
+})();
+</script>
+
+<!-- 디자인 아이디어 4·5·6·7·8·9 접목 (2026-12-15)
+     4 유통기한 D-day 색상 / 5 Airbnb 카드 위계 / 6 토스 숫자 타이포·여백
+     7 빈 상태 일러스트+CTA / 8 스켈레톤 로딩 / 9 재료 준비 체크리스트
+     기존 코드·데이터 연동은 건드리지 않는 덧입힘 블록입니다. 이 블록만 지우면 원래대로 돌아갑니다. -->
+<style>
+/* 6. 토스 숫자 타이포·여백: 숫자는 고정폭·굵게, 핵심 숫자는 크게, 섹션 여백 확대 */
+.num,.ltc,.rp-stats b,.iam,.frg b,.rgw b,.shop-progress-top span,.seg4 small,.cui button span{font-variant-numeric:tabular-nums}
+.lt .ltc{font-size:20px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.rp-stats b{font-size:24px;font-weight:800}
+.rp-stats{padding:20px 0;margin-top:22px}
+.iam{font-size:16px;font-weight:700;color:var(--ink)}
+.stepper .num,.step b{font-size:17px;font-weight:800}
+.shop-progress-top b{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.hsec{margin-top:38px}
+.rp-sec{margin-top:34px}
+.irow{min-height:62px}
+.rme .num{font-weight:700;color:var(--ink2)}
+/* 5. Airbnb 카드 위계: 사진 위 배지 왼쪽·하트 오른쪽 고정, 제목 2줄, 메타 한 줄 */
+.hcard{box-shadow:0 1px 2px rgba(25,31,40,.05)}
+.hc-img .rchip{left:12px;top:12px;box-shadow:0 1px 4px rgba(25,31,40,.14)}
+.hc-img .favb.mini{top:10px;right:10px;width:36px;height:36px;min-height:36px}
+.favb{width:38px;height:38px;min-height:38px}
+.favb::after{content:"";position:absolute;inset:-5px}
+.hc-b b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.7em}
+.rrow .favb.row{width:38px;height:38px;min-height:38px}
+.rtx b{font-size:16.5px}
+.card .ct h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* 4. D-day 단계 색상: 지남·당일 빨강 / 1~3일 주황 / 4~7일 노랑 / 여유 초록 / 기한 없음 회색 */
+.d{font-variant-numeric:tabular-nums}
+.d[data-stage=over],.d[data-stage=today]{background:var(--redbg);color:var(--red)}
+.d[data-stage=soon]{background:#FDEBD7;color:#B54708}
+.d[data-stage=week]{background:#FFF4D6;color:#8A6D00}
+.d[data-stage=ok]{background:var(--greenbg);color:var(--greenink)}
+.d[data-stage=none]{background:var(--soft);color:var(--mute2);font-weight:500}
+.frow[data-stage=over] .fsub .u,.frow[data-stage=today] .fsub .u{color:var(--red);font-weight:700}
+.ddlegend{display:flex;flex-wrap:wrap;gap:6px 12px;margin:10px 2px 0;font-size:12px;color:var(--mute)}
+.ddlegend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:1px}
+.ddlegend .s-over i{background:var(--red)}.ddlegend .s-soon i{background:#E08A3C}
+.ddlegend .s-week i{background:#E3B505}.ddlegend .s-ok i{background:var(--greenfill)}
+/* 7. 빈 상태: 큰 아이콘 + 한 줄 + CTA 하나 */
+.empty.enh{display:flex;flex-direction:column;align-items:center;gap:6px;padding:36px 24px;border-radius:22px;line-height:1.55}
+.empty.enh .eico{width:64px;height:64px;border-radius:22px;background:var(--greenbg);color:var(--greenink);display:grid;place-items:center;margin-bottom:6px}
+.empty.enh .eico svg{width:32px;height:32px}
+.empty.enh b{font-size:16.5px;color:var(--ink);letter-spacing:-.02em}
+.empty.enh .ect{margin-top:12px;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:var(--greenfill);color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.empty.enh .ect:active{transform:scale(.98)}
+/* 8. 스켈레톤: 사진 자리 shimmer + 로드 후 부드럽게 */
+.imgwait{position:relative;background:linear-gradient(100deg,#E9ECEF 30%,#F7F8FA 50%,#E9ECEF 70%);background-size:250% 100%;animation:imgshim 1.4s linear infinite}
+.imgwait>img{opacity:0}
+.hc-img img,.rth img,.cill img,.rp-hero img,.mimg img,.lmem img{transition:opacity .45s ease}
+@keyframes imgshim{to{background-position:-250% 0}}
+.skelrows{display:grid;gap:12px;margin-top:24px}
+.skelrows .sk{height:76px;border-radius:20px}
+@media(prefers-reduced-motion:reduce){.imgwait{animation:none}.hc-img img,.rth img,.cill img,.rp-hero img{transition:none}}
+/* 9. 미장플라스: 준비 진행률 크게 + 전부 준비/다시 풀기 */
+.misebar{display:flex;align-items:center;gap:12px;margin:14px 0 4px;padding:14px 16px;border-radius:18px;background:var(--soft)}
+.misebar .mp{font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;min-width:64px}
+.misebar .mt{flex:1;font-size:13.5px;color:var(--mute);line-height:1.45}
+.misebar .mt b{color:var(--ink)}
+.misebar button{flex:none;min-height:42px;padding:0 14px;border:0;border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line)}
+.misebar.done{background:var(--greenbg)}
+.misebar.done .mp{color:var(--greenink)}
+</style>
+<script>
+(function(){
+  'use strict';
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+
+  /* 4. D-day 단계 판정과 배지 색상 (기한 없으면 D-99999 대신 '기한 없음') */
+  function stageOf(txt){
+    txt=String(txt||'').trim();
+    if(/지남/.test(txt)||/^D\+/.test(txt))return'over';
+    if(txt==='D-day'||txt==='오늘'||txt==='오늘까지')return'today';
+    var m=txt.match(/^D-(\d+)$/)||txt.match(/^(\d+)일/);
+    if(m){var d=+m[1];if(d>=9999)return'none';return d<=3?'soon':d<=7?'week':'ok'}
+    if(txt==='–'||txt==='-'||/기한 없음/.test(txt))return'none';
+    return'';
+  }
+  function enhanceBadges(root){
+    $$('.d',root).forEach(function(el){
+      var s=stageOf(el.textContent);
+      if(s==='none'&&/D-\d{4,}/.test(el.textContent))el.textContent='기한 없음';
+      if(s)el.setAttribute('data-stage',s);
+    });
+    $$('.frow',root).forEach(function(row){
+      var b=$('.frg b',row);if(!b)return;
+      var s=stageOf(b.textContent);if(s)row.setAttribute('data-stage',s);
+    });
+    var sum=$('.ftsum',root);
+    if(sum&&!$('.ddlegend',root)){
+      var lg=document.createElement('p');lg.className='ddlegend';
+      lg.innerHTML='<span class="s-over"><i></i>지남·오늘</span><span class="s-soon"><i></i>1~3일</span><span class="s-week"><i></i>4~7일</span><span class="s-ok"><i></i>여유</span>';
+      sum.after(lg);
+    }
+  }
+
+  /* 7. 빈 상태 일러스트+CTA (기존 버튼을 눌러 주는 방식이라 기능은 그대로) */
+  var EICO={
+    fridge:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M6 10h12M9 6.5v1.5M9 13v2"/></svg>',
+    shop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h2l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h7.9a1.6 1.6 0 0 0 1.6-1.3L21 8H7"/><circle cx="10.5" cy="21" r="1"/><circle cx="17.5" cy="21" r="1"/></svg>',
+    log:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>',
+    search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>',
+    pot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 11h16v3a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7z"/><path d="M2.5 11h19M9 7c0-1.6 1.4-1.6 1.4-3.2M14.6 7c0-1.6 1.4-1.6 1.4-3.2"/></svg>'
+  };
+  function clickSel(sel){var el=$(sel);if(el){el.click();return true}return false}
+  function enhanceEmpty(root){
+    $$('.empty',root).forEach(function(el){
+      if(el.classList.contains('enh'))return;
+      var txt=el.textContent.trim();
+      var kind='pot',title=txt,cta='',act=null;
+      if(/재료가 없어요|넣은 재료/.test(txt)){kind='fridge';title='냉장고가 비어 있어요';cta='재료 넣기';
+        act=function(){if(!clickSel('[data-act="sopen"][data-s="addS"]'))clickSel('[data-act="tab"][data-t="fridge"]')};}
+      else if(/장보기/.test(txt)){kind='shop';title='장보기 목록이 비어 있어요';cta='레시피에서 담기';
+        act=function(){clickSel('[data-act="gosearch"]')};}
+      else if(/사진이 없어요|기록/.test(txt)){kind='log';title='아직 기록이 없어요';cta='오늘 추천 보기';
+        act=function(){clickSel('[data-act="tab"][data-t="home"]')};}
+      else if(/찾는 레시피가 없어요|조건에 맞는 레시피가 없어요/.test(txt)){kind='search';title='찾는 레시피가 없어요';cta='검색어 지우기';
+        act=function(){if(!clickSel('[data-act="sclear"]')){var q=$('#sq');if(q){q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));q.focus()}}};}
+      else if(/다 갖춰진 요리가/.test(txt)){kind='pot';title='바로 만들 요리가 아직 없어요';cta='냉장고에 재료 넣기';
+        act=function(){clickSel('[data-act="tab"][data-t="fridge"]')};}
+      else return;
+      el.classList.add('enh');
+      el.innerHTML='<span class="eico" aria-hidden="true">'+EICO[kind]+'</span><b></b><span class="esub"></span>';
+      el.querySelector('b').textContent=title;
+      el.querySelector('.esub').textContent=txt;
+      if(cta&&act){
+        var btn=document.createElement('button');btn.type='button';btn.className='ect';btn.textContent=cta;
+        btn.addEventListener('click',act);el.appendChild(btn);
+      }
+    });
+  }
+
+  /* 8. 사진 스켈레톤: 로드 전 자리 표시, 로드 후 페이드인 */
+  function enhanceImgs(root){
+    $$('.hc-img img,.rth img,.cill img,.rp-hero img,.mimg img,.lmem img',root).forEach(function(img){
+      if(img.dataset.enh)return;img.dataset.enh='1';
+      var box=img.parentElement;if(!box)return;
+      if(img.complete&&img.naturalWidth>0)return;
+      box.classList.add('imgwait');
+      var done=function(){box.classList.remove('imgwait')};
+      img.addEventListener('load',done,{once:true});
+      img.addEventListener('error',done,{once:true});
+      setTimeout(done,8000);
+    });
+  }
+  function bootSkeleton(){
+    var v=document.getElementById('view');
+    if(!v||v.children.length)return;
+    var sk=document.createElement('div');sk.className='skelrows';sk.setAttribute('aria-hidden','true');
+    sk.innerHTML='<span class="sk"></span><span class="sk"></span><span class="sk"></span><span class="sk"></span>';
+    v.appendChild(sk);
+    var mo=new MutationObserver(function(){
+      if(v.querySelector(':scope > :not(.skelrows)')){sk.remove();mo.disconnect()}
+    });
+    mo.observe(v,{childList:true});
+    setTimeout(function(){sk.remove();mo.disconnect()},15000);
+  }
+
+  /* 9. 미장플라스 바: 준비 진행률 + 전부 준비/다시 풀기 (기존 재료 체크를 그대로 사용) */
+  function miseState(sec){
+    var rows=$$('.irow',sec),on=rows.filter(function(r){return r.classList.contains('on')});
+    var missing=rows.filter(function(r){var m=$('.imk',r);return m&&m.classList.contains('n')});
+    return{rows:rows,on:on,missing:missing};
+  }
+  function paintMise(sec){
+    var bar=$('.misebar',sec);if(!bar)return;
+    var st=miseState(sec),tot=st.rows.length,n=st.on.length;
+    var pct=tot?Math.round(n/tot*100):0;
+    $('.mp',bar).textContent=pct+'%';
+    $('.mt',bar).innerHTML=tot&&n===tot
+      ?'<b>재료 준비 끝!</b> 이제 요리 시작을 눌러요.'
+      :'<b>'+n+'/'+tot+' 준비했어요.</b>'+(st.missing.length?' 없는 재료 '+st.missing.length+'개는 장보기로 담을 수 있어요.':' 눌러서 하나씩 준비해요.');
+    bar.classList.toggle('done',!!tot&&n===tot);
+    var btn=$('button',bar);
+    btn.textContent=tot&&n===tot?'다시 풀기':'전부 준비했어요';
+    btn.dataset.mode=tot&&n===tot?'off':'on';
+  }
+  function enhanceMise(root){
+    var sec=$('#rp-ing',root)||(root.id==='rp-ing'?root:null);
+    if(!sec||$('.misebar',sec))return;
+    var rows=$('.irows',sec);if(!rows)return;
+    var bar=document.createElement('div');bar.className='misebar';
+    bar.innerHTML='<span class="mp">0%</span><span class="mt"></span><button type="button"></button>';
+    bar.querySelector('button').addEventListener('click',function(){
+      var mode=this.dataset.mode;
+      miseState(sec).rows.forEach(function(r){
+        var on=r.classList.contains('on');
+        if((mode==='on'&&!on)||(mode==='off'&&on))r.click();
+      });
+      paintMise(sec);
+    });
+    rows.before(bar);
+    sec.addEventListener('click',function(e){
+      if(e.target.closest&&e.target.closest('.irow'))setTimeout(function(){paintMise(sec)},0);
+    });
+    paintMise(sec);
+  }
+
+  function enhance(root){
+    root=root||document;
+    try{enhanceBadges(root)}catch(e){}
+    try{enhanceEmpty(root)}catch(e){}
+    try{enhanceImgs(root)}catch(e){}
+    try{enhanceMise(root)}catch(e){}
+  }
+  var queued=false;
+  function queue(){
+    if(queued)return;queued=true;
+    requestAnimationFrame(function(){queued=false;enhance(document)});
+  }
+  bootSkeleton();
+  enhance(document);
+  new MutationObserver(queue).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 
