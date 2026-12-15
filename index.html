@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-16-0801';
+  const POLL_MS = 15000, BUILD = '2026-12-16-0825';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -1168,9 +1168,11 @@ body.diceon{overflow:hidden}
 .ftx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .ftx b{font-size:16px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ftx b .q{margin-left:4px;font-size:13.5px;font-weight:600;color:var(--mute)}
-.fsub{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden}
+.fsub{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;min-width:0}
 .fsub .loc{flex:none;height:20px;padding:0 7px;border-radius:6px;background:var(--soft);font-size:12px;font-weight:600;line-height:20px}
-.fsub .u{color:var(--warm);font-weight:600}.fsub .pn{overflow:hidden;text-overflow:ellipsis}
+/* 피클 2026-12-16: 날짜가 제 폭보다 좁아져 제품명 위로 겹치던 것 — 날짜는 줄이지 않고, 제품명만 말줄임 */
+.fsub>span:not(.loc):not(.pn){flex:none}
+.fsub .u{color:var(--warm);font-weight:600}.fsub .pn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .fempty{margin-top:24px}
 .fhint{margin:18px 4px 0;font-size:13px;color:var(--mute);line-height:1.6}
 .fe-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
@@ -1644,7 +1646,7 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
     <div class="setsec" id="vidstWrap" hidden><h3>유튜브 영상 기준 레시피</h3><p class="setsync" id="vidst"></p><p class="hint" id="vidstH"></p></div>
     <div class="setsec"><h3>레시피</h3><p class="setsync" id="rcst">불러오는 중</p><p class="hint" id="rcstH"></p></div>
     <div class="setsec" id="thstWrap" hidden><h3>썸네일 저장</h3><p class="setsync" id="thst"></p><p class="hint" id="thstH"></p></div>
-    <div class="setsec"><h3>화면 판</h3><p class="setsync">2026-12-16-0801</p><p class="hint">폰에 예전 화면이 남아 있는지 확인할 때 써요.</p></div>
+    <div class="setsec"><h3>화면 판</h3><p class="setsync">2026-12-16-0825</p><p class="hint">폰에 예전 화면이 남아 있는지 확인할 때 써요.</p></div>
     <div class="setsec" id="webstWrap" hidden><h3>레시피 사진</h3><p class="setsync" id="webst"></p><p class="hint" id="webstH"></p></div>
     <div class="setsec"><h3>기본 양념</h3><label class="tog"><input type="checkbox" id="basics"><span>기본 양념은 있다고 치기<br><span class="hint">아래에서 초록색으로 고른 양념만 있다고 봐요</span></span></label><div class="bchips" id="bchips"></div></div>
     <div class="setsec"><h3>우리 집 주방</h3><div class="kitb" id="kitb"></div><p class="hint">고른 기구에 맞춰 레시피의 불 세기와 조리 기구 안내가 바뀌어요. 광파오븐이 있으면 오븐·에어프라이어·전자레인지 기능을 모두 쓸 수 있어요.</p></div>
@@ -5214,9 +5216,30 @@ function cvCats(names){
   if(!CV_KNOWN){CV_KNOWN=new Set();CATS.forEach(c=>c[1].forEach(y=>CV_KNOWN.add(canon(y))))}
   names.forEach(n=>{const c=String(n||'').trim();if(c.length<2||c==='물')return;const k=canon(c);if(CV_KNOWN.has(k))return;CV_KNOWN.add(k);const g=cvGuess(c);(CATS[g]||CATS[9])[1].push(c)})}
 
+/* 피클 2026-12-16: 시트 병합을 O(n²)에서 O(n)으로 — 예전에는 행마다 R.find/some으로 4,000개를 훑었다.
+   이름·링크 키 Map을 한 번만 만들고, 고르는 규칙은 R.find와 똑같이 둔다:
+   R 순서에서 가장 앞선 행 하나, 이름 찾기는 tmp가 아닌 행, cvAdd의 중복 확인은 _gone이 아닌 행. */
+const RIDX={n:new Map(),l:new Map(),pos:new WeakMap(),len:-1,on:0};
+function ridxPush(m,k,r){let b=m.get(k);if(!b){b=[];m.set(k,b)}if(b.indexOf(r)<0)b.push(r)}
+function ridxBuild(){
+  RIDX.n.clear();RIDX.l.clear();RIDX.pos=new WeakMap();
+  for(let i=0;i<R.length;i++){const r=R[i];if(!r)continue;RIDX.pos.set(r,i);
+    if(r.n){const k=cvKey(r.n);if(k)ridxPush(RIDX.n,k,r)}
+    if(r.lnk){const l=lkeyOf(r.lnk);if(l)ridxPush(RIDX.l,l,r)}}
+  RIDX.len=R.length;RIDX.on=1;
+}
+function ridxAdd(r){RIDX.pos.set(r,RIDX.len);RIDX.len++;if(r.n){const k=cvKey(r.n);if(k)ridxPush(RIDX.n,k,r)}if(r.lnk){const l=lkeyOf(r.lnk);if(l)ridxPush(RIDX.l,l,r)}}
+function ridxTouch(r){if(r.n){const k=cvKey(r.n);if(k)ridxPush(RIDX.n,k,r)}if(r.lnk){const l=lkeyOf(r.lnk);if(l)ridxPush(RIDX.l,l,r)}}
+function ridxFirst(b,t){if(!b)return null;let best=null,bp=Infinity;
+  for(let i=0;i<b.length;i++){const r=b[i];if(!r||!t(r))continue;const p=RIDX.pos.get(r),v=p===undefined?Infinity:p;if(v<bp){best=r;bp=v}}
+  return best}
+function ridxReady(){if(!RIDX.on||RIDX.len!==R.length)ridxBuild()}
+function rowByLink(lk){ridxReady();return ridxFirst(RIDX.l.get(lk),r=>!r.tmp&&r.lnk&&lkeyOf(r.lnk)===lk)}
+function rowByName(k){ridxReady();return ridxFirst(RIDX.n.get(k),r=>!r.tmp&&cvKey(r.n)===k)}
+function rowByNameAlive(k){ridxReady();return !!ridxFirst(RIDX.n.get(k),r=>!r._gone&&cvKey(r.n)===k)}
 function cvAdd(x){
   const name=cvTitle(x.title).slice(0,60);if(!name)return null;
-  const k=cvKey(name);if(!k||SHEET_KEYS.has(k)||R.some(r=>r&&!r._gone&&cvKey(r.n)===k))return null;
+  const k=cvKey(name);if(!k||SHEET_KEYS.has(k)||rowByNameAlive(k))return null;
   const ingTxt=String(x.ing||'').replace(/달걀/g,'계란').replace(/^\s*재료\s*[:：]\s*/,'');
   const a=cvItems(ingTxt).map(it=>cvItem(it)).map(([n,v])=>[n.slice(0,40),v.slice(0,40)]).filter(([n])=>n);
   const need=[],base=[];
@@ -5229,13 +5252,13 @@ function cvAdd(x){
   const r={id:R.length,n:name,rawn:String(x.title||''),t:cvTime(x.steps,st.length),kit:0,s:[],need:need.slice(0,16),base:base.slice(0,12),steps:[st[0]],ty:dtypeOf(name),c:cvCui(name,a),yt:{ch:x.author||plat||'직접 추가',q:name+' 레시피'},lnk:link,plat:plat,lk:+x.likes||0,sheet:1,hot:String((x&&(x.author||x.ch||x.source||x.src))||'').indexOf('핫한')>=0?1:0};
   ingFixAll1(r);
   const q=new Set(r.need.map(v=>canon(v)));const m=[];for(let i=1;i<=12;i++)if((SEASON[i]||[]).some(v=>q.has(canon(v))))m.push(i);r.s=m.length&&m.length<=6?m:[];
-  R.push(r);SHEET_KEYS.add(k);DETAIL[name]={a:a,s:st};cvCats(r.need.concat(r.base));return r}
+  R.push(r);ridxAdd(r);SHEET_KEYS.add(k);DETAIL[name]={a:a,s:st};cvCats(r.need.concat(r.base));return r}
 function thSheet(){R.forEach(r=>{if(r&&r.rawn&&TH[r.rawn]&&!TH[r.n])TH[r.n]=TH[r.rawn]})}
 function cvSheetMerge(x){
   const name=cvTitle(x.title).slice(0,60);if(!name)return null;
   const lk=lkeyOf(x.link||'');
-  let ex=lk?R.find(r=>r&&!r.tmp&&r.lnk&&lkeyOf(r.lnk)===lk):null;
-  if(!ex){const k=cvKey(name);ex=R.find(r=>r&&!r.tmp&&cvKey(r.n)===k);if(ex&&(+x.likes||0)<=(+ex.lk||0))return null}
+  let ex=lk?rowByLink(lk):null;
+  if(!ex){const k=cvKey(name);ex=rowByName(k);if(ex&&(+x.likes||0)<=(+ex.lk||0))return null}
   if(!ex)return cvAdd(x);
   ex.n=name;ex.rawn=String(x.title||ex.rawn||'');ex.lnk=String(x.link||ex.lnk||'');
   ex.lk=+x.likes||ex.lk||0;ex.hot=String(x.author||x.ch||x.source||'').indexOf('핫한')>=0?1:0;
@@ -5247,6 +5270,7 @@ function cvSheetMerge(x){
   if(st.length){ex.steps=[st[0]];DETAIL[name]=Object.assign(DETAIL[name]||{a:a,s:st},{a:a.length?a:(DETAIL[name]||{}).a||[],s:st})}
   ex._gone=0;ex.hidden=0;
   if(x.thumb)TH[name]=String(x.thumb);
+  ridxTouch(ex);
   return ex;
 }
 function sheetApply(rows,noRender){let n=0;(rows||[]).slice().sort((x,y)=>(+y.likes||0)-(+x.likes||0)).forEach(x=>{try{if(cvSheetMerge(x))n++}catch(e){console.warn('시트 레시피 건너뜀',x&&x.title,e)}});try{applyCats()}catch(e){}if(n&&!noRender){thSheet();try{render()}catch(e){}}return n}
