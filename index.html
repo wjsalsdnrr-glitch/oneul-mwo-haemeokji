@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-16-0742';
+  const POLL_MS = 15000, BUILD = '2026-12-16-0745';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -1634,7 +1634,7 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
     <div class="setsec" id="vidstWrap" hidden><h3>유튜브 영상 기준 레시피</h3><p class="setsync" id="vidst"></p><p class="hint" id="vidstH"></p></div>
     <div class="setsec"><h3>레시피</h3><p class="setsync" id="rcst">불러오는 중</p><p class="hint" id="rcstH"></p></div>
     <div class="setsec" id="thstWrap" hidden><h3>썸네일 저장</h3><p class="setsync" id="thst"></p><p class="hint" id="thstH"></p></div>
-    <div class="setsec"><h3>화면 판</h3><p class="setsync">2026-12-16-0742</p><p class="hint">폰에 예전 화면이 남아 있는지 확인할 때 써요.</p></div>
+    <div class="setsec"><h3>화면 판</h3><p class="setsync">2026-12-16-0745</p><p class="hint">폰에 예전 화면이 남아 있는지 확인할 때 써요.</p></div>
     <div class="setsec" id="webstWrap" hidden><h3>레시피 사진</h3><p class="setsync" id="webst"></p><p class="hint" id="webstH"></p></div>
     <div class="setsec"><h3>기본 양념</h3><label class="tog"><input type="checkbox" id="basics"><span>기본 양념은 있다고 치기<br><span class="hint">아래에서 초록색으로 고른 양념만 있다고 봐요</span></span></label><div class="bchips" id="bchips"></div></div>
     <div class="setsec"><h3>우리 집 주방</h3><div class="kitb" id="kitb"></div><p class="hint">고른 기구에 맞춰 레시피의 불 세기와 조리 기구 안내가 바뀌어요. 광파오븐이 있으면 오븐·에어프라이어·전자레인지 기능을 모두 쓸 수 있어요.</p></div>
@@ -5695,6 +5695,8 @@ ul.shop li.just .shopck{animation:mCkPop .45s var(--spring)}
 .tcard:has(.tmain.run) .tring::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--greenfill);animation:mRing 2.4s ease-out infinite;pointer-events:none}
 @keyframes mPulseD{0%,100%{box-shadow:0 0 0 0 rgba(194,83,58,.4)}55%{box-shadow:0 0 0 5px rgba(194,83,58,0)}}
 .d[data-stage=today]{animation:mPulseD 2.6s ease-in-out infinite}
+/* 숫자 카운트업: 폭이 흔들리지 않게 */
+#foot,.spill span,#view .lt .ltc{font-variant-numeric:tabular-nums}
 /* 갱신 상태 한 줄 (화면을 막지 않음) */
 .rcpill{position:fixed;left:50%;bottom:calc(88px + var(--sb));transform:translate(-50%,8px);z-index:60;padding:6px 13px;border-radius:999px;background:rgba(34,26,22,.82);color:#fff;font-size:12.5px;font-weight:600;letter-spacing:-.01em;pointer-events:none;opacity:0;transition:opacity .3s,transform .35s var(--out);white-space:nowrap}
 .rcpill{visibility:hidden}
@@ -5759,6 +5761,39 @@ try{new MutationObserver(queue).observe(document.body,{childList:true,subtree:tr
 window.addEventListener('load',function(){setTimeout(scan,60)});
 setTimeout(scan,120);
 
+/* ---- 12. 숫자 카운트업 (레시피·냉장고 개수): 첫 그림은 그대로, 갱신될 때만 ---- */
+var NUMRE=/[\d,]+(?=\s*개)/;
+var numState={}, quietAt=0;
+function fmtN2(n){try{return Math.round(n).toLocaleString('ko-KR')}catch(e){return String(Math.round(n))}}
+function numEl(kind){
+  if(kind==='foot')return document.getElementById('foot');
+  if(kind==='spill')return document.querySelector('#view .spill span');
+  if(kind==='fridge')return document.querySelector('#view .lt .ltc');
+  return null;
+}
+function numTick(el,from,to,done){
+  var m=(el.textContent||'').match(NUMRE);if(!m){if(done)done();return}
+  var i=m.index,len=m[0].length,head=el.textContent.slice(0,i),tail=el.textContent.slice(i+len);
+  var t0=performance.now(),ms=620;
+  var step=function(now){
+    var p=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-p,3);
+    el.textContent=head+fmtN2(from+(to-from)*e)+tail;
+    if(p<1)requestAnimationFrame(step);else{el.textContent=head+fmtN2(to)+tail;if(done)done()}
+  };
+  requestAnimationFrame(step);
+}
+function numSync(kind){
+  var el=numEl(kind);if(!el)return;
+  var m=(el.textContent||'').match(NUMRE);if(!m)return;
+  var v=+(m[0].replace(/,/g,''));
+  var s0=numState[kind];
+  if(!s0){numState[kind]={v:v,anim:false};return}   /* 첫 그림은 애니메이션 없이 최종값 */
+  if(s0.anim||s0.v===v)return;                       /* 도는 중이면 건드리지 않는다 */
+  var from=s0.v;s0.v=v;
+  if(reduce()||hidden()||(performance.now()-quietAt)<800)return; /* 탭 전환·스크롤 직후엔 생략 */
+  s0.anim=true;numTick(el,from,v,function(){s0.anim=false});
+}
+function numAll(){numSync('foot');numSync('spill');numSync('fridge')}
 /* ---- 10. 컨페티: (a) 완성했어요 (b) 재료 100% (c) 장보기 전부 체크 ---- */
 function burst(x,y,n){
   if(reduce())return;
@@ -5820,6 +5855,7 @@ function decorate(root){
     l.insertBefore(sp,l.firstChild);
   }
 }
+window.addEventListener('scroll',function(){quietAt=performance.now()},{passive:true});
 document.addEventListener('click',function(e){
   var t=e.target;if(!t||!t.closest)return;
   if(t.closest('[data-act="ckdone"]')){burst(e.clientX,e.clientY,30)}
@@ -5834,10 +5870,11 @@ document.addEventListener('click',function(e){
       }
     },30);
   }
+  if(t.closest('[data-act="tab"]')||t.closest('[data-act="sopen"]'))quietAt=performance.now();
   if(t.closest('.irow')||t.closest('.misebar'))setTimeout(checkMise,90);
   if(t.closest('input[data-act="tick"]'))setTimeout(checkShop,90);
 },true);
-try{new MutationObserver(function(){decorate(document)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+var moTick=false;try{new MutationObserver(function(){decorate(document);if(moTick)return;moTick=true;requestAnimationFrame(function(){moTick=false;try{numAll()}catch(e){}}) }).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
 decorate(document);
 })();
 </script>
