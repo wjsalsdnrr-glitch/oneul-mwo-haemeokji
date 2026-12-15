@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-16-0749';
+  const POLL_MS = 15000, BUILD = '2026-12-16-0751';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -267,7 +267,10 @@
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);overflow:hidden}
 html.nointro #intro{display:none}
 #intro .intro-in{position:relative;z-index:1;text-align:center;padding:0 24px}
-#intro .intro-hi{margin:0;font-family:Gaegu,"Jua","Comic Sans MS",cursive;font-size:clamp(44px,12vw,60px);font-weight:400;letter-spacing:0;line-height:1.1;min-height:1.1em;color:var(--ink);opacity:0;animation:introIn 1.6s cubic-bezier(.22,.8,.26,1) .25s forwards}
+#intro .intro-hi{margin:0;font-family:Gaegu,"Jua","Comic Sans MS",cursive;font-size:clamp(44px,12vw,60px);font-weight:400;letter-spacing:0;line-height:1.1;min-height:1.1em;color:var(--ink);opacity:0;animation:introIn 1.6s cubic-bezier(.22,.8,.26,1) .55s forwards}
+#intro .intro-pig{width:clamp(120px,34vw,160px);height:auto;display:block;margin:0 auto 10px;-webkit-mask-image:radial-gradient(circle at 50% 46%,#000 60%,transparent 76%);mask-image:radial-gradient(circle at 50% 46%,#000 60%,transparent 76%);opacity:0;animation:introPig 1s cubic-bezier(.22,.8,.26,1) .35s forwards,introFloat 3.6s ease-in-out 1.2s infinite alternate}
+@keyframes introPig{from{opacity:0;transform:scale(.92) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes introFloat{from{transform:translateY(0)}to{transform:translateY(-4px)}}
 #intro .intro-line{display:block;width:0;height:2px;margin:16px auto 0;border-radius:2px;background:var(--greenfill);animation:introLine .9s cubic-bezier(.22,.8,.26,1) 1.5s forwards}
 #intro .intro-sub{margin:14px 0 0;font-size:13px;letter-spacing:.02em;color:var(--mute);opacity:0;animation:introFade .8s ease 1.9s forwards}
 #intro::before{content:"";position:absolute;left:50%;top:50%;width:min(78vw,520px);height:min(78vw,520px);margin:calc(min(78vw,520px) / -2) 0 0 calc(min(78vw,520px) / -2);border-radius:50%;background:radial-gradient(circle,rgba(194,83,58,.12),rgba(194,83,58,0) 62%);opacity:0;animation:introGlow 3.4s ease-out .2s forwards;pointer-events:none}
@@ -279,7 +282,7 @@ html.nointro #intro{display:none}
 @keyframes introHome{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 html.intro-home #view{animation:introHome .7s cubic-bezier(.22,1,.36,1) both}
 @media(prefers-reduced-motion:reduce){
- #intro .intro-hi,#intro .intro-line,#intro .intro-sub,#intro::before{animation:none;opacity:1}
+ #intro .intro-pig,#intro .intro-hi,#intro .intro-line,#intro .intro-sub,#intro::before{animation:none;opacity:1}
  #intro .intro-line{width:40px}
  #intro.out{transform:none;transition:opacity .3s}
  html.intro-home #view{animation:none}
@@ -287,6 +290,7 @@ html.intro-home #view{animation:introHome .7s cubic-bezier(.22,1,.36,1) both}
 </style>
 <script>try{if(sessionStorage.getItem('intro-v1'))document.documentElement.classList.add('nointro');else sessionStorage.setItem('intro-v1','1')}catch(e){}</script>
 <title>오늘 뭐 해먹지</title>
+<link rel="preload" as="image" href="intro-pig.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -1591,7 +1595,7 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
 .lcal .lcell.ph .dn{background:rgba(255,255,255,.92)}
 </style></head>
 <body>
-<div id="intro" aria-hidden="true"><div class="intro-in"><p class="intro-hi">Hi, Donna</p><i class="intro-line"></i><p class="intro-sub">오늘 뭐 해먹지</p></div></div>
+<div id="intro" aria-hidden="true"><div class="intro-in"><img class="intro-pig" src="intro-pig.png" alt="" aria-hidden="true" decoding="async"><p class="intro-hi">Hi, Donna</p><i class="intro-line"></i><p class="intro-sub">오늘 뭐 해먹지</p></div></div>
 <header class="topnav" id="topnav"><div class="tn-in"><span class="tn-l" id="tnL"></span><b class="tn-t" id="tnT">오늘 뭐 해먹지</b><span class="tn-r" id="tnR"></span></div></header>
 <main id="main"><div id="view"></div><p class="foot" id="foot"></p></main>
 <nav class="tabbar" id="tabbar" aria-label="주요 화면"><span class="tb-ind" id="tbInd" aria-hidden="true"></span><div class="tb-btns" id="tbBtns" role="tablist"></div></nav>
@@ -1636,7 +1640,7 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
     <div class="setsec" id="vidstWrap" hidden><h3>유튜브 영상 기준 레시피</h3><p class="setsync" id="vidst"></p><p class="hint" id="vidstH"></p></div>
     <div class="setsec"><h3>레시피</h3><p class="setsync" id="rcst">불러오는 중</p><p class="hint" id="rcstH"></p></div>
     <div class="setsec" id="thstWrap" hidden><h3>썸네일 저장</h3><p class="setsync" id="thst"></p><p class="hint" id="thstH"></p></div>
-    <div class="setsec"><h3>화면 판</h3><p class="setsync">2026-12-16-0749</p><p class="hint">폰에 예전 화면이 남아 있는지 확인할 때 써요.</p></div>
+    <div class="setsec"><h3>화면 판</h3><p class="setsync">2026-12-16-0751</p><p class="hint">폰에 예전 화면이 남아 있는지 확인할 때 써요.</p></div>
     <div class="setsec" id="webstWrap" hidden><h3>레시피 사진</h3><p class="setsync" id="webst"></p><p class="hint" id="webstH"></p></div>
     <div class="setsec"><h3>기본 양념</h3><label class="tog"><input type="checkbox" id="basics"><span>기본 양념은 있다고 치기<br><span class="hint">아래에서 초록색으로 고른 양념만 있다고 봐요</span></span></label><div class="bchips" id="bchips"></div></div>
     <div class="setsec"><h3>우리 집 주방</h3><div class="kitb" id="kitb"></div><p class="hint">고른 기구에 맞춰 레시피의 불 세기와 조리 기구 안내가 바뀌어요. 광파오븐이 있으면 오븐·에어프라이어·전자레인지 기능을 모두 쓸 수 있어요.</p></div>
