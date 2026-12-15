@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-16-0736';
+  const POLL_MS = 15000, BUILD = '2026-12-16-0742';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -1634,7 +1634,7 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
     <div class="setsec" id="vidstWrap" hidden><h3>유튜브 영상 기준 레시피</h3><p class="setsync" id="vidst"></p><p class="hint" id="vidstH"></p></div>
     <div class="setsec"><h3>레시피</h3><p class="setsync" id="rcst">불러오는 중</p><p class="hint" id="rcstH"></p></div>
     <div class="setsec" id="thstWrap" hidden><h3>썸네일 저장</h3><p class="setsync" id="thst"></p><p class="hint" id="thstH"></p></div>
-    <div class="setsec"><h3>화면 판</h3><p class="setsync">2026-12-16-0736</p><p class="hint">폰에 예전 화면이 남아 있는지 확인할 때 써요.</p></div>
+    <div class="setsec"><h3>화면 판</h3><p class="setsync">2026-12-16-0742</p><p class="hint">폰에 예전 화면이 남아 있는지 확인할 때 써요.</p></div>
     <div class="setsec" id="webstWrap" hidden><h3>레시피 사진</h3><p class="setsync" id="webst"></p><p class="hint" id="webstH"></p></div>
     <div class="setsec"><h3>기본 양념</h3><label class="tog"><input type="checkbox" id="basics"><span>기본 양념은 있다고 치기<br><span class="hint">아래에서 초록색으로 고른 양념만 있다고 봐요</span></span></label><div class="bchips" id="bchips"></div></div>
     <div class="setsec"><h3>우리 집 주방</h3><div class="kitb" id="kitb"></div><p class="hint">고른 기구에 맞춰 레시피의 불 세기와 조리 기구 안내가 바뀌어요. 광파오븐이 있으면 오븐·에어프라이어·전자레인지 기능을 모두 쓸 수 있어요.</p></div>
@@ -5697,7 +5697,8 @@ ul.shop li.just .shopck{animation:mCkPop .45s var(--spring)}
 .d[data-stage=today]{animation:mPulseD 2.6s ease-in-out infinite}
 /* 갱신 상태 한 줄 (화면을 막지 않음) */
 .rcpill{position:fixed;left:50%;bottom:calc(88px + var(--sb));transform:translate(-50%,8px);z-index:60;padding:6px 13px;border-radius:999px;background:rgba(34,26,22,.82);color:#fff;font-size:12.5px;font-weight:600;letter-spacing:-.01em;pointer-events:none;opacity:0;transition:opacity .3s,transform .35s var(--out);white-space:nowrap}
-.rcpill.on{opacity:1;transform:translate(-50%,0)}
+.rcpill{visibility:hidden}
+.rcpill.on{opacity:1;transform:translate(-50%,0);visibility:visible}
 html.pg .rcpill{bottom:calc(104px + var(--sb))}
 @media(prefers-reduced-motion:reduce){
  .mconf{display:none}
@@ -5848,13 +5849,16 @@ decorate(document);
 .cimg{aspect-ratio:16/10;height:auto;object-fit:cover;object-position:center 42%}
 .hc-img{aspect-ratio:16/10;height:auto;min-height:150px}
 .cill.w{aspect-ratio:16/10;height:auto}
-.rp-hero{height:auto;aspect-ratio:16/10;min-height:240px;max-height:52vh}
+.rp-hero{width:100%;height:auto;aspect-ratio:16/10;min-height:240px;max-height:52vh}
 .hc-img img,.cimg,.rth img,.mimg img,.lph img,.cill.w img,.rp-hero img,.lpics img,.lmem img,.diceimg img{object-fit:cover;object-position:center 42%}
 .hc-img::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(60,30,15,.17),rgba(60,30,15,0) 46%);pointer-events:none}
 .card:has(.cimg)::before{content:"";position:absolute;left:0;right:0;top:0;height:66px;border-radius:22px 22px 0 0;background:linear-gradient(180deg,rgba(60,30,15,.18),rgba(60,30,15,0));pointer-events:none}
 /* 켄번즈는 홈 추천 첫 카드에만, 아주 느리게 */
 @keyframes mKen{from{transform:scale(1)}to{transform:scale(1.03)}}
 #hcar .hcard:first-child .hc-img img{animation:mBlurIn .45s var(--out) both,mKen 18s ease-out .5s both}
+/* 상태 알약: 안쪽 .ss/.sl 이 하단 시트 규칙(.ss{position:absolute})에 먹혀 글자가 사라지던 것 */
+.lt-b .sync .sl,.lt-b .sync .ss{position:static;transform:none;left:auto;right:auto;bottom:auto;max-width:none;max-height:none;display:inline;margin:0;padding:0;background:none;box-shadow:none;border-radius:0;overflow:visible;transition:none;white-space:nowrap}
+.lt-b .sync .sl{display:none}
 /* 사진 위 하트·배지 여백 */
 .hc-img .rchip{left:12px;top:12px}
 .hc-img .favb.mini{top:10px;right:10px}
