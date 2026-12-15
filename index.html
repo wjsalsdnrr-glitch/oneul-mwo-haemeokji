@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-16-0745';
+  const POLL_MS = 15000, BUILD = '2026-12-16-0749';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -1634,7 +1634,7 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
     <div class="setsec" id="vidstWrap" hidden><h3>유튜브 영상 기준 레시피</h3><p class="setsync" id="vidst"></p><p class="hint" id="vidstH"></p></div>
     <div class="setsec"><h3>레시피</h3><p class="setsync" id="rcst">불러오는 중</p><p class="hint" id="rcstH"></p></div>
     <div class="setsec" id="thstWrap" hidden><h3>썸네일 저장</h3><p class="setsync" id="thst"></p><p class="hint" id="thstH"></p></div>
-    <div class="setsec"><h3>화면 판</h3><p class="setsync">2026-12-16-0745</p><p class="hint">폰에 예전 화면이 남아 있는지 확인할 때 써요.</p></div>
+    <div class="setsec"><h3>화면 판</h3><p class="setsync">2026-12-16-0749</p><p class="hint">폰에 예전 화면이 남아 있는지 확인할 때 써요.</p></div>
     <div class="setsec" id="webstWrap" hidden><h3>레시피 사진</h3><p class="setsync" id="webst"></p><p class="hint" id="webstH"></p></div>
     <div class="setsec"><h3>기본 양념</h3><label class="tog"><input type="checkbox" id="basics"><span>기본 양념은 있다고 치기<br><span class="hint">아래에서 초록색으로 고른 양념만 있다고 봐요</span></span></label><div class="bchips" id="bchips"></div></div>
     <div class="setsec"><h3>우리 집 주방</h3><div class="kitb" id="kitb"></div><p class="hint">고른 기구에 맞춰 레시피의 불 세기와 조리 기구 안내가 바뀌어요. 광파오븐이 있으면 오븐·에어프라이어·전자레인지 기능을 모두 쓸 수 있어요.</p></div>
@@ -5791,7 +5791,10 @@ function numSync(kind){
   if(s0.anim||s0.v===v)return;                       /* 도는 중이면 건드리지 않는다 */
   var from=s0.v;s0.v=v;
   if(reduce()||hidden()||(performance.now()-quietAt)<800)return; /* 탭 전환·스크롤 직후엔 생략 */
-  s0.anim=true;numTick(el,from,v,function(){s0.anim=false});
+  s0.anim=true;
+  var m2=(el.textContent||'').match(NUMRE);                 /* 최종값이 한 프레임 보이지 않게 시작값으로 되돌린다 */
+  if(m2)el.textContent=el.textContent.slice(0,m2.index)+fmtN2(from)+el.textContent.slice(m2.index+m2[0].length);
+  numTick(el,from,v,function(){s0.anim=false});
 }
 function numAll(){numSync('foot');numSync('spill');numSync('fridge')}
 /* ---- 10. 컨페티: (a) 완성했어요 (b) 재료 100% (c) 장보기 전부 체크 ---- */
@@ -5874,7 +5877,7 @@ document.addEventListener('click',function(e){
   if(t.closest('.irow')||t.closest('.misebar'))setTimeout(checkMise,90);
   if(t.closest('input[data-act="tick"]'))setTimeout(checkShop,90);
 },true);
-var moTick=false;try{new MutationObserver(function(){decorate(document);if(moTick)return;moTick=true;requestAnimationFrame(function(){moTick=false;try{numAll()}catch(e){}}) }).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
+var moTick=false;try{new MutationObserver(function(){decorate(document);if(moTick)return;moTick=true;try{numAll()}catch(e){}requestAnimationFrame(function(){moTick=false})}).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
 decorate(document);
 })();
 </script>
