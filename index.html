@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-15-1240';
+  const POLL_MS = 15000, BUILD = '2026-12-15-1312';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -3639,7 +3639,7 @@ const PRE={
  saved:{t:'우리가 저장한 레시피',f:o=>!!(o.r.ai&&!o.r.tmp),s:()=>0}};
 function allScored(){hs();const U=urgentMap();const ex=exSet();
   return R.filter(r=>!r.tmp&&!r.hidden&&!isEx(r,ex)).map(r=>{const a=an(r);a.use=r.need.filter(x=>U.has(canon(x))&&U.get(canon(x)).d>=0).map(x=>({n:U.get(canon(x)).p.n,d:U.get(canon(x)).d})).sort((p,q)=>p.d-q.d);return{r,a}})}
-const sActive=()=>!!(RMODE!=='all'||SQ.trim()||SF.t||SF.have!=='all'||SF.pre||st.cuisine!=='전체'||st.dtype!=='전체'||HOTMODE);
+const sActive=()=>!!(RMODE!=='all'||SQ.trim()||SF.t||SF.have!=='all'||SF.pre||st.cuisine!=='전체'||st.dtype!=='전체'||HOTMODE||FAVMODE);
 function sResults(){const A=allScored();const terms=SQ.trim().split(/\s+/).map(t=>N(t).toLowerCase()).filter(Boolean);
   let L=A;if(HOTMODE)L=L.filter(o=>o.r.hot);if(RMODE==='season')L=L.filter(o=>o.r.s.includes(st.month));
   if(SF.pre&&PRE[SF.pre])L=L.filter(PRE[SF.pre].f);
@@ -3671,7 +3671,7 @@ function sresHTML(){
   }
   const pre=SF.pre&&PRE[SF.pre]?`<span class="exc pre">${PRE[SF.pre].t}<button data-act="sf" data-k="pre" data-v="" aria-label="${PRE[SF.pre].t} 해제">×</button></span>`:'';
   return cuiRow(S.byC)+`<p class="scount" aria-live="polite">${pre}<b>${S.list.length}</b>개 레시피${S.terms.length?` · “${esc(SQ.trim())}”`:''}</p>`
-    +gridHTML(S.list,S.terms.length?'찾는 레시피가 없어요. 다른 이름이나 재료로 찾아보거나, AI 셰프에게 물어보세요.':'조건에 맞는 레시피가 없어요. 조건을 하나씩 풀어 보세요.');
+    +gridHTML(S.list,FAVMODE&&!S.list.length?'찜한 레시피가 아직 없어요. 마음에 드는 레시피의 하트를 눌러 두면 여기에 모여요.':S.terms.length?'찾는 레시피가 없어요. 다른 이름이나 재료로 찾아보거나, AI 셰프에게 물어보세요.':'조건에 맞는 레시피가 없어요. 조건을 하나씩 풀어 보세요.');
 }
 function exBox(){const ex=st.exclude||[];return `<details class="sex" id="sex"${ex.length||SEX_OPEN?' open':''}><summary>빼고 싶은 재료 <small>${ex.length?`${ex.length}개 · 모든 추천에서 빠져요`:'싫어하거나 알레르기 있는 재료'}</small></summary>
   <div class="exr">${ex.map((x,i)=>`<span class="exc">${esc(x)}<button data-act="exdel" data-k="${i}" aria-label="${esc(x)} 다시 보기">×</button></span>`).join('')||'<span class="hint">아직 없어요</span>'}</div>
