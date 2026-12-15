@@ -267,17 +267,17 @@
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);overflow:hidden}
 html.nointro #intro{display:none}
 #intro .intro-in{position:relative;z-index:1;text-align:center;padding:0 24px}
-#intro .intro-hi{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:clamp(40px,11vw,52px);font-weight:400;letter-spacing:.02em;color:var(--ink);opacity:0;animation:introIn 1.1s cubic-bezier(.22,.8,.26,1) .12s forwards}
-#intro .intro-line{display:block;width:0;height:2px;margin:18px auto 0;border-radius:2px;background:var(--greenfill);animation:introLine .9s cubic-bezier(.22,.8,.26,1) .85s forwards}
-#intro .intro-sub{margin:14px 0 0;font-size:13px;letter-spacing:.02em;color:var(--mute);opacity:0;animation:introFade .8s ease .95s forwards}
-#intro::before{content:"";position:absolute;left:50%;top:50%;width:min(78vw,520px);height:min(78vw,520px);margin:calc(min(78vw,520px) / -2) 0 0 calc(min(78vw,520px) / -2);border-radius:50%;background:radial-gradient(circle,rgba(194,83,58,.12),rgba(194,83,58,0) 62%);opacity:0;animation:introGlow 3s ease-out .2s forwards;pointer-events:none}
-@keyframes introIn{from{opacity:0;filter:blur(24px);letter-spacing:.18em}to{opacity:1;filter:blur(0);letter-spacing:.02em}}
+#intro .intro-hi{margin:0;font-family:Gaegu,"Jua","Comic Sans MS",cursive;font-size:clamp(44px,12vw,60px);font-weight:400;letter-spacing:0;line-height:1.1;min-height:1.1em;color:var(--ink);opacity:0;animation:introIn 1.6s cubic-bezier(.22,.8,.26,1) .25s forwards}
+#intro .intro-line{display:block;width:0;height:2px;margin:16px auto 0;border-radius:2px;background:var(--greenfill);animation:introLine .9s cubic-bezier(.22,.8,.26,1) 1.5s forwards}
+#intro .intro-sub{margin:14px 0 0;font-size:13px;letter-spacing:.02em;color:var(--mute);opacity:0;animation:introFade .8s ease 1.9s forwards}
+#intro::before{content:"";position:absolute;left:50%;top:50%;width:min(78vw,520px);height:min(78vw,520px);margin:calc(min(78vw,520px) / -2) 0 0 calc(min(78vw,520px) / -2);border-radius:50%;background:radial-gradient(circle,rgba(194,83,58,.12),rgba(194,83,58,0) 62%);opacity:0;animation:introGlow 3.4s ease-out .2s forwards;pointer-events:none}
+@keyframes introIn{from{opacity:0;filter:blur(24px)}to{opacity:1;filter:blur(0)}}
 @keyframes introLine{to{width:40px}}
 @keyframes introFade{to{opacity:1}}
 @keyframes introGlow{to{opacity:1;transform:scale(1.06)}}
-#intro.out{opacity:0;transform:scale(1.03);transition:opacity .55s var(--out),transform .55s var(--out);pointer-events:none}
+#intro.out{opacity:0;transform:scale(1.03);transition:opacity .7s var(--out),transform .7s var(--out);pointer-events:none}
 @keyframes introHome{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-html.intro-home #view{animation:introHome .6s cubic-bezier(.22,1,.36,1) both}
+html.intro-home #view{animation:introHome .7s cubic-bezier(.22,1,.36,1) both}
 @media(prefers-reduced-motion:reduce){
  #intro .intro-hi,#intro .intro-line,#intro .intro-sub,#intro::before{animation:none;opacity:1}
  #intro .intro-line{width:40px}
@@ -287,6 +287,8 @@ html.intro-home #view{animation:introHome .6s cubic-bezier(.22,1,.36,1) both}
 </style>
 <script>try{if(sessionStorage.getItem('intro-v1'))document.documentElement.classList.add('nointro');else sessionStorage.setItem('intro-v1','1')}catch(e){}</script>
 <title>오늘 뭐 해먹지</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -5716,7 +5718,7 @@ html.pg .rcpill{bottom:calc(104px + var(--sb))}
   var root=document.documentElement;
   if(root.classList.contains('nointro')){try{el.remove()}catch(e){};return}
   var rm=false;try{rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
-  var t1=rm?900:1900, t2=t1+(rm?300:560);
+  var t1=rm?1200:3400, t2=t1+(rm?300:700);
   setTimeout(function(){try{el.classList.add('out');root.classList.add('intro-home')}catch(e){}},t1);
   setTimeout(function(){try{el.remove()}catch(e){};root.classList.remove('intro-home')},t2+40);
 })();
