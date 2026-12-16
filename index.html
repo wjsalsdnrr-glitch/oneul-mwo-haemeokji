@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-17-0745';
+  const POLL_MS = 15000, BUILD = '2026-12-17-0752';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -304,6 +304,10 @@ ul.shop li .sh-links{display:flex;flex-wrap:wrap;gap:5px;padding-left:34px}
 ul.shop li .sh-links a{font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--cream2,#F4ECE1);color:var(--ink2,#4A3E36);text-decoration:none;border:1px solid var(--line);min-height:26px;display:inline-flex;align-items:center;line-height:1}
 ul.shop li .sh-links a:active{transform:scale(.96)}
 .sh-done-bar{margin:14px 0 4px}
+
+/* 피클: 돌림판 기호 칩 */
+.dicechips.dicetaste{margin-top:-6px;margin-bottom:12px;gap:5px}
+.dicechips.dicetaste button{font-size:11.5px;padding:5px 9px;min-height:28px}
 </style>
 <script>try{if(sessionStorage.getItem('intro-v1'))document.documentElement.classList.add('nointro');else sessionStorage.setItem('intro-v1','1')}catch(e){}</script>
 <title>오늘 뭐 해먹지</title>
@@ -4761,15 +4765,40 @@ function homeHTML(L0){
   if(alm.length&&H.alm)h+=`<section class="hsec" aria-labelledby="h-alm"><div class="hh"><h2 id="h-alm">한두 개만 더 있으면</h2></div><div class="rlist">${alm.map(rrow).join('')}<button class="rmore" data-act="rmode" data-m="few">${L0.almost.length}개 모두 보기</button></div></section>`;
   return h+(H.ai?aiBox():'');
 }
-let DICEOV=null,DICEMODE=DICEPREF,DICER=null,DICET=0;
-function dicePool(m){const A=allScored();return m==='now'?A.filter(o=>!o.a.miss.length):m==='quick'?A.filter(o=>o.r.t<=15):m==='fav'?A.filter(o=>isFav(o.r.n)):A}
+let DICEOV=null,DICEMODE=DICEPREF,DICETASTE='',DICER=null,DICET=0;
+const DICE_TASTES=[
+  ['','전체 기호'],
+  ['spicy','🌶️ 매운거'],
+  ['soup','🍲 국물'],
+  ['noodle','🍜 면'],
+  ['rice','🍚 밥'],
+  ['meat','🥩 고기'],
+  ['seafood','🐟 해산물'],
+  ['light','🥗 가볍게'],
+  ['sweet','🍰 달달·간식']
+];
+function matchTaste(r,t){
+  if(!t)return true;
+  const txt=(r.n+' '+(r.need||[]).join(' ')+' '+(r.opt||[]).join(' ')).toLowerCase();
+  const nm=r.n.toLowerCase(), cat=(r.k||'');
+  if(t==='spicy')return /매운|매콤|얼큰|칼칼|불닭|청양|땡초|마라|고추장|떡볶이|짬뽕|제육|닭발|아구찜|육개장|김치찌개|쭈꾸미|낙지볶음|비빔면/.test(txt);
+  if(t==='soup')return cat==='국물'||/국|탕|찌개|전골|수프|라면|우동|국수|짬뽕|샤브|어묵탕|미역국|된장|육개장|순두부|부대찌개|감자탕|갈비탕|칼국수/.test(nm);
+  if(t==='noodle')return cat==='면'||/면|국수|파스타|스파게티|우동|라면|짜장|짬뽕|소바|냉면|칼국수|당면|쌀국수|라멘|페투치네|리조또/.test(nm)||/파스타면|스파게티면|우동면|소면|중화면|당면/.test(txt);
+  if(t==='rice')return cat==='밥'||/밥|볶음밥|덮밥|비빔밥|김밥|유부초밥|리조또|죽|오니기리|삼각김밥|솥밥|국밥|주먹밥|카레/.test(nm);
+  if(t==='meat')return /삼겹살|소고기|돼지고기|돼지|닭|목살|차돌|갈비|불고기|제육|오리|베이컨|소시지|돈까스|스테이크|대패|항정|안심|등심|차슈/.test(txt);
+  if(t==='seafood')return /새우|오징어|연어|참치|고등어|조개|홍합|바지락|굴|문어|낙지|쭈꾸미|꽃게|명태|어묵|생선|갈치|꽁치|전복|꼬막|방어|바지락/.test(txt);
+  if(t==='light')return /샐러드|포케|월남쌈|그릭|오이|양배추|두부|연두부|달걀찜|계란찜|브로콜리|무침|냉채|곤약/.test(nm)||(r.t<=20&&/두부|샐러드|닭가슴살|방울토마토|오이/.test(txt));
+  if(t==='sweet')return cat==='디저트'||/케이크|쿠키|빵|머랭|탕후루|빙수|딸기|초코|푸딩|마시멜로|팬케이크|와플|프렌치토스트|맛탕|고구마/.test(nm);
+  return true;
+}
+function dicePool(m,t){const A=allScored();const p=m==='now'?A.filter(o=>!o.a.miss.length):m==='quick'?A.filter(o=>o.r.t<=15):m==='fav'?A.filter(o=>isFav(o.r.n)):A;return t?p.filter(o=>matchTaste(o.r,t)):p}
 const diceStart=()=>DICEPREF==='fav'&&!FAV.size?'all':DICEPREF;
-function diceDom(){if(DICEOV)return DICEOV;const d=document.createElement('div');d.className='diceov';d.hidden=true;d.innerHTML=`<div class="dicecard" role="dialog" aria-modal="true" aria-labelledby="diceh"><p class="dt" id="diceh">오늘 뭐 먹지?</p><div class="dicechips" role="group" aria-label="뽑을 범위"><button data-act="dicemode" data-m="now" aria-pressed="true">바로 가능</button><button data-act="dicemode" data-m="quick" aria-pressed="false">15분 이내</button><button data-act="dicemode" data-m="all" aria-pressed="false">전체</button><button data-act="dicemode" data-m="fav" aria-pressed="false">찜한 것</button></div><div class="dicename" id="dicename" aria-live="polite">…</div><div class="dicemeta" id="dicemeta"></div><div class="diceimg" id="diceimg" hidden></div><div class="dicebtns"><button data-act="dicedraw">다시 뽑기</button><button class="pri" data-act="dicego" disabled>레시피 보기</button></div><button class="dicex" data-act="diceclose" aria-label="닫기">✕</button></div>`;d.addEventListener('click',e=>{if(e.target===d)diceClose()});document.body.appendChild(d);DICEOV=d;return d}
-function diceOpen(){const d=diceDom();DICEMODE=diceStart();d.querySelectorAll('[data-act=dicemode]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.m===DICEMODE)));d.hidden=false;document.body.classList.add('diceon');diceRoll()}
+function diceDom(){if(DICEOV)return DICEOV;const d=document.createElement('div');d.className='diceov';d.hidden=true;d.innerHTML=`<div class="dicecard" role="dialog" aria-modal="true" aria-labelledby="diceh"><p class="dt" id="diceh">오늘 뭐 먹지?</p><div class="dicechips" role="group" aria-label="뽑을 범위"><button data-act="dicemode" data-m="now" aria-pressed="true">바로 가능</button><button data-act="dicemode" data-m="quick" aria-pressed="false">15분 이내</button><button data-act="dicemode" data-m="all" aria-pressed="false">전체</button><button data-act="dicemode" data-m="fav" aria-pressed="false">찜한 것</button></div><div class="dicechips dicetaste" role="group" aria-label="땡기는 기호">${DICE_TASTES.map(([k,lb])=>`<button data-act="dicetaste" data-t="${k}" aria-pressed="${k===''}">`+lb+`</button>`).join('')}</div><div class="dicename" id="dicename" aria-live="polite">…</div><div class="dicemeta" id="dicemeta"></div><div class="diceimg" id="diceimg" hidden></div><div class="dicebtns"><button data-act="dicedraw">다시 뽑기</button><button class="pri" data-act="dicego" disabled>레시피 보기</button></div><button class="dicex" data-act="diceclose" aria-label="닫기">✕</button></div>`;d.addEventListener('click',e=>{if(e.target===d)diceClose()});document.body.appendChild(d);DICEOV=d;return d}
+function diceOpen(){const d=diceDom();DICEMODE=diceStart();DICETASTE='';d.querySelectorAll('[data-act=dicemode]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.m===DICEMODE)));d.querySelectorAll('[data-act=dicetaste]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.t===DICETASTE)));d.hidden=false;document.body.classList.add('diceon');diceRoll()}
 function diceClose(){if(!DICEOV)return;clearTimeout(DICET);DICEOV.hidden=true;document.body.classList.remove('diceon')}
 function diceRoll(){const d=diceDom(),nEl=d.querySelector('#dicename'),mEl=d.querySelector('#dicemeta'),iEl=d.querySelector('#diceimg'),gEl=d.querySelector('[data-act=dicego],[data-act=open]');
-  const pool=dicePool(DICEMODE);gEl.disabled=true;gEl.dataset.act='dicego';delete gEl.dataset.i;gEl.textContent='레시피 보기';iEl.hidden=true;iEl.innerHTML='';mEl.textContent='';
-  if(!pool.length){nEl.classList.remove('rolling');nEl.textContent='후보가 없어요';mEl.textContent='범위를 바꿔 보세요';return}
+  const pool=dicePool(DICEMODE,DICETASTE);gEl.disabled=true;gEl.dataset.act='dicego';delete gEl.dataset.i;gEl.textContent='레시피 보기';iEl.hidden=true;iEl.innerHTML='';mEl.textContent='';
+  if(!pool.length){nEl.classList.remove('rolling');nEl.textContent='후보가 없어요';mEl.textContent='범위나 기호를 바꿔 보세요';return}
   DICER=pool[Math.floor(Math.random()*pool.length)];
   const settle=()=>{const o=DICER,r=o.r;nEl.classList.remove('rolling');nEl.textContent=r.n;
     mEl.textContent=r.t+'분 · '+r.c+' · '+(!o.a.miss.length?'재료 다 있어요':'재료 '+Math.round(mp(o)*100)+'%');
@@ -5090,7 +5119,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
   if(a==='diceclose'||a==='open')diceClose();
   else if(a==='dicedraw'){e.preventDefault();clearTimeout(DICET);diceRoll()}
-  else if(a==='dicemode'){DICEMODE=t.dataset.m;DICEOV.querySelectorAll('[data-act=dicemode]').forEach(x=>x.setAttribute('aria-pressed',String(x===t)));clearTimeout(DICET);diceRoll()}
+  else if(a==='dicemode'){DICEMODE=t.dataset.m;DICEOV.querySelectorAll('[data-act=dicemode]').forEach(x=>x.setAttribute('aria-pressed',String(x===t)));clearTimeout(DICET);diceRoll()} else if(a==='dicetaste'){DICETASTE=t.dataset.t;DICEOV.querySelectorAll('[data-act=dicetaste]').forEach(x=>x.setAttribute('aria-pressed',String(x===t)));clearTimeout(DICET);diceRoll()}
 },true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&DICEOV&&!DICEOV.hidden)diceClose()});
 
