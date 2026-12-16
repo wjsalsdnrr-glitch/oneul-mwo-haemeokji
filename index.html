@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-16-1158';
+  const POLL_MS = 15000, BUILD = '2026-12-16-1331';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -5135,7 +5135,8 @@ let WEB_TODO=[],WEBIMG=(()=>{try{return JSON.parse(localStorage.getItem('webimg-
 function fmtV(n){n=+n||0;return n>=1e8?(n/1e8).toFixed(1).replace(/\.0$/,'')+'억회':n>=1e4?Math.round(n/1e4)+'만회':n.toLocaleString()+'회'}
 let TH={},TH_S={k:'wait',saved:0,total:0};
 function thUrl(u,w){return /^d:/.test(u)?'https:/\/lh3.googleusercontent.com/d/'+u.slice(2)+'='+w:u}
-function wGet(r){const th=TH[r.n];if(th)return[thUrl(th,'w600'),thUrl(th,'w1400'),r.plat||'인스타그램',r.lnk||'',1];const v=VREC[r.n];const t=v&&v.th&&v.th[0];if(t&&t[0])return[t[0],t[1]||t[0],t[2]||v.ch||'유튜브',t[3]||'',1];const f=fFind(r);if(f&&f[5])return[f[5],f[5],'식품의약품안전처','',1];return WEBIMG[r.n]||null}
+const CLEAN_TH={"그릭요거트 딥소스":"thumbs/01.webp","돼지고기 김치볶음":"thumbs/02.webp","매콤 어묵볶음":"thumbs/03.webp","땡초무침":"thumbs/04.webp","바삭한 삼겹살":"thumbs/05.webp","통삼겹 김치전":"thumbs/06.webp","냉라면":"thumbs/07.webp","계란죽":"thumbs/08.webp","돼지고기 볶음라면":"thumbs/09.webp","삼겹살 찍어 먹는 소스":"thumbs/10.webp","김치 돼지고기 라면":"thumbs/11.webp","삼겹살 김치 치즈 볶음밥":"thumbs/12.webp","김치볶음":"thumbs/13.webp","새우팽이볶음밥":"thumbs/14.webp","딸기 마시멜로":"thumbs/15.webp","새우로제파스타":"thumbs/16.webp","딸기 머랭롤":"thumbs/17.webp","오니기리":"thumbs/18.webp","얼음 귤 탕후루":"thumbs/19.webp","시장 떡볶이":"thumbs/20.webp","치즈고구마":"thumbs/21.webp","매운돼지갈비찜":"thumbs/22.webp","고구마맛탕":"thumbs/23.webp","샤브샤브":"thumbs/24.webp","동치미":"thumbs/25.webp","아코디언포테이토":"thumbs/26.webp","소고기팝타르트":"thumbs/27.webp","로디드감자수프":"thumbs/28.webp","레몬 케이크":"thumbs/29.webp","까망베르와 프로슈토 퍼프 페이스트리 별":"thumbs/30.webp","라바시 버거 랩":"thumbs/31.webp","스시 타코":"thumbs/32.webp","고기보트 치즈버거":"thumbs/33.webp","로제신라면":"thumbs/34.webp","짜조":"thumbs/35.webp","신라면":"thumbs/36.webp","치킨카츠카레라멘":"thumbs/37.webp","불닭 맥앤치즈":"thumbs/38.webp","수박빙수":"thumbs/39.webp","연어솥밥":"thumbs/40.webp","버터 계란 치즈밥":"thumbs/41.webp","베이컨 치즈 소시지":"thumbs/42.webp","불닭리조또삼각김밥":"thumbs/43.webp","크리스피 스시 핫도그":"thumbs/44.webp","새우페투치네알프레도":"thumbs/45.webp","불닭볶음면쿠지라이식":"thumbs/46.webp","차가운토마토파스타":"thumbs/47.webp","치즈계란토스트":"thumbs/48.webp","마늘치즈감자":"thumbs/49.webp","딸기우유":"thumbs/50.webp"};
+function wGet(r){if(CLEAN_TH[r.n])return[CLEAN_TH[r.n],CLEAN_TH[r.n],'직접 제작','',1];const th=TH[r.n];if(th)return[thUrl(th,'w600'),thUrl(th,'w1400'),r.plat||'인스타그램',r.lnk||'',1];const v=VREC[r.n];const t=v&&v.th&&v.th[0];if(t&&t[0])return[t[0],t[1]||t[0],t[2]||v.ch||'유튜브',t[3]||'',1];const f=fFind(r);if(f&&f[5])return[f[5],f[5],'식품의약품안전처','',1];return WEBIMG[r.n]||null}
 function wImg(r,big){const w=wGet(r);if(!w)return ill(r);
   return `<img src="${esc(big?w[1]:w[0])}" data-wi="${r.id}" data-th="${esc(big?w[0]:w[1])}" alt="" loading="lazy" referrerpolicy="no-referrer" decoding="async">`}
 function wCred(r){const w=wGet(r);if(!w)return'';
