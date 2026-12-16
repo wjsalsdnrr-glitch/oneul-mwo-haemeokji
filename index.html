@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-16-1025';
+  const POLL_MS = 15000, BUILD = '2026-12-16-1031';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -1225,6 +1225,11 @@ body.diceon{overflow:hidden}
 .setsec h3{margin:0 0 10px;font-size:15px;font-weight:700;color:var(--ink)}
 .setsec .sex{border-top:0;padding:0}
 .setsec label.tog{margin-top:0}
+/* 설정 4종 (2026-12-16) — 기본값과 달라진 섹션 표시·정렬 한 줄 */
+.setsec.chg h3::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--greenfill);margin-left:7px;vertical-align:2px}
+.setsec .setrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.setsec .setrow .setsync{flex:1;min-width:0}
+.setsec .setrow .lnk{min-height:0;padding:4px 2px}
 
 .ov{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;padding:0;background:rgba(120,60,30,.36);-webkit-backdrop-filter:none;backdrop-filter:none}
 .ov.on{display:flex;animation:fade .35s var(--sheet)}
@@ -1646,11 +1651,15 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
     <div class="setsec" id="vidstWrap" hidden><h3>유튜브 영상 기준 레시피</h3><p class="setsync" id="vidst"></p><p class="hint" id="vidstH"></p></div>
     <div class="setsec"><h3>레시피</h3><p class="setsync" id="rcst">불러오는 중</p><p class="hint" id="rcstH"></p></div>
     <div class="setsec" id="thstWrap" hidden><h3>썸네일 저장</h3><p class="setsync" id="thst"></p><p class="hint" id="thstH"></p></div>
-    <div class="setsec"><h3>화면 판</h3><p class="setsync">2026-12-16-1003</p><p class="hint">폰에 예전 화면이 남아 있는지 확인할 때 써요.</p></div>
+    <div class="setsec"><h3>화면 판</h3><p class="setsync" id="bld">2026-12-16-1031</p><p class="hint">폰에 예전 화면이 남아 있는지 확인할 때 써요.</p></div>
     <div class="setsec" id="webstWrap" hidden><h3>레시피 사진</h3><p class="setsync" id="webst"></p><p class="hint" id="webstH"></p></div>
     <div class="setsec"><h3>기본 양념</h3><label class="tog"><input type="checkbox" id="basics"><span>기본 양념은 있다고 치기<br><span class="hint">아래에서 초록색으로 고른 양념만 있다고 봐요</span></span></label><div class="bchips" id="bchips"></div></div>
     <div class="setsec"><h3>우리 집 주방</h3><div class="kitb" id="kitb"></div><p class="hint">고른 기구에 맞춰 레시피의 불 세기와 조리 기구 안내가 바뀌어요. 광파오븐이 있으면 오븐·에어프라이어·전자레인지 기능을 모두 쓸 수 있어요.</p></div>
     <div class="setsec"><h3>글자 크기</h3><div class="seg" id="fsz" role="group" aria-label="글자 크기"></div><p class="hint">주방에서 폰을 멀리 두고 볼 때 크게 해 보세요. 이 기기에만 적용돼요.</p></div>
+    <div class="setsec" id="urgsec"><h3>임박 기준</h3><div class="seg" id="urgd" role="group" aria-label="임박 기준"></div><p class="hint">며칠 남으면 미리 알릴지 정해요. 이 기준 안이면 노랗게, 하루 남으면 빨갛게 보여요. 가족 모두 같은 기준을 써요.</p></div>
+    <div class="setsec" id="homesec"><h3>홈에 보일 것</h3><div class="kitb" id="homeb"></div><p class="hint">첫 화면에 보일 줄을 골라요. 레시피 검색은 늘 있어요. 가족 모두 같게 보여요.</p></div>
+    <div class="setsec" id="psortsec"><h3>레시피 정렬</h3><div class="setrow"><p class="setsync" id="psortnow">지금: 재료 많은 순</p><button class="lnk" type="button" data-act="sortreset">기본으로 되돌리기</button></div><p class="hint">레시피 탭에서 고른 정렬로 다음에 열어요. 이 기기에만 적용돼요.</p></div>
+    <div class="setsec" id="dicesec"><h3>돌림판 후보</h3><div class="seg" id="dicesd" role="group" aria-label="돌림판 후보"></div><p class="hint">돌림판을 열 때 이 범위로 시작해요. 돌림판 안에서 바꾸면 그 판에서만 바뀌어요. 이 기기에만 적용돼요.</p></div>
     <div class="setsec" id="exwrap"></div>
   </div>
  </section>
@@ -3545,6 +3554,27 @@ if(!Array.isArray(BON))BON=BASIC_DEF.slice();
 const BASICC=new Set();
 function setBasics(list,remote){BON=BASIC_UI.filter(b=>list.includes(b));BASICC.clear();BON.forEach(b=>BASICC.add(canon(b)));if(BON.includes('전분'))BASICC.add(canon('전분물'));try{localStorage.setItem('basicsOn',JSON.stringify(BON))}catch(e){}}
 setBasics(BON);
+/* 피클: 설정 4종 (2026-12-16) — 임박 기준·홈에 보일 것(가족 공유), 레시피 정렬·돌림판 후보(이 기기) */
+const URGD=[2,3,5,7],URGDEF=3;
+let URG=URGDEF;
+try{const u=+localStorage.getItem('urgD');if(URGD.includes(u))URG=u}catch(e){}
+const IMMD=()=>URG;
+function setUrg(n){URG=URGD.includes(+n)?+n:URGDEF;try{localStorage.setItem('urgD',String(URG))}catch(e){}}
+const HOMEUI=[['hello','인사·날짜'],['dice','돌림판'],['pick','오늘 저녁 추천'],['soon','곧 기한이 끝나요'],['now','바로 만들 수 있어요'],['alm','한두 개만 더 있으면'],['ns','이달 제철'],['ai','AI 셰프']];
+const HOMEDEF=Object.fromEntries(HOMEUI.map(([k])=>[k,true]));
+const homeNorm=o=>{const r=Object.assign({},HOMEDEF);if(o&&typeof o==='object')HOMEUI.forEach(([k])=>{if(o[k]===true||o[k]===false)r[k]=o[k]});return r};
+let HOMES=homeNorm(null);
+try{HOMES=homeNorm(JSON.parse(localStorage.getItem('homeSet')||'null'))}catch(e){}
+function setHome(o){HOMES=homeNorm(o);try{localStorage.setItem('homeSet',JSON.stringify(HOMES))}catch(e){}}
+const PSORTD=[['match','재료 많은 순'],['time','빠른 순'],['rate','별점 순']],PSORTDEF='match';
+let PSORT=PSORTDEF;
+try{const s=localStorage.getItem('psort');if(PSORTD.some(([v])=>v===s))PSORT=s}catch(e){}
+function setPSort(v){PSORT=PSORTD.some(([x])=>x===v)?v:PSORTDEF;SF.sort=PSORT;try{localStorage.setItem('psort',PSORT)}catch(e){}}
+const DICEPD=[['all','전체'],['now','바로 가능'],['fav','찜한 것']],DICEPDEF='all';
+let DICEPREF=DICEPDEF;
+try{const dp=localStorage.getItem('dicePref');if(DICEPD.some(([v])=>v===dp))DICEPREF=dp}catch(e){}
+function setDicePref(v){DICEPREF=DICEPD.some(([x])=>x===v)?v:DICEPDEF;try{localStorage.setItem('dicePref',DICEPREF)}catch(e){}}
+const setChg=(id,on)=>{const s=document.getElementById(id);if(s)s.classList.toggle('chg',!!on)};
 const SG=new Set(['참기름','올리브유','굴소스','마요네즈','두반장','버터','고추기름','트러플오일','스모크파프리카','페퍼론치노','가쓰오부시','간장','소금','설탕','꿀','깨','들기름','맛술','식초','후추','고춧가루','전분','머스타드','고추장','된장','춘장','액젓','카레가루','치킨스톡','올리고당']);
 const SGK=new Map();CATS.slice(10,12).flatMap(c=>c[1]).forEach(x=>{const k=canon(x);const t=gens(x).find(g=>SG.has(g));if(t){if(!SGK.has(t))SGK.set(t,[]);SGK.get(t).push(k)}});
 const has=x=>{const k=canon(x);if(haveSet.has(k)||(st.basics&&BASICC.has(k)))return true;const t=gens(x).find(g=>SG.has(g));return !!t&&(haveSet.has(t)||(st.basics&&BASICC.has(t))||(SGK.get(t)||[]).some(v=>haveSet.has(v)))};
@@ -3556,10 +3586,10 @@ function left(p){
   return{d:Math.round((Date.parse(p.add||TODAY)+days*864e5-Date.parse(TODAY))/864e5),est:true};
 }
 const dlab=d=>d<0?`${-d}일 지남`:d===0?'D-day':`D-${d}`;
-const dcls=d=>d<=1?'r':d<=3?'y':'g';
+const dcls=d=>d<=1?'r':d<=IMMD()?'y':'g';
 const badge=p=>{const l=left(p);return `<span class="d ${dcls(l.d)}">${dlab(l.d)}</span>`};
 const lc=p=>p.loc==='냉동'?'<span class="lc">냉동</span>':p.loc==='실온'?'<span class="lc room">실온</span>':'';
-const urgentMap=()=>{const m=new Map();st.pantry.forEach(p=>{const l=left(p);if(l.d<=3)gens(p.n).forEach(g=>{if(!m.has(g)||m.get(g).d>l.d)m.set(g,{p,d:l.d})})});return m};
+const urgentMap=()=>{const m=new Map();st.pantry.forEach(p=>{const l=left(p);if(l.d<=IMMD())gens(p.n).forEach(g=>{if(!m.has(g)||m.get(g).d>l.d)m.set(g,{p,d:l.d})})});return m};
 const CNTU='개|알|마리|모|캔|봉지|봉|팩|공기';
 const PACKY=/\d+\s*(구|입|개입|알|판)|판$|묶음|박스|대용량|번들/;
 function needCnt(v){v=String(v||'');if(/약간|조금|적당|취향|선택/.test(v)&&!/\d/.test(v))return null;
@@ -3667,7 +3697,7 @@ function renderQuick(){
   const qc=document.getElementById('qcnt');if(qc)qc.textContent=q?`${shown}개 찾음`:`${total.toLocaleString()}종`;
 }
  
-let SQ='',SEX_OPEN=false;const SF={t:0,have:'all',sort:'match',pre:''};
+let SQ='',SEX_OPEN=false;const SF={t:0,have:'all',sort:PSORT,pre:''};
 function rix(r){const key=r.need.length+'|'+r.base.length+'|'+((DETAIL[r.n]||{}).a||[]).length;if(r._ix&&r._ix.k===key)return r._ix;
   const names=[...r.need,...r.base,...((DETAIL[r.n]||{}).a||[]).map(x=>String(x[0]).replace(/\(.*?\)/g,'').split(/ 또는 |\+|·|,/)[0].trim())].filter(Boolean);
   const ings=new Set();names.forEach(x=>gens(x).forEach(g=>ings.add(g)));
@@ -4453,7 +4483,7 @@ document.addEventListener('click',async e=>{
   if(act==='rm'){const it=st.pantry[k];const go=()=>{if(it)P.del(it);st.sample=false;render()};const ch=b.closest('.chip');if(ch&&!reduce()){ch.style.maxWidth=ch.offsetWidth+'px';ch.classList.add('out');b.disabled=true;setTimeout(go,250)}else go()}
   else if(act==='addq'){JUST.add(canon(b.dataset.n));LASTQ={k:canon(b.dataset.n),t:Date.now()};addPantry([b.dataset.n]);toast(`${b.dataset.n} 넣었어요`);render()}
   else if(act==='tab'){goTab(b.dataset.t)}
-  else if(act==='sf'){const k=b.dataset.k;let v=b.dataset.v;if(k==='t')v=+v;SF[k]=(SF[k]===v&&k!=='sort'&&k!=='t'&&k!=='have')?'':v;if(k==='pre'&&v){window.scrollTo({top:0,behavior:reduce()?'auto':'smooth'})}render()}
+  else if(act==='sf'){const k=b.dataset.k;let v=b.dataset.v;if(k==='t')v=+v;if(k==='sort'){setPSort(v);render();return}SF[k]=(SF[k]===v&&k!=='sort'&&k!=='t'&&k!=='have')?'':v;if(k==='pre'&&v){window.scrollTo({top:0,behavior:reduce()?'auto':'smooth'})}render()}
   else if(act==='sclear'){SQ='';render();const i=document.getElementById('sq');if(i)i.focus()}
   else if(act==='sqset'){SQ=b.dataset.q;sRemember();render();window.scrollTo({top:0,behavior:reduce()?'auto':'smooth'})}
   else if(act==='rqclr'){st.recentQ=[];render()}
@@ -4505,7 +4535,11 @@ document.addEventListener('click',async e=>{
   else if(act==='serv'){st.serv=Math.max(1,Math.min(8,st.serv+(+b.dataset.d)));save();if(openId!=null)openR(R[openId])}
   else if(act==='star'){if(EAT){EAT.memo=(document.getElementById('eatmemo')||{}).value||EAT.memo||'';EAT.star=+b.dataset.v===EAT.star?0:+b.dataset.v;eatView('stars')}}
   else if(act==='star3'){if(EAT){EAT.memo=(document.getElementById('eatmemo')||{}).value||EAT.memo||'';EAT.star=+b.dataset.v===EAT.star?0:+b.dataset.v;eatView('stars')}}
-  else if(act==='bas'){const x=b.dataset.b;const nl=BON.includes(x)?BON.filter(y=>y!==x):BON.concat(x);setBasics(nl);if(DB&&canWrite)wr('settings/basics',()=>DB.doc('settings/basics').set({on:BON}));render()}
+  else if(act==='bas'){const x=b.dataset.b;const nl=BON.includes(x)?BON.filter(y=>y!==x):BON.concat(x);setBasics(nl);if(DB&&canWrite)wr('settings/basics',()=>DB.doc('settings/basics').set({on:BON},{merge:true}));render()}
+  else if(act==='urg'){if(DB&&!canWrite)return toast('보기 전용이라 바꿀 수 없어요');const n=+b.dataset.n;setUrg(n);if(DB&&canWrite)wr('settings/basics',()=>DB.doc('settings/basics').set({urg:URG},{merge:true}));render()}
+  else if(act==='homeset'){if(DB&&!canWrite)return toast('보기 전용이라 바꿀 수 없어요');const k2=b.dataset.k;const nx=Object.assign({},HOMES);nx[k2]=!nx[k2];setHome(nx);if(DB&&canWrite)wr('settings/basics',()=>DB.doc('settings/basics').set({home:HOMES},{merge:true}));render()}
+  else if(act==='sortreset'){setPSort(PSORTDEF);render();toast('레시피 정렬을 기본으로 되돌렸어요')}
+  else if(act==='diceset'){setDicePref(b.dataset.v);render()}
   else if(act==='kit'){const k2=b.dataset.k2;st.kit[k2]=!st.kit[k2];if(DB&&canWrite)wr('settings/kitchen',()=>DB.doc('settings/kitchen').set(Object.assign({},st.kit)));render()}
   else if(act==='eat'){startEat(r)}
   else if(act==='eatm'){const o=EAT&&EAT.rows[k];if(o){EAT.memo=(document.getElementById('eatmemo')||{}).value||EAT.memo||'';o.mode=b.dataset.m;eatView('rows')}}
@@ -4545,7 +4579,7 @@ async function initDB(){
   try{ASSETS=await window.claude.use('assets')}catch(e){ASSETS=null}
   db.collection('videos').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const v=d.data();if(v&&/^[A-Za-z0-9_-]{11}$/.test(v.v||''))o[d.id]=v});VIDS=o;if(openId!=null&&!document.getElementById('rp').hidden&&VPIN===null)openR(R[openId])},()=>{});
   db.collection('photos').onSnapshot(s=>{PHOTOS=s.docs.map(d=>Object.assign({},d.data(),{id:d.id})).filter(x=>x.r&&x.a).sort((a,b)=>(b.at||0)-(a.at||0));if(openId!=null&&!document.getElementById('rp').hidden)openR(R[openId]);render()},()=>{});
-  try{db.doc('settings/basics').onSnapshot(d=>{if(d.exists){const v=d.data();if(Array.isArray(v.on)){setBasics(v.on);render()}}},()=>{});}catch(e){}
+  try{db.doc('settings/basics').onSnapshot(d=>{if(d.exists){const v=d.data()||{};let ch=false;if(Array.isArray(v.on)){setBasics(v.on);ch=true}if(typeof v.urg!=='undefined'){setUrg(v.urg);ch=true}if(v.home&&typeof v.home==='object'){setHome(v.home);ch=true}if(ch)render()}},()=>{});}catch(e){}
   try{db.doc('settings/kitchen').onSnapshot(d=>{if(d.exists){const v=d.data();st.kit=Object.fromEntries(KITS.map(([k])=>[k,!!v[k]]));render()}},()=>{});}catch(e){}
   db.collection('sauceinfo').onSnapshot(s=>{s.docs.forEach(d=>{const v=d.data();if(v&&v.name)SINFO[sKey(v.name)]=v})},()=>{});
   db.collection('airecipes').onSnapshot(s=>{s.docs.forEach(d=>{if((d.data().at||0)<1797161400000)return;const r=addAIRecipe(d.data(),false,d.id);if(r){r.tmp=false;r.hidden=false;r.aid=d.id}});render()},()=>{});
@@ -4664,6 +4698,12 @@ function setRender(){
   {const bc=byId('bchips');if(bc){bc.classList.toggle('off',!st.basics);bc.innerHTML=BASIC_UI.map(b=>`<button aria-pressed="${BON.includes(b)}" data-act="bas" data-b="${esc(b)}">${BON.includes(b)?'✓ ':''}${esc(b)}</button>`).join('')}}
   byId('kitb').innerHTML=KITS.map(([k,l])=>{const inc=st.kit.lw&&(k==='af'||k==='mw');const on=inc||!!st.kit[k];return `<button aria-pressed="${on}" data-act="kit" data-k2="${k}"${inc?' disabled title="광파오븐에 포함"':''}>${on?'✓ ':''}${l}${inc?' <small>광파오븐 포함</small>':''}</button>`}).join('');
   {const fz=byId('fsz');if(fz)fz.innerHTML=[['1','보통'],['1.1','크게'],['1.2','아주 크게']].map(([v,l])=>`<button aria-pressed="${String(FZ)===v}" data-act="fsz" data-v="${v}">${l}</button>`).join('')}
+  /* 설정 4종 (2026-12-16) */
+  {const u=byId('urgd');if(u){u.innerHTML=URGD.map(n=>`<button aria-pressed="${URG===n}" data-act="urg" data-n="${n}">${n}일</button>`).join('');setChg('urgsec',URG!==URGDEF)}}
+  {const hb=byId('homeb');if(hb){hb.innerHTML=HOMEUI.map(([k,l])=>`<button aria-pressed="${!!HOMES[k]}" data-act="homeset" data-k="${k}">${HOMES[k]?'✓ ':''}${l}</button>`).join('');setChg('homesec',HOMEUI.some(([k])=>!!HOMES[k]!==HOMEDEF[k]))}}
+  {const pn=byId('psortnow');if(pn){const f=PSORTD.find(([v])=>v===SF.sort)||PSORTD.find(([v])=>v===PSORT)||PSORTD[0];pn.textContent='지금: '+f[1];setChg('psortsec',SF.sort!==PSORTDEF)}}
+  {const ds=byId('dicesd');if(ds){ds.innerHTML=DICEPD.map(([v,l])=>`<button aria-pressed="${DICEPREF===v}" data-act="diceset" data-v="${v}">${l}</button>`).join('');setChg('dicesec',DICEPREF!==DICEPDEF)}}
+  {const bl=byId('bld');if(bl)bl.textContent=BUILD}
   {const ex=byId('exwrap');if(ex&&!ex.contains(document.activeElement))ex.innerHTML=exBox()}
   if(byId('addS').classList.contains('on')||!setRender.q){renderQuick();setRender.q=true}
 }
@@ -4692,27 +4732,28 @@ function skelHTML(){const card='<span class="sk" style="flex:none;width:300px;he
 
  
 function homeHTML(L0){
-  const d=new Date(),W='일월화수목금토',nR=R.filter(r=>!r.tmp&&!r.hidden).length;
-  let h=`<div class="lt-b"><div><p class="lt-sub">${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일</p><h1 class="lt">오늘 뭐 해먹지</h1></div><span class="sync" id="sync"></span></div>
-  <button class="spill" data-act="gosearch">${IC.search}<span>레시피 ${nR}개에서 찾기</span><small>초성도 돼요</small></button>`;
-  h+=`<button class="dicebtn" data-act="diceopen"><span class="di">🎲</span>오늘 뭐 먹지? 돌려 보기<small>랜덤</small></button>`;
+  const d=new Date(),W='일월화수목금토',nR=R.filter(r=>!r.tmp&&!r.hidden).length,H=HOMES;
+  let h=H.hello?`<div class="lt-b"><div><p class="lt-sub">${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일</p><h1 class="lt">오늘 뭐 해먹지</h1></div><span class="sync" id="sync"></span></div>`:'';
+  h+=`<button class="spill" data-act="gosearch">${IC.search}<span>레시피 ${nR}개에서 찾기</span><small>초성도 돼요</small></button>`;
+  if(H.dice)h+=`<button class="dicebtn" data-act="diceopen"><span class="di">🎲</span>오늘 뭐 먹지? 돌려 보기<small>랜덤</small></button>`;
   if((syncState==='wait'||syncState==='slow')&&!st.pantry.length)return h+skelHTML();
   if((st.exclude||[]).length)h+=`<p class="exnote">빼고 싶은 재료(${st.exclude.map(esc).join(', ')})가 들어간 레시피는 빼고 보여줘요 <button class="lnk" data-act="exgo">바꾸기</button></p>`;
   const pl=pickList(L0).slice(0,6);
-  if(pl.length)h+=`<section class="hsec" aria-labelledby="h-pick"><div class="hh"><h2 id="h-pick">오늘 저녁, 이거 어때요</h2><span class="hs-sub">${L0.now.length?'안 해본 요리 먼저':'재료 조금만 더 있으면'}</span></div><div class="hcar" id="hcar">${pl.map(hcard).join('')}</div>${pl.length>1?`<div class="dots" id="hdots" aria-hidden="true">${pl.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`:''}</section>`;
-  const P2=st.pantry.map(p=>({p,d:left(p).d})),soon=P2.filter(o=>o.d>=0&&o.d<=3).sort((a,b)=>a.d-b.d),over=P2.filter(o=>o.d<0).length;
-  if(soon.length||over)h+=`<section class="hsec" aria-labelledby="h-soon"><div class="hh"><h2 id="h-soon">곧 기한이 끝나요</h2><button class="hlink" data-act="tab" data-t="fridge">냉장고${IC.chev16}</button></div>${over?`<p class="hnote">기한이 지난 재료도 ${over}개 있어요. <button data-act="fjump" data-g="over">정리하기</button></p>`:''}${soon.length?`<div class="rings">${soon.slice(0,14).map(ringBtn).join('')}</div>`:''}</section>`;
-  h+=nsHTML();
+  if(pl.length&&H.pick)h+=`<section class="hsec" aria-labelledby="h-pick"><div class="hh"><h2 id="h-pick">오늘 저녁, 이거 어때요</h2><span class="hs-sub">${L0.now.length?'안 해본 요리 먼저':'재료 조금만 더 있으면'}</span></div><div class="hcar" id="hcar">${pl.map(hcard).join('')}</div>${pl.length>1?`<div class="dots" id="hdots" aria-hidden="true">${pl.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`:''}</section>`;
+  const P2=st.pantry.map(p=>({p,d:left(p).d})),soon=P2.filter(o=>o.d>=0&&o.d<=IMMD()).sort((a,b)=>a.d-b.d),over=P2.filter(o=>o.d<0).length;
+  if(H.soon&&(soon.length||over))h+=`<section class="hsec" aria-labelledby="h-soon"><div class="hh"><h2 id="h-soon">곧 기한이 끝나요</h2><button class="hlink" data-act="tab" data-t="fridge">냉장고${IC.chev16}</button></div>${over?`<p class="hnote">기한이 지난 재료도 ${over}개 있어요. <button data-act="fjump" data-g="over">정리하기</button></p>`:''}${soon.length?`<div class="rings">${soon.slice(0,14).map(ringBtn).join('')}</div>`:''}</section>`;
+  if(H.ns)h+=nsHTML();
   const nowL=L0.now.filter(o=>!pl.includes(o)).slice(0,4);
-  h+=`<section class="hsec" aria-labelledby="h-now"><div class="hh"><h2 id="h-now">바로 만들 수 있어요 <span class="cnt num" data-cnt="${L0.now.length}">${L0.now.length}</span></h2></div>${L0.now.length?`<div class="rlist">${nowL.map(rrow).join('')}${L0.now.length>nowL.length?`<button class="rmore" data-act="rmode" data-m="now">바로 가능한 ${L0.now.length}개 모두 보기</button>`:''}</div>`:'<p class="empty">재료가 다 갖춰진 요리가 아직 없어요. 냉장고에 재료를 넣어 보세요.</p>'}</section>`;
+  if(H.now)h+=`<section class="hsec" aria-labelledby="h-now"><div class="hh"><h2 id="h-now">바로 만들 수 있어요 <span class="cnt num" data-cnt="${L0.now.length}">${L0.now.length}</span></h2></div>${L0.now.length?`<div class="rlist">${nowL.map(rrow).join('')}${L0.now.length>nowL.length?`<button class="rmore" data-act="rmode" data-m="now">바로 가능한 ${L0.now.length}개 모두 보기</button>`:''}</div>`:'<p class="empty">재료가 다 갖춰진 요리가 아직 없어요. 냉장고에 재료를 넣어 보세요.</p>'}</section>`;
   const alm=L0.almost.filter(o=>!pl.includes(o)).slice(0,4);
-  if(alm.length)h+=`<section class="hsec" aria-labelledby="h-alm"><div class="hh"><h2 id="h-alm">한두 개만 더 있으면</h2></div><div class="rlist">${alm.map(rrow).join('')}<button class="rmore" data-act="rmode" data-m="few">${L0.almost.length}개 모두 보기</button></div></section>`;
-  return h+aiBox();
+  if(alm.length&&H.alm)h+=`<section class="hsec" aria-labelledby="h-alm"><div class="hh"><h2 id="h-alm">한두 개만 더 있으면</h2></div><div class="rlist">${alm.map(rrow).join('')}<button class="rmore" data-act="rmode" data-m="few">${L0.almost.length}개 모두 보기</button></div></section>`;
+  return h+(H.ai?aiBox():'');
 }
-let DICEOV=null,DICEMODE='now',DICER=null,DICET=0;
-function dicePool(m){const A=allScored();return m==='now'?A.filter(o=>!o.a.miss.length):m==='quick'?A.filter(o=>o.r.t<=15):A}
-function diceDom(){if(DICEOV)return DICEOV;const d=document.createElement('div');d.className='diceov';d.hidden=true;d.innerHTML=`<div class="dicecard" role="dialog" aria-modal="true" aria-labelledby="diceh"><p class="dt" id="diceh">오늘 뭐 먹지?</p><div class="dicechips" role="group" aria-label="뽑을 범위"><button data-act="dicemode" data-m="now" aria-pressed="true">바로 가능</button><button data-act="dicemode" data-m="quick" aria-pressed="false">15분 이내</button><button data-act="dicemode" data-m="all" aria-pressed="false">전체</button></div><div class="dicename" id="dicename" aria-live="polite">…</div><div class="dicemeta" id="dicemeta"></div><div class="diceimg" id="diceimg" hidden></div><div class="dicebtns"><button data-act="dicedraw">다시 뽑기</button><button class="pri" data-act="dicego" disabled>레시피 보기</button></div><button class="dicex" data-act="diceclose" aria-label="닫기">✕</button></div>`;d.addEventListener('click',e=>{if(e.target===d)diceClose()});document.body.appendChild(d);DICEOV=d;return d}
-function diceOpen(){const d=diceDom();d.hidden=false;document.body.classList.add('diceon');diceRoll()}
+let DICEOV=null,DICEMODE=DICEPREF,DICER=null,DICET=0;
+function dicePool(m){const A=allScored();return m==='now'?A.filter(o=>!o.a.miss.length):m==='quick'?A.filter(o=>o.r.t<=15):m==='fav'?A.filter(o=>isFav(o.r.n)):A}
+const diceStart=()=>DICEPREF==='fav'&&!FAV.size?'all':DICEPREF;
+function diceDom(){if(DICEOV)return DICEOV;const d=document.createElement('div');d.className='diceov';d.hidden=true;d.innerHTML=`<div class="dicecard" role="dialog" aria-modal="true" aria-labelledby="diceh"><p class="dt" id="diceh">오늘 뭐 먹지?</p><div class="dicechips" role="group" aria-label="뽑을 범위"><button data-act="dicemode" data-m="now" aria-pressed="true">바로 가능</button><button data-act="dicemode" data-m="quick" aria-pressed="false">15분 이내</button><button data-act="dicemode" data-m="all" aria-pressed="false">전체</button><button data-act="dicemode" data-m="fav" aria-pressed="false">찜한 것</button></div><div class="dicename" id="dicename" aria-live="polite">…</div><div class="dicemeta" id="dicemeta"></div><div class="diceimg" id="diceimg" hidden></div><div class="dicebtns"><button data-act="dicedraw">다시 뽑기</button><button class="pri" data-act="dicego" disabled>레시피 보기</button></div><button class="dicex" data-act="diceclose" aria-label="닫기">✕</button></div>`;d.addEventListener('click',e=>{if(e.target===d)diceClose()});document.body.appendChild(d);DICEOV=d;return d}
+function diceOpen(){const d=diceDom();DICEMODE=diceStart();d.querySelectorAll('[data-act=dicemode]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.m===DICEMODE)));d.hidden=false;document.body.classList.add('diceon');diceRoll()}
 function diceClose(){if(!DICEOV)return;clearTimeout(DICET);DICEOV.hidden=true;document.body.classList.remove('diceon')}
 function diceRoll(){const d=diceDom(),nEl=d.querySelector('#dicename'),mEl=d.querySelector('#dicemeta'),iEl=d.querySelector('#diceimg'),gEl=d.querySelector('[data-act=dicego],[data-act=open]');
   const pool=dicePool(DICEMODE);gEl.disabled=true;gEl.dataset.act='dicego';delete gEl.dataset.i;gEl.textContent='레시피 보기';iEl.hidden=true;iEl.innerHTML='';mEl.textContent='';
