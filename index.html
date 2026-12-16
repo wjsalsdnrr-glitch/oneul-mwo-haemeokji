@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-16-1147';
+  const POLL_MS = 15000, BUILD = '2026-12-16-1152';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -3540,7 +3540,7 @@ const S={
   upd(it,patch){Object.assign(it,patch);if(DB){if(!canWrite)return fail({code:'invalid_argument'});wr('shop/'+it.id,()=>DB.doc('shop/'+it.id).set(body(it)))}},
   del(it){st.shop=st.shop.filter(x=>x!==it);if(DB){if(!canWrite)return fail({code:'invalid_argument'});wr('shop/'+it.id,()=>DB.doc('shop/'+it.id).delete())}}
 };
-function setSync(){const bt=document.getElementById('buildTag');if(bt)bt.textContent=BUILD;const M={local:['','이 기기에만 저장','이 기기만'],wait:['wait','연결 중…','연결 중'],slow:['wait','연결이 늦어지고 있어요','연결 지연'],live:['on','가족과 실시간 공유 중','실시간 공유'],ro:['ro','보기 전용','보기 전용']};const m=M[syncState]||M.local;const si=document.getElementById('syncInfo');if(si)si.textContent=m[1];const el=document.getElementById('sync');if(!el)return;el.className='sync '+m[0];el.setAttribute('aria-label',m[1]);el.innerHTML=`<span class="sl">${m[1]}</span><span class="ss" aria-hidden="true">${m[2]}</span>`}
+function setSync(){const bt=document.getElementById('buildTag');if(bt)bt.textContent=BUILD;const M={local:['','이 기기에만 저장','이 기기만'],wait:['wait','연결 중…','연결 중'],slow:['wait','연결이 늦어지고 있어요','연결 지연'],live:['on','가족과 실시간 공유 중','실시간 공유'],ro:['ro','보기 전용','보기 전용']};const m=M[syncState]||M.local;const si=document.getElementById('syncInfo');if(si)si.textContent=m[1];const el=document.getElementById('sync');if(!el)return;el.className='sync '+m[0];el.setAttribute('aria-label',m[1]);el.innerHTML=`<span class="sl">${m[1]}</span><span class="ss" aria-hidden="true">${m[2]}</span>`;el.style.display=(syncState==='live')?'none':''}
 const TABS=['home','fridge','recipes','shop','log'];const OLDTAB={home:'home',fridge:'fridge',recipes:'recipes',shop:'shop',log:'log',now:'home',almost:'recipes',season:'recipes',search:'recipes',expiry:'fridge'};
 const mob=()=>window.matchMedia('(max-width:900px)').matches;
 let tab=OLDTAB[location.hash.slice(1)]||'home';
