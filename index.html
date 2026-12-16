@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-16-1015';
+  const POLL_MS = 15000, BUILD = '2026-12-16-1025';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -6115,10 +6115,10 @@ button:active,.photo:active,.alt:active,.mini:active,.sbar:active,.favb:active,.
 .card:active{transform:scale(.985);transition-duration:var(--t1)}
 /* 칩·세그먼트: 배경만 200ms, 라벨 고정 */
 .chip,.cui button,.months button,.seg button,.tabs button,.lseg button,.bchips button,.kitb button,.srow button,.seg4 button{transition:background var(--t2) var(--ease-out),color var(--t2) var(--ease-out),border-color var(--t2) var(--ease-out),box-shadow var(--t2) var(--ease-out)}
-/* 시트: 들어움 320ms / 나감 200ms */
-.ov.on .modal{animation:sheet var(--t3) var(--spring-smooth)}
+/* 시트: 들어움 320ms / 나감 200ms (--t3는 탭·패널용 280ms, 시트만 320ms) */
+.ov.on .modal{animation:sheet 320ms var(--spring-smooth)}
 .ov.closing{animation:fadeOut var(--t2) var(--ease-in) forwards}
-@media(max-width:900px){.ov.on .modal{animation:sheetM var(--t3) var(--spring-smooth)}.ov.closing .modal{animation:sheetOutM var(--t2) var(--ease-in) forwards}}
+@media(max-width:900px){.ov.on .modal{animation:sheetM 320ms var(--spring-smooth)}.ov.closing .modal{animation:sheetOutM var(--t2) var(--ease-in) forwards}}
 /* 카드·목록 등장: 240ms + 20ms 스태거(최대 5장) */
 .enter .st{animation:rise 240ms var(--ease-out) backwards;animation-delay:calc(min(var(--d,0),4)*20ms)}
 .modal.enter .st{animation:rise var(--t3) var(--ease-out) backwards;animation-delay:calc(min(var(--d,0),4)*20ms + 60ms)}
