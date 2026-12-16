@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-17-0759';
+  const POLL_MS = 15000, BUILD = '2026-12-17-0818';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -5183,10 +5183,10 @@ window.addEventListener('resize',moveInd);
  
 let WEB_TODO=[],WEBIMG=(()=>{try{return JSON.parse(localStorage.getItem('webimg-v3')||'{}')||{}}catch(e){return {}}})(),WEB_ON=false,WEB_T=0,WEB_S={k:'wait',n:0,t:0,e:'',j:false};
 function fmtV(n){n=+n||0;return n>=1e8?(n/1e8).toFixed(1).replace(/\.0$/,'')+'억회':n>=1e4?Math.round(n/1e4)+'만회':n.toLocaleString()+'회'}
-let TH={},TH_S={k:'wait',saved:0,total:0};
+let TH={},SHEET_TH={},TH_S={k:'wait',saved:0,total:0};
 function thUrl(u,w){return /^d:/.test(u)?'https:/\/lh3.googleusercontent.com/d/'+u.slice(2)+'='+w:u}
 const CLEAN_TH={"그릭요거트 딥소스":"thumbs/01.webp","돼지고기 김치볶음":"thumbs/02.webp","매콤 어묵볶음":"thumbs/03.webp","땡초무침":"thumbs/04.webp","바삭한 삼겹살":"thumbs/05.webp","통삼겹 김치전":"thumbs/06.webp","냉라면":"thumbs/07.webp","계란죽":"thumbs/08.webp","돼지고기 볶음라면":"thumbs/09.webp","삼겹살 찍어 먹는 소스":"thumbs/10.webp","김치 돼지고기 라면":"thumbs/11.webp","삼겹살 김치 치즈 볶음밥":"thumbs/12.webp","김치볶음":"thumbs/13.webp","새우팽이볶음밥":"thumbs/14.webp","딸기 마시멜로":"thumbs/15.webp","새우로제파스타":"thumbs/16.webp","딸기 머랭롤":"thumbs/17.webp","오니기리":"thumbs/18.webp","얼음 귤 탕후루":"thumbs/19.webp","시장 떡볶이":"thumbs/20.webp","치즈고구마":"thumbs/21.webp","매운돼지갈비찜":"thumbs/22.webp","고구마맛탕":"thumbs/23.webp","샤브샤브":"thumbs/24.webp","동치미":"thumbs/25.webp","아코디언포테이토":"thumbs/26.webp","소고기팝타르트":"thumbs/27.webp","로디드감자수프":"thumbs/28.webp","레몬 케이크":"thumbs/29.webp","까망베르와 프로슈토 퍼프 페이스트리 별":"thumbs/30.webp","라바시 버거 랩":"thumbs/31.webp","스시 타코":"thumbs/32.webp","고기보트 치즈버거":"thumbs/33.webp","로제신라면":"thumbs/34.webp","짜조":"thumbs/35.webp","신라면":"thumbs/36.webp","치킨카츠카레라멘":"thumbs/37.webp","불닭 맥앤치즈":"thumbs/38.webp","수박빙수":"thumbs/39.webp","연어솥밥":"thumbs/40.webp","버터 계란 치즈밥":"thumbs/41.webp","베이컨 치즈 소시지":"thumbs/42.webp","불닭리조또삼각김밥":"thumbs/43.webp","크리스피 스시 핫도그":"thumbs/44.webp","새우페투치네알프레도":"thumbs/45.webp","불닭볶음면쿠지라이식":"thumbs/46.webp","차가운토마토파스타":"thumbs/47.webp","치즈계란토스트":"thumbs/48.webp","마늘치즈감자":"thumbs/49.webp","딸기우유":"thumbs/50.webp"};
-function wGet(r){if(CLEAN_TH[r.n])return[CLEAN_TH[r.n],CLEAN_TH[r.n],'직접 제작','',1];const th=TH[r.n];if(th)return[thUrl(th,'w600'),thUrl(th,'w1400'),r.plat||'인스타그램',r.lnk||'',1];const v=VREC[r.n];const t=v&&v.th&&v.th[0];if(t&&t[0])return[t[0],t[1]||t[0],t[2]||v.ch||'유튜브',t[3]||'',1];const f=fFind(r);if(f&&f[5])return[f[5],f[5],'식품의약품안전처','',1];return WEBIMG[r.n]||null}
+function wGet(r){if(CLEAN_TH[r.n])return[CLEAN_TH[r.n],CLEAN_TH[r.n],'직접 제작','',1];const th=TH[r.n];if(th&&(/^(d:|thumbs\/)/.test(th)||/drive\.google\.com\/thumbnail|lh3\.googleusercontent\.com/.test(th)))return[thUrl(th,'w600'),thUrl(th,'w1400'),r.plat||'인스타그램',r.lnk||'',1];if(th)return null;const v=VREC[r.n];const t=v&&v.th&&v.th[0];if(t&&t[0])return[t[0],t[1]||t[0],t[2]||v.ch||'유튜브',t[3]||'',1];const f=fFind(r);if(f&&f[5])return[f[5],f[5],'식품의약품안전처','',1];return WEBIMG[r.n]||null}
 function wImg(r,big){const w=wGet(r);if(!w)return ill(r);
   return `<img src="${esc(big?w[1]:w[0])}" data-wi="${r.id}" data-th="${esc(big?w[0]:w[1])}" alt="" loading="lazy" referrerpolicy="no-referrer" decoding="async">`}
 function wCred(r){const w=wGet(r);if(!w)return'';
@@ -5346,7 +5346,7 @@ function thStat(){const w=byId('thstWrap');if(!w)return;w.hidden=!window.__th;co
   byId('thst').textContent=S.k==='off'?'꺼져 있어요':S.k==='err'?'불러오지 못했어요':S.k==='wait'?'불러오는 중':`썸네일 ${S.saved}/${S.total}개 저장됨`;
   byId('thstH').textContent=S.k==='off'?'Thumbs 파일을 추가하고 thumbSync를 실행하면 켜져요.':S.total&&S.saved<S.total?'아직 저장 안 된 썸네일은 인스타 주소로 보여요. 주소가 만료되기 전에 thumbSync를 실행해 주세요.':S.e||''}
 async function thInit(){const T=window.__th;if(!T)return;
-  try{const res=await T.load();TH=res.map||{};thSheet();TH_S={k:res.on?'ok':'off',saved:res.saved||0,total:res.total||0};thStat();try{render()}catch(e){}}
+  try{const res=await T.load();TH=Object.assign({},SHEET_TH);thSheet();TH_S={k:res.on?'ok':'off',saved:res.saved||0,total:res.total||0};thStat();try{render()}catch(e){}}
   catch(e){console.warn('썸네일 불러오기 실패',e);TH_S={k:'err',e:'('+String((e&&e.message)||e).slice(0,100)+')'};thStat()}}
 setTimeout(thInit,200);
 
@@ -5411,7 +5411,7 @@ function ridxReady(){if(!RIDX.on||RIDX.len!==R.length)ridxBuild()}
 function rowByLink(lk){ridxReady();return ridxFirst(RIDX.l.get(lk),r=>!r.tmp&&r.lnk&&lkeyOf(r.lnk)===lk)}
 function rowByName(k){ridxReady();return ridxFirst(RIDX.n.get(k),r=>!r.tmp&&cvKey(r.n)===k)}
 function rowByNameAlive(k){ridxReady();return !!ridxFirst(RIDX.n.get(k),r=>!r._gone&&cvKey(r.n)===k)}
-function cvAdd(x){
+function cvAdd(x,fromNetwork){
   const name=cvTitle(x.title).slice(0,60);if(!name)return null;
   const k=cvKey(name);if(!k||SHEET_KEYS.has(k)||rowByNameAlive(k))return null;
   const ingTxt=String(x.ing||'').replace(/달걀/g,'계란').replace(/^\s*재료\s*[:：]\s*/,'');
@@ -5426,14 +5426,14 @@ function cvAdd(x){
   const r={id:R.length,n:name,rawn:String(x.title||''),t:cvTime(x.steps,st.length),kit:0,s:[],need:need.slice(0,16),base:base.slice(0,12),steps:[st[0]],ty:dtypeOf(name),c:cvCui(name,a),yt:{ch:x.author||plat||'직접 추가',q:name+' 레시피'},lnk:link,plat:plat,lk:+x.likes||0,sheet:1,hot:String((x&&(x.author||x.ch||x.source||x.src))||'').indexOf('핫한')>=0?1:0};
   ingFixAll1(r);
   const q=new Set(r.need.map(v=>canon(v)));const m=[];for(let i=1;i<=12;i++)if((SEASON[i]||[]).some(v=>q.has(canon(v))))m.push(i);r.s=m.length&&m.length<=6?m:[];
-  R.push(r);ridxAdd(r);SHEET_KEYS.add(k);DETAIL[name]={a:a,s:st};cvCats(r.need.concat(r.base));return r}
+  R.push(r);ridxAdd(r);SHEET_KEYS.add(k);DETAIL[name]={a:a,s:st};cvCats(r.need.concat(r.base));if(x.thumb){TH[name]=String(x.thumb);if(fromNetwork)SHEET_TH[name]=String(x.thumb)}return r}
 function thSheet(){R.forEach(r=>{if(r&&r.rawn&&TH[r.rawn]&&!TH[r.n])TH[r.n]=TH[r.rawn]})}
-function cvSheetMerge(x){
+function cvSheetMerge(x,fromNetwork){
   const name=cvTitle(x.title).slice(0,60);if(!name)return null;
   const lk=lkeyOf(x.link||'');
   let ex=lk?rowByLink(lk):null;
   if(!ex){const k=cvKey(name);ex=rowByName(k);if(ex&&(+x.likes||0)<=(+ex.lk||0))return null}
-  if(!ex)return cvAdd(x);
+  if(!ex)return cvAdd(x,fromNetwork);
   ex.n=name;ex.rawn=String(x.title||ex.rawn||'');ex.lnk=String(x.link||ex.lnk||'');
   ex.lk=+x.likes||ex.lk||0;ex.hot=String(x.author||x.ch||x.source||'').indexOf('핫한')>=0?1:0;
   if(x.author)ex.yt=Object.assign({},ex.yt||{},{ch:String(x.author)});
@@ -5443,14 +5443,14 @@ function cvSheetMerge(x){
   if(a.length){const need=[],base=[];a.forEach(([n])=>{const c=cvNorm(n);if(!c||CV_NOTFOOD.test(c)||c==='물')return;if(need.includes(c)||base.includes(c))return;(CV_BASIC.has(c)?base:need).push(c)});if(!need.length&&base.length)need.push(base.shift());if(need.length){ex.need=need.slice(0,16);ex.base=base.slice(0,12)}}
   if(st.length){ex.steps=[st[0]];DETAIL[name]=Object.assign(DETAIL[name]||{a:a,s:st},{a:a.length?a:(DETAIL[name]||{}).a||[],s:st})}
   ex._gone=0;ex.hidden=0;
-  if(x.thumb)TH[name]=String(x.thumb);
+  if(x.thumb){TH[name]=String(x.thumb);if(fromNetwork)SHEET_TH[name]=String(x.thumb)}
   ridxTouch(ex);
   return ex;
 }
-function sheetApply(rows,noRender){let n=0;(rows||[]).slice().sort((x,y)=>(+y.likes||0)-(+x.likes||0)).forEach(x=>{try{if(cvSheetMerge(x))n++}catch(e){console.warn('시트 레시피 건너뜀',x&&x.title,e)}});try{applyCats()}catch(e){}if(n&&!noRender){thSheet();try{render()}catch(e){}}return n}
+function sheetApply(rows,noRender,fromNetwork){let n=0;(rows||[]).slice().sort((x,y)=>(+y.likes||0)-(+x.likes||0)).forEach(x=>{try{if(cvSheetMerge(x,fromNetwork))n++}catch(e){console.warn('시트 레시피 건너뜀',x&&x.title,e)}});try{applyCats()}catch(e){}if(n&&!noRender){thSheet();try{render()}catch(e){}}return n}
 /* 피클 2026-12-16: 레시피 목록 전체를 캐시에 두고, 캐시가 있으면 네트워크를 기다리지 않고 먼저 그린다.
    localStorage가 차면(QuotaExceeded) IndexedDB로, 둘 다 안 되면 예전처럼 600개만. 서버 계약은 그대로. */
-const SROW_KEY='sheetrows-v2';
+const SROW_KEY='sheetrows-v3';
 const RC_LOAD={cache:0,src:'',busy:0,store:''};
 function rcPill(on,txt){
   let p=document.getElementById('rcpill');
@@ -5466,7 +5466,6 @@ function idbGet(k){return idbOpen().then(db=>new Promise((ok,no)=>{try{const tx=
 async function sheetCacheGet(){
   try{const raw=localStorage.getItem(SROW_KEY);if(raw){const o=JSON.parse(raw);if(o&&o.rows&&o.rows.length){RC_LOAD.src='localStorage';return o}}}catch(e){}
   try{const o=await idbGet(SROW_KEY);if(o&&o.rows&&o.rows.length){RC_LOAD.src='IndexedDB';return o}}catch(e){}
-  try{const old=JSON.parse(localStorage.getItem('sheetrows-v1')||'null');if(old&&old.length){RC_LOAD.src='localStorage(600)';return{at:0,n:old.length,rows:old}}}catch(e){}
   return null;
 }
 async function sheetCacheSet(rows){
@@ -5498,9 +5497,9 @@ async function sheetInit(){const C=window.__rc;if(!C)return;
     SHEET_S={k:'ok',n:rows.length};
     if(res&&res.keys){try{localStorage.setItem('sheetkeys-v1',JSON.stringify(res.keys))}catch(e){}sheetKeys(res.keys)}
     const before=R.filter(r=>r&&!r.hidden&&!r.tmp).length;
-    window.__pkQuiet=1;sheetApply(rows,true);window.__pkQuiet=0;
+    window.__pkQuiet=1;sheetApply(rows,true,true);window.__pkQuiet=0;thSheet();
     const after=R.filter(r=>r&&!r.hidden&&!r.tmp).length;
-    if(!had||after!==before){try{render()}catch(e){}}
+    try{render()}catch(e){}
     RC_LOAD.busy=0;rcPill(false);
     setTimeout(()=>{try{sheetCacheSet(rows)}catch(e){}},1200);
   }
