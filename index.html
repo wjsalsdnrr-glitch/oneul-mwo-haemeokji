@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-16-0955';
+  const POLL_MS = 15000, BUILD = '2026-12-16-1003';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -1646,7 +1646,7 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
     <div class="setsec" id="vidstWrap" hidden><h3>유튜브 영상 기준 레시피</h3><p class="setsync" id="vidst"></p><p class="hint" id="vidstH"></p></div>
     <div class="setsec"><h3>레시피</h3><p class="setsync" id="rcst">불러오는 중</p><p class="hint" id="rcstH"></p></div>
     <div class="setsec" id="thstWrap" hidden><h3>썸네일 저장</h3><p class="setsync" id="thst"></p><p class="hint" id="thstH"></p></div>
-    <div class="setsec"><h3>화면 판</h3><p class="setsync">2026-12-16-0955</p><p class="hint">폰에 예전 화면이 남아 있는지 확인할 때 써요.</p></div>
+    <div class="setsec"><h3>화면 판</h3><p class="setsync">2026-12-16-1003</p><p class="hint">폰에 예전 화면이 남아 있는지 확인할 때 써요.</p></div>
     <div class="setsec" id="webstWrap" hidden><h3>레시피 사진</h3><p class="setsync" id="webst"></p><p class="hint" id="webstH"></p></div>
     <div class="setsec"><h3>기본 양념</h3><label class="tog"><input type="checkbox" id="basics"><span>기본 양념은 있다고 치기<br><span class="hint">아래에서 초록색으로 고른 양념만 있다고 봐요</span></span></label><div class="bchips" id="bchips"></div></div>
     <div class="setsec"><h3>우리 집 주방</h3><div class="kitb" id="kitb"></div><p class="hint">고른 기구에 맞춰 레시피의 불 세기와 조리 기구 안내가 바뀌어요. 광파오븐이 있으면 오븐·에어프라이어·전자레인지 기능을 모두 쓸 수 있어요.</p></div>
@@ -4698,7 +4698,7 @@ function fridgeHTML(){
   const ph=byId('photoIn'),rc=byId('rcptIn'),sb=byId('siBtn');
   let h=`<div class="lt-b"><h1 class="lt">냉장고 <span class="ltc num">${all.length}개</span></h1><button class="lnk" data-act="fsellm">${FSELMODE?'완료':'정리'}</button></div>
   <div class="ftsum"><div class="fst"><b>${nO+nS?`지금 써야 할 재료 ${nO+nS}개`:'임박한 재료는 없어요'}</b><span>${nW?`이번 주 ${nW}개`:'이번 주는 여유로워요'} · 기한 없는 재료 ${all.length-nO-nS-nW}개</span></div>${nO+nS?`<button data-act="fjump" data-g="${nO?'over':'today'}">보기</button>`:''}</div>
-  <div class="facts"><button class="fat" data-act="pickphoto"${ph&&ph.disabled?' disabled':''}><span class="fi">${IC.cam}</span><span><b>사진으로 넣기</b><small>${esc((byId('photoSub')||{}).textContent||'')}</small></span></button></div><details class="fmore"><summary>다른 방법으로 넣기 <small>영수증 · 직접 · 양념</small></summary><div class="facts2"><button class="fat" data-act="pickrcpt"${rc&&rc.disabled?' disabled':''}><span class="fi">${IC.rcpt}</span><span><b>영수증으로</b><small>산 날 기준 기한</small></span></button><button class="fat" data-act="sopen" data-s="addS"><span class="fi">${IC.pen}</span><span><b>직접 입력</b><small>이름·개수</small></span></button><button class="fat" data-act="siopen"${sb&&sb.disabled?' disabled':''}><span class="fi">${IC.bottle}</span><span><b>양념·소스</b><small>맛·쓰는 요리</small></span></button></div></details>
+  <div class="facts"><button class="fat" data-act="pickphoto"${ph&&ph.disabled?' disabled':''}><span class="fi">${IC.cam}</span><span><b>사진으로 넣기</b><small>${esc((byId('photoSub')||{}).textContent||'')}</small></span></button></div><details class="fmore"><summary>다른 방법으로 넣기 <small>영수증 · 직접 · 양념</small></summary><div class="facts2"><button class="fat" data-act="pickrcpt"${rc&&rc.disabled?' disabled':''}><span class="fi">${IC.rcpt}</span><span><b>영수증으로</b><small>산 날 기준</small></span></button><button class="fat" data-act="sopen" data-s="addS"><span class="fi">${IC.pen}</span><span><b>직접 입력</b><small>이름·개수</small></span></button><button class="fat" data-act="siopen"${sb&&sb.disabled?' disabled':''}><span class="fi">${IC.bottle}</span><span><b>양념·소스</b><small>맛·쓰는 요리</small></span></button></div></details>
   <div class="segw"><div class="seg4" role="tablist" aria-label="보관 장소" style="--i:${si}">${segs.map(([k,l])=>`<button role="tab" aria-selected="${FSEG===k}" data-act="fseg" data-v="${k}">${l}<small class="num">${cnt[k]||0}</small></button>`).join('')}</div></div>`;
   h+=`<div class="cui fcat" role="group" aria-label="재료 카테고리">${['전체'].concat(SHEET_CATS).map(c=>{const n=c==='전체'?vis0.length:vis0.filter(o=>sCatOf(o.p.n)===c).length;return n||c===FCAT||c==='전체'?`<button aria-pressed="${FCAT===c}" data-act="fcat" data-c="${c}">${c}<span>${n}</span></button>`:''}).join('')}</div>`;
   h+=`<details class="qhost qwrap" aria-label="재료 바로 고르기" id="qwrap"${QOPEN?' open':''}><summary class="qht">재료 바로 넣기 <small>눌러서 펼치기</small></summary><div id="fqhost"></div></details>`;
@@ -6005,7 +6005,7 @@ decorate(document);
 .facts2 .fat b{white-space:normal;word-break:keep-all;font-size:13.5px;line-height:1.25}
 .facts2 .fat small{font-size:11px;line-height:1.3;color:var(--mute)}
 /* 5) 설정 '우리 집 주방' 칩 — '광파오븐 포함'을 칩 안 둘째 줄로 */
-.kitb button{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 12px;line-height:1.25;text-align:center}
+.kitb button{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;padding:5px 12px;line-height:1.25;text-align:center}
 .kitb button small{display:block;margin:0;font-size:10.5px;line-height:1.2;font-weight:500;opacity:.8}
 </style>
 <script>
