@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-16-1136';
+  const POLL_MS = 15000, BUILD = '2026-12-16-1147';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -1656,7 +1656,7 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
     <div class="setsec" id="vidstWrap" hidden><h3>유튜브 영상 기준 레시피</h3><p class="setsync" id="vidst"></p><p class="hint" id="vidstH"></p></div>
     <div class="setsec"><h3>레시피</h3><p class="setsync" id="rcst">불러오는 중</p><p class="hint" id="rcstH"></p></div>
     <div class="setsec" id="thstWrap" hidden><h3>썸네일 저장</h3><p class="setsync" id="thst"></p><p class="hint" id="thstH"></p></div>
-    <div class="setsec"><h3>화면 판</h3><p class="setsync">2026-12-16-1120</p><p class="hint">폰에 예전 화면이 남아 있는지 확인할 때 써요.</p></div>
+    <div class="setsec"><h3>화면 판</h3><p class="setsync" id="buildTag">-</p><p class="hint">폰에 예전 화면이 남아 있는지 확인할 때 써요.</p></div>
     <div class="setsec" id="webstWrap" hidden><h3>레시피 사진</h3><p class="setsync" id="webst"></p><p class="hint" id="webstH"></p></div>
     <div class="setsec"><h3>기본 양념</h3><label class="tog"><input type="checkbox" id="basics"><span>기본 양념은 있다고 치기<br><span class="hint">아래에서 초록색으로 고른 양념만 있다고 봐요</span></span></label><div class="bchips" id="bchips"></div></div>
     <div class="setsec"><h3>우리 집 주방</h3><div class="kitb" id="kitb"></div><p class="hint">고른 기구에 맞춰 레시피의 불 세기와 조리 기구 안내가 바뀌어요. 광파오븐이 있으면 오븐·에어프라이어·전자레인지 기능을 모두 쓸 수 있어요.</p></div>
@@ -3540,7 +3540,7 @@ const S={
   upd(it,patch){Object.assign(it,patch);if(DB){if(!canWrite)return fail({code:'invalid_argument'});wr('shop/'+it.id,()=>DB.doc('shop/'+it.id).set(body(it)))}},
   del(it){st.shop=st.shop.filter(x=>x!==it);if(DB){if(!canWrite)return fail({code:'invalid_argument'});wr('shop/'+it.id,()=>DB.doc('shop/'+it.id).delete())}}
 };
-function setSync(){const M={local:['','이 기기에만 저장','이 기기만'],wait:['wait','연결 중…','연결 중'],slow:['wait','연결이 늦어지고 있어요','연결 지연'],live:['on','가족과 실시간 공유 중','실시간 공유'],ro:['ro','보기 전용','보기 전용']};const m=M[syncState]||M.local;const si=document.getElementById('syncInfo');if(si)si.textContent=m[1];const el=document.getElementById('sync');if(!el)return;el.className='sync '+m[0];el.setAttribute('aria-label',m[1]);el.innerHTML=`<span class="sl">${m[1]}</span><span class="ss" aria-hidden="true">${m[2]}</span>`}
+function setSync(){const bt=document.getElementById('buildTag');if(bt)bt.textContent=BUILD;const M={local:['','이 기기에만 저장','이 기기만'],wait:['wait','연결 중…','연결 중'],slow:['wait','연결이 늦어지고 있어요','연결 지연'],live:['on','가족과 실시간 공유 중','실시간 공유'],ro:['ro','보기 전용','보기 전용']};const m=M[syncState]||M.local;const si=document.getElementById('syncInfo');if(si)si.textContent=m[1];const el=document.getElementById('sync');if(!el)return;el.className='sync '+m[0];el.setAttribute('aria-label',m[1]);el.innerHTML=`<span class="sl">${m[1]}</span><span class="ss" aria-hidden="true">${m[2]}</span>`}
 const TABS=['home','fridge','recipes','shop','log'];const OLDTAB={home:'home',fridge:'fridge',recipes:'recipes',shop:'shop',log:'log',now:'home',almost:'recipes',season:'recipes',search:'recipes',expiry:'fridge'};
 const mob=()=>window.matchMedia('(max-width:900px)').matches;
 let tab=OLDTAB[location.hash.slice(1)]||'home';
