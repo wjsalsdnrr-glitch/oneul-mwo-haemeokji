@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-16-0900';
+  const POLL_MS = 15000, BUILD = '2026-12-16-0903';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -1646,7 +1646,7 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
     <div class="setsec" id="vidstWrap" hidden><h3>유튜브 영상 기준 레시피</h3><p class="setsync" id="vidst"></p><p class="hint" id="vidstH"></p></div>
     <div class="setsec"><h3>레시피</h3><p class="setsync" id="rcst">불러오는 중</p><p class="hint" id="rcstH"></p></div>
     <div class="setsec" id="thstWrap" hidden><h3>썸네일 저장</h3><p class="setsync" id="thst"></p><p class="hint" id="thstH"></p></div>
-    <div class="setsec"><h3>화면 판</h3><p class="setsync">2026-12-16-0900</p><p class="hint">폰에 예전 화면이 남아 있는지 확인할 때 써요.</p></div>
+    <div class="setsec"><h3>화면 판</h3><p class="setsync">2026-12-16-0903</p><p class="hint">폰에 예전 화면이 남아 있는지 확인할 때 써요.</p></div>
     <div class="setsec" id="webstWrap" hidden><h3>레시피 사진</h3><p class="setsync" id="webst"></p><p class="hint" id="webstH"></p></div>
     <div class="setsec"><h3>기본 양념</h3><label class="tog"><input type="checkbox" id="basics"><span>기본 양념은 있다고 치기<br><span class="hint">아래에서 초록색으로 고른 양념만 있다고 봐요</span></span></label><div class="bchips" id="bchips"></div></div>
     <div class="setsec"><h3>우리 집 주방</h3><div class="kitb" id="kitb"></div><p class="hint">고른 기구에 맞춰 레시피의 불 세기와 조리 기구 안내가 바뀌어요. 광파오븐이 있으면 오븐·에어프라이어·전자레인지 기능을 모두 쓸 수 있어요.</p></div>
@@ -5944,10 +5944,9 @@ decorate(document);
 /* ===== 피클: 중간 우선순위 효과 7개 (2026-12-16) =====
    한 화면에 동시에 움직이는 것은 2~3개까지. prefers-reduced-motion이면 페이드/정지. */
 
-/* 06 켄 번스 — 홈 '오늘 저녁, 이거 어때요' 첫 카드 사진만. 22초에 1.00 → 1.045 (아주 느리게) */
-@keyframes mKen2{from{transform:scale(1)}to{transform:scale(1.045)}}
-#hcar .hcard:first-child .hc-img img{transform-origin:50% 46%;animation:mBlurIn .45s var(--out) both,mKen2 22s cubic-bezier(.25,.1,.25,1) .5s both}
-#hcar .hcard:first-child .hc-img img.kbpause{animation-play-state:paused}
+/* 06 켄 번스 — 홈 '오늘 저녁, 이거 어때요' 첫 카드 사진만. 22초에 1.00 → 1.045 (아주 느리게)
+   배율은 아래 스크립트가 계산해 넣는다 — #view가 다시 그려져 사진 요소가 새로 생겨도 이어서 커진다. */
+#hcar .hcard:first-child .hc-img img{transform-origin:50% 46%}
 
 /* 10 마스크 리빌 — 홈 날짜 줄·큰 제목이 첫 페인트에 한 번만, 아래에서 드러나기 */
 @keyframes mMaskUp{from{clip-path:inset(100% -.1em -.32em -.1em)}to{clip-path:inset(-.18em -.1em -.32em -.1em)}}
@@ -5983,6 +5982,7 @@ decorate(document);
 @media(prefers-reduced-motion:reduce){
   #hcar .hcard:first-child .hc-img img{animation:none!important}
   .lt-b.mr .lt,.lt-b.mr .lt-sub{animation:mFadeIn .25s both;clip-path:none}
+  #hcar .hcard:first-child .hc-img img{transform:none!important}
   .hl{animation:none;background-size:100% 100%}
   .irow .itx .in{transition:none}
   .rrow.mglow::after{animation:none}
@@ -6015,20 +6015,31 @@ function maskTry(){
   },550);
 }
 
-/* --- 06. 켄 번스: 화면 밖이거나 탭이 가려지면 멈춤 --- */
-var kbImg=null,kbIO=null,kbVis=true,kbOn=true;
-function kbApply(){if(kbImg)kbImg.classList.toggle('kbpause',!(kbVis&&kbOn))}
-if('IntersectionObserver' in window){
-  kbIO=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++){kbOn=es[i].isIntersecting;kbApply()}},{threshold:0});
-}
-function kbScan(){
+/* --- 06. 켄 번스: 화면 밖이거나 탭이 가려지면 멈춤. 22초에 1.00 → 1.045 --- */
+var kbEl=null,kbS='',kbAcc=0,kbLast=0,kbPaused=false,kbIO=null,kbOn=true;
+function kbTick(){
   var im=document.querySelector('#hcar .hcard:first-child .hc-img img');
-  if(!im){if(kbImg){if(kbIO)try{kbIO.unobserve(kbImg)}catch(e){};kbImg=null}return}
-  if(im===kbImg)return;
-  if(kbImg&&kbIO)try{kbIO.unobserve(kbImg)}catch(e){}
-  kbImg=im;kbOn=true;if(kbIO)kbIO.observe(im);kbApply();
+  if(!im){kbEl=null;return}
+  var now=performance.now();
+  if(!kbLast)kbLast=now;
+  if(!kbPaused&&kbOn&&document.visibilityState!=='hidden'&&kbAcc<22000)kbAcc+=now-kbLast;
+  kbLast=now;
+  var p=Math.min(1,kbAcc/22000),s=(1+0.045*p).toFixed(4);
+  if(im!==kbEl||s!==kbS){im.style.transform='scale('+s+')';kbEl=im;kbS=s}
 }
-document.addEventListener('visibilitychange',function(){kbVis=document.visibilityState!=='hidden';kbApply()});
+var kbScan=function(){};
+if(!reduce()){
+  if('IntersectionObserver' in window){
+    kbIO=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++)kbOn=es[i].isIntersecting},{threshold:.05});
+  }
+  kbScan=function(){
+    var im=document.querySelector('#hcar .hcard:first-child .hc-img img');
+    if(!im)return;
+    if(kbIO&&im!==kbEl){try{kbIO.unobserve(kbEl)}catch(e){};try{kbIO.observe(im)}catch(e){}}
+    kbTick();
+  };
+  setInterval(kbTick,400);
+}
 
 /* --- 12. 형광펜: 조리 단계의 숫자+분/도/초 --- */
 var HLRX=/(\d+(?:[.,]\d+)?)\s*(?:분|시간|초|도|℃)/g;
