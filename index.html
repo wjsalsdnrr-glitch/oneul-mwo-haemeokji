@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-16-1120';
+  const POLL_MS = 15000, BUILD = '2026-12-16-1136';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -6207,8 +6207,11 @@ ul.shop li.done .shtx small{text-decoration:none}
  .hcar,.rings,.facts,.sbox,.sfil2,.rseason .months,.rp-gal,.segw,.rp-seg{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
  .hcar,.rings,.facts,.sfil2,.rp-gal{padding-right:20px}
  .srail{padding-right:20px}
- .lt{font-size:24px;letter-spacing:-.03em}
+ .lt{font-size:26px;letter-spacing:-.03em}
  #view h1{font-size:24px}
+ /* 7. 머리말 — 분홍 판이 글씨보다 넓고 검색줄 밑으로 삐져나와 '칸이 안 맞던' 것: 판을 글씨에 맞춰 안쪽 여백을 주고 검색줄 위에서 끝냄 */
+ .lt-b{padding:11px 14px 7px}
+ .lt-b:has(.lt-sub)::before{top:-7px;bottom:-5px;border-radius:20px;opacity:.6;-webkit-mask-image:none;mask-image:none}
  #view .hh{min-height:36px;gap:8px}
  #view .hh h2{font-size:17px}
  #view .hsec{margin-top:22px}
