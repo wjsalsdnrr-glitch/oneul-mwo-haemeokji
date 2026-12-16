@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-17-0752';
+  const POLL_MS = 15000, BUILD = '2026-12-17-0756';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -4775,7 +4775,10 @@ const DICE_TASTES=[
   ['meat','🥩 고기'],
   ['seafood','🐟 해산물'],
   ['light','🥗 가볍게'],
-  ['sweet','🍰 달달·간식']
+  ['sweet','🍰 달달·간식'],
+  ['exotic','🌍 이국적인'],
+  ['rainy','☔ 비오는날'],
+  ['latenight','🌙 야식']
 ];
 function matchTaste(r,t){
   if(!t)return true;
@@ -4789,6 +4792,9 @@ function matchTaste(r,t){
   if(t==='seafood')return /새우|오징어|연어|참치|고등어|조개|홍합|바지락|굴|문어|낙지|쭈꾸미|꽃게|명태|어묵|생선|갈치|꽁치|전복|꼬막|방어|바지락/.test(txt);
   if(t==='light')return /샐러드|포케|월남쌈|그릭|오이|양배추|두부|연두부|달걀찜|계란찜|브로콜리|무침|냉채|곤약/.test(nm)||(r.t<=20&&/두부|샐러드|닭가슴살|방울토마토|오이/.test(txt));
   if(t==='sweet')return cat==='디저트'||/케이크|쿠키|빵|머랭|탕후루|빙수|딸기|초코|푸딩|마시멜로|팬케이크|와플|프렌치토스트|맛탕|고구마/.test(nm);
+  if(t==='exotic')return /파스타|스파게티|리조또|뇨끼|감바스|타코|브리또|퀘사디아|나초|라바시|쌀국수|팟타이|분짜|짜조|월남쌈|커리|카레|마라|탄탄멘|오코노미야끼|타코야끼|라멘|규동|오니기리|아보카도|프로슈토|까망베르|알프레도|로제|바질|트러플/.test(txt);
+  if(t==='rainy')return /전$|김치전|파전|부추전|감자전|호박전|녹두전|빈대떡|부침개|수제비|칼국수|짬뽕|우동|어묵탕|부대찌개|김치찌개|순두부|육개장|닭볶음탕|얼큰/.test(nm);
+  if(t==='latenight')return /라면|떡볶이|치킨|닭발|곱창|막창|만두|군만두|토스트|콘치즈|골뱅이|맥앤치즈|감자|소시지|베이컨|불닭|짜장|야식|치즈/.test(nm)||(r.t<=20&&/라면|떡볶이|치즈|만두|소시지/.test(txt));
   return true;
 }
 function dicePool(m,t){const A=allScored();const p=m==='now'?A.filter(o=>!o.a.miss.length):m==='quick'?A.filter(o=>o.r.t<=15):m==='fav'?A.filter(o=>isFav(o.r.n)):A;return t?p.filter(o=>matchTaste(o.r,t)):p}
