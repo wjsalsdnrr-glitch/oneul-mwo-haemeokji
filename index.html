@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-17-1137';
+  const POLL_MS = 15000, BUILD = '2026-12-17-1156';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -1624,6 +1624,41 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
 .shempty .pri.wide{width:100%;margin-top:14px}
 .lent .lt h4{font-size:17px;font-weight:800;letter-spacing:-.02em}
 .lcal .lcell.ph .dn{background:rgba(255,255,255,.92)}
+<style id="rcpt-2026-12-17">
+.rcnote{margin:8px 2px 0;font-size:12px;line-height:1.5;color:var(--mute)}
+.rcdup{margin:6px 0 8px;padding:9px 12px;border-radius:12px;background:var(--redbg);color:var(--red);font-size:13.5px;font-weight:700}
+.rcnote2{margin:0 0 6px;font-size:12px;line-height:1.5;color:var(--sandink)}
+.rcprv{margin:2px 0 8px;font-size:12px;line-height:1.5;color:var(--mute)}
+.rcpr{transition:opacity var(--t2) var(--ease-out)}
+.rcpr.off{opacity:.6}
+.rcchk{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:34px;min-height:34px;cursor:pointer}
+.rcchk input{width:22px;height:22px;margin:0;accent-color:var(--greenfill)}
+.rcbds{display:flex;flex-wrap:wrap;gap:6px}
+.rcbadge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:10px;background:var(--soft);color:var(--mute);font-size:11.5px;font-weight:600;line-height:1.3;white-space:normal}
+.rcbadge.pend{background:var(--sand);color:var(--sandink)}
+.rcd2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.rcl{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mute);min-width:0}
+.rcl input{width:100%;min-width:0;height:38px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 10px;font-size:15px;color:var(--ink);transition:border-color var(--t2) var(--ease-out)}
+.rcl input:focus{outline:none;border-color:var(--green)}
+.rcdates{margin:8px 0 6px}
+.rcetc{margin-top:12px;border:1px solid var(--line);border-radius:16px;padding:0 12px;background:var(--surface)}
+.rcetc>summary{list-style:none;cursor:pointer;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:700;color:var(--ink)}
+.rcetc>summary::-webkit-details-marker{display:none}
+.rcetc>summary small{font-weight:600;color:var(--mute);font-size:12px;flex:none}
+.rcetc[open]>summary{border-bottom:1px solid var(--line)}
+.rcetc .rows{padding:10px 0}
+.rcskip{margin-top:10px;border:1px dashed var(--line);border-radius:16px;padding:0 12px;background:var(--surface)}
+.rcskip>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--mute)}
+.rcskip>summary::-webkit-details-marker{display:none}
+.rcskip ul{list-style:none;margin:0;padding:0 0 10px;display:grid;gap:6px}
+.rcskip li{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px;min-width:0}
+.rcskip li span{min-width:0;overflow-wrap:anywhere}
+.rcskip li button{flex:none;min-height:34px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-size:12.5px;font-weight:700;color:var(--ink)}
+.rctot{margin:12px 2px 0;font-size:14px;font-weight:700;color:var(--ink)}
+.rctoth{margin:4px 2px 0;font-size:12px;color:var(--mute)}
+.fpu{display:block;font-size:12px;line-height:1.25;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:360px){.rcpr{padding:12px}.rcetc{padding:0 10px}}
+@media(prefers-reduced-motion:reduce){.rcpr{transition:opacity var(--t2) var(--ease-out)}.rcl input{transition:none}}
 </style></head>
 <body>
 <div id="intro" aria-hidden="true"><div class="intro-in"><span class="intro-pig" aria-hidden="true"><img class="ip-a" src="intro-pig.png" alt="" decoding="async"><img class="ip-b" src="intro-pig-wave.png" alt="" decoding="async"></span><p class="intro-hi">Hi, Donna</p><i class="intro-line"></i><p class="intro-sub">오늘 뭐 해먹지</p></div></div>
@@ -1640,9 +1675,10 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
       <span class="pi" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
       <span class="pt"><b>사진으로 재료 추가</b><small id="photoSub">사진 인식 준비 중…</small></span></label>
     <div class="addalt">
-      <label class="alt" id="rcptBox"><input type="file" id="rcptIn" accept="image/*" multiple disabled aria-label="영수증 사진 올리기"><span class="ai2" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><span class="at"><b>영수증으로 추가</b><small id="rcptSub">산 날 기준 자동 유통기한</small></span></label>
+      <label class="alt" id="rcptBox"><input type="file" id="rcptIn" accept="image/*" multiple disabled aria-label="영수증·주문내역 사진 올리기"><span class="ai2" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><span class="at"><b>영수증·주문내역으로 추가</b><small id="rcptSub">사진·캡처에서 산 재료를 읽어요</small></span></label>
       <button type="button" class="alt" data-act="siopen" id="siBtn" disabled><span class="ai2" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v4l2 3v10a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V10l2-3z"/><path d="M7 13h10"/></svg></span><span class="at"><b>양념·소스 알아보기</b><small>맛 특징·쓰는 요리</small></span></button>
     </div>
+    <p class="hint rcnote" id="rcptNote">사진은 재료 읽기에만 쓰고 저장하지 않아요. 주소·전화번호가 보이는 부분은 가리고 올려 주세요.</p>
     <details class="manual mdet" id="mdet" open><summary class="mh">직접 입력 <small>이름·개수·보관·유통기한</small></summary>
     <form id="addf" class="mform" autocomplete="off">
       <label class="f">재료 이름<input id="addi" list="known" placeholder="예: 삼겹살, 왕교자 만두, 우유" enterkeyhint="next" required></label>
@@ -3545,7 +3581,7 @@ const FILLED=new Set();
 let DB=null,canWrite=true,live=false,syncState='local';
 const WQ={};
 const wr=(path,fn)=>{WQ[path]=(WQ[path]||Promise.resolve()).then(fn).catch(fail);return WQ[path]};
-const body=o=>{const b={};['n','pn','exp','add','q','loc','src','ok','at','done','auto','u','alt'].forEach(k=>{if(o[k]!==undefined)b[k]=o[k]});return b};
+const body=o=>{const b={};['n','pn','exp','add','q','loc','src','ok','at','done','auto','u','alt','price','unit'].forEach(k=>{if(o[k]!==undefined)b[k]=o[k]});return b};
 function fail(e){if(e&&e.code==='invalid_argument'){canWrite=false;syncState='ro';setSync();toast('보기 전용이라 바꿀 수 없어요')}else if(e&&e.code==='quota_exceeded')toast('저장 공간이 가득 찼어요. 안 쓰는 항목을 지워 주세요');else toast('저장하지 못했어요. 잠시 후 다시 시도해 주세요')}
 const P={
   add(it){if(!DB){st.pantry.push(it);return}if(!canWrite)return fail({code:'invalid_argument'});st.pantry.push(it);wr('pantry/'+it.id,()=>DB.doc('pantry/'+it.id).set(body(it)))},
@@ -3827,9 +3863,11 @@ let addLoc='자동';
 function addPantry(arr,o={}){let c=0;arr.map(s=>String(s).trim()).filter(Boolean).forEach(x=>{
   const loc=o.loc&&o.loc!=='자동'?o.loc:defLoc(x);
   const pn=String(o.pn||'').trim().slice(0,40);
+  const price=(o.price!==undefined&&o.price!==null&&isFinite(+o.price)&&+o.price>=0)?Math.round(+o.price):undefined;
+  const unit=(o.unit!==undefined&&o.unit!==null)?String(o.unit).trim().slice(0,16):'';
   const f=st.pantry.find(y=>canon(y.n)===canon(x)&&y.loc===loc&&N(y.pn||'')===N(pn));
-  if(!f){P.add(Object.assign(mk(x,o.exp,o.q,loc,pn,o.add),{src:o.src||'',ok:true}));c++}
-  else{const pt={};if(o.q)pt.q=f.q+o.q;if(o.exp){pt.exp=f.exp&&!f.auto&&f.exp<o.exp?f.exp:o.exp;pt.auto=false;if(o.src)pt.src=o.src;pt.ok=true}if(Object.keys(pt).length)P.upd(f,pt)}
+  if(!f){const it=Object.assign(mk(x,o.exp,o.q,loc,pn,o.add),{src:o.src||'',ok:true});if(price!==undefined)it.price=price;if(unit)it.unit=unit;P.add(it);c++}
+  else{const pt={};if(o.q)pt.q=f.q+o.q;if(o.exp){pt.exp=f.exp&&!f.auto&&f.exp<o.exp?f.exp:o.exp;pt.auto=false;if(o.src)pt.src=o.src;pt.ok=true}if(price!==undefined)pt.price=price;if(unit)pt.unit=unit;if(o.add&&(!f.add||o.add>f.add))pt.add=o.add;if(Object.keys(pt).length)P.upd(f,pt)}
  });if(st.sample&&c)st.sample=false;return c}
 /* 장보기 한 줄: 같은 재료는 양을 합치고, 단위가 다르면 · 로 병기, 출처(레시피)는 아래 작은 라벨 */
 const SHOPU='개|알|마리|모|캔|봉지|봉|팩|공기|큰술|작은술|컵|장|쪽|줄|대|인분|조각|g|kg|ml|L';
@@ -4282,16 +4320,97 @@ const PROMPT=()=>`너는 식재료 인식 도우미야. 첨부한 사진(냉장�
 JSON만 답해: {"items":[{"name":"","product":"","count":1,"loc":"냉장","exp":"","expText":""}]}`;
 function phView(){
   if(!PH)return;
-  const rc=PH.mode==='rc';
-  if(PH.loading){modal.innerHTML=`<div class="loading"><div class="spin"></div><p>${rc?'영수증에서 산 재료를 읽는 중이에요…':'사진 속 재료를 읽는 중이에요…'}<br><span class="hint">${rc?'영수증':'사진'} ${PH.blobs.length}장</span></p></div>`;return}
-  if(PH.err){modal.innerHTML=`<h2>${rc?'영수증을':'사진을'} 읽지 못했어요</h2><p class="lead">${esc(PH.err)}</p><div class="sheetbar"><button data-act="close">닫기</button></div>`;return}
+  if(PH.mode==='rc'){phViewRc();return}
+  if(PH.loading){modal.innerHTML=`<div class="loading"><div class="spin"></div><p>사진 속 재료를 읽는 중이에요…<br><span class="hint">사진 ${PH.blobs.length}장</span></p></div>`;return}
+  if(PH.err){modal.innerHTML=`<h2>사진을 읽지 못했어요</h2><p class="lead">${esc(PH.err)}</p><div class="sheetbar"><button data-act="close">닫기</button></div>`;return}
   const un=PH.items.filter(it=>it.exp&&!it.auto&&!it.ok).length;
   const cnt=PH.items.filter(it=>N(it.n)).length;
-  modal.innerHTML=(rc?`<h2>영수증에서 찾은 재료</h2><p class="lead" style="margin:4px 0 10px">${PH.store?esc(PH.store)+' · ':''}${PH.date?`${+PH.date.slice(5,7)}월 ${+PH.date.slice(8)}일에 산 것으로`:'영수증 날짜를 못 읽어서 오늘 산 것으로'} 유통기한을 자동 계산했어요. 이름·개수·보관 방법을 확인해 주세요.${PH.skipped?` 식품이 아닌 ${PH.skipped}줄은 뺐어요.`:''}</p>`:`<h2>사진에서 찾은 재료</h2><p class="lead" style="margin:4px 0 10px">이름·개수·보관 방법을 확인해 주세요. 포장에서 읽은 유통기한은 사진과 비교해 "맞아요"를 눌러야 넣을 수 있어요.</p>`)+`
+  modal.innerHTML=`<h2>사진에서 찾은 재료</h2><p class="lead" style="margin:4px 0 10px">이름·개수·보관 방법을 확인해 주세요. 포장에서 읽은 유통기한은 사진과 비교해 "맞아요"를 눌러야 넣을 수 있어요.</p>`+`
    <div class="thumbs">${PH.urls.map(u=>`<img src="${u}" alt="올린 사진">`).join('')}</div>
    <div class="rows">${PH.items.map((it,k)=>row(it,k,'ph')).join('')||'<p class="empty">찾은 재료가 없어요. 직접 추가해 주세요.</p>'}</div>
    <button class="ghostadd" data-act="phadd">+ 직접 추가</button>
    <div class="sheetbar"><button class="pri" data-act="phsave" ${un||!cnt?'disabled':''}>${un?`유통기한 ${un}개 확인이 필요해요`:cnt?`보유 재료에 ${cnt}개 추가`:'추가할 재료가 없어요'}</button><button data-act="close">취소</button></div>`;
+}
+
+/* 피클 2026-12-17: 영수증·주문내역 확인 화면 (rc) */
+const RCSEEN_KEY='rcptSeen-v1';
+function rcSeenGet(){try{const a=JSON.parse(localStorage.getItem(RCSEEN_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function rcSeenSave(a){try{localStorage.setItem(RCSEEN_KEY,JSON.stringify(a.slice(0,50)))}catch(e){}}
+function rcFp(kind,store,date,items){
+  const list=(items||[]).filter(x=>N(x.n||x.name)).map(x=>{const n=String(x.n||x.name).trim();const q=Math.max(1,parseInt(x.q??x.count)||1);const p=(x.price===null||x.price===undefined||!isFinite(+x.price))?'':Math.round(+x.price);return n+':'+q+':'+p}).sort();
+  return [kind||'receipt',String(store||'').trim(),date||'',list.join(';')].join('|');
+}
+function rcSeenAdd(kind,store,date,items){
+  const rec={fp:rcFp(kind,store,date,items),kind:kind||'receipt',store:String(store||'').trim(),date:date||'',items:(items||[]).map(x=>({n:String(x.n||'').trim(),q:Math.max(1,parseInt(x.q)||1),price:(x.price===null||x.price===undefined||!isFinite(+x.price))?null:Math.round(+x.price)})),at:Date.now()};
+  const a=rcSeenGet().filter(x=>x&&x.fp!==rec.fp);a.unshift(rec);rcSeenSave(a);
+}
+function rcCheckDup(){
+  if(!PH||PH.mode!=='rc')return;
+  const kind=PH.kind||'receipt',store=String(PH.store||'').trim(),date=PH.date||'';
+  const its=PH.items.filter(it=>N(it.n));
+  const fp=rcFp(kind,store,date,its);
+  const names=new Set(its.map(it=>canon(it.n)));
+  let hit=null;
+  for(const e of rcSeenGet()){
+    if(!e)continue;
+    if(e.fp&&e.fp===fp){hit='same';break}
+    if(date&&e.date===date&&store&&String(e.store||'').trim().toLowerCase()===store.toLowerCase()){
+      const old=new Set((e.items||[]).map(x=>canon(x.n||'')));
+      const mx=Math.max(names.size,old.size);
+      if(mx){let inter=0;names.forEach(x=>{if(old.has(x))inter++});if(inter/mx>=0.8){hit='overlap';break}}
+    }
+  }
+  PH.dup=hit?{warn:true,why:hit}:null;
+}
+function rcSelected(){return PH?PH.items.filter(it=>N(it.n)&&it.checked!==false):[]}
+function rcSum(){let s=0;rcSelected().forEach(it=>{if(typeof it.price==='number'&&isFinite(it.price))s+=Math.max(0,Math.round(it.price))});return s}
+function rcSyncBar(){
+  if(!PH||PH.mode!=='rc')return;
+  const cnt=rcSelected().length,sum=rcSum(),dup=!!(PH.dup&&PH.dup.warn);
+  const t=byId('rcTot');if(t)t.textContent=`읽은 가격 합계 ${sum.toLocaleString('ko-KR')}원 (가격이 보이는 것만)`;
+  const b=byId('rcSave');if(b){b.disabled=!cnt;b.textContent=cnt?(dup?'그래도 추가':`보유 재료에 ${cnt}개 추가`):'추가할 재료가 없어요'}
+}
+function rcRow(it,k){
+  const name=String(it.n||'');
+  const badge=(it.group==='etc'?'<span class="rcbadge">그 밖의 식품</span>':'')+(it.pending?`<span class="rcbadge pend">아직 배송 전이에요${it.due?` · ${+it.due.slice(5,7)}월 ${+it.due.slice(8)}일 배송예정`:''}</span>`:'');
+  return `<div class="pr rcpr${it.checked===false?' off':''}" data-k="${k}">
+   <div class="prt"><label class="rcchk"><input type="checkbox" class="rcsel" data-k="${k}" ${it.checked===false?'':'checked'} aria-label="${esc(name||'재료')} 저장하기"></label><input class="nm" data-src="ph" data-k="${k}" data-f="n" value="${esc(name)}" placeholder="재료 이름" aria-label="재료 이름"><button class="x" data-act="del2" data-src="ph" data-k="${k}" aria-label="${esc(name||'재료')} 삭제">×</button></div>
+   ${badge?`<div class="rcbds">${badge}</div>`:''}
+   <input class="pn" data-src="ph" data-k="${k}" data-f="pn" value="${esc(it.pn||'')}" placeholder="제품명 추가 (선택)" aria-label="제품명">
+   <div class="prb"><div class="step"><button data-act="q" data-src="ph" data-k="${k}" data-d="-1" aria-label="개수 줄이기">−</button><b>${it.q}개</b><button data-act="q" data-src="ph" data-k="${k}" data-d="1" aria-label="개수 늘리기">+</button></div>
+    <div class="seg" role="group" aria-label="보관 방법">${['냉장','냉동','실온'].map(l=>`<button aria-pressed="${it.loc===l}" data-act="loc" data-src="ph" data-k="${k}" data-l="${l}">${l}</button>`).join('')}</div></div>
+   <div class="rcd2"><label class="rcl">가격<input type="number" inputmode="numeric" min="0" step="10" data-src="ph" data-k="${k}" data-f="price" value="${it.price===null||it.price===undefined?'':it.price}" placeholder="가격(선택)" aria-label="가격"></label><label class="rcl">용량<input type="text" maxlength="16" data-src="ph" data-k="${k}" data-f="unit" value="${esc(it.unit||'')}" placeholder="용량(선택)" aria-label="용량"></label></div>
+  </div>`;
+}
+function phViewRc(){
+  if(!PH)return;
+  const isOrd=PH.kind==='order';
+  if(PH.loading){modal.innerHTML=`<div class="loading"><div class="spin"></div><p>영수증·주문내역에서 산 재료를 읽는 중이에요…<br><span class="hint">사진 ${PH.blobs.length}장</span></p></div>`;return}
+  if(PH.err){modal.innerHTML=`<h2>영수증·주문내역을 읽지 못했어요</h2><p class="lead">${esc(PH.err)}</p><div class="sheetbar"><button data-act="close">닫기</button></div>`;return}
+  const items=PH.items||[];
+  const title=isOrd?'주문내역에서 찾은 재료':'영수증에서 찾은 재료';
+  const skip=(PH.skippedItems||[]);
+  const skipBox=skip.length?`<details class="rcskip"${PH.skipOpen?' open':''}><summary>뺀 줄 ${skip.length}개 보기</summary><ul>${skip.map((s,i)=>`<li><span>${esc(s)}</span><button type="button" data-act="rcrev" data-k="${i}">되살리기</button></li>`).join('')}</ul></details>`:'';
+  if(!items.length){modal.innerHTML=`<h2>${title}</h2><p class="lead" style="margin:4px 0 10px">재료를 찾지 못했어요. 전체가 나오게 다시 찍거나 직접 입력해 주세요</p>${PH.store?`<p class="hint">${esc(PH.store)}</p>`:''}<div class="thumbs">${PH.urls.map(u=>`<img src="${u}" alt="올린 사진">`).join('')}</div>${skipBox}<div class="sheetbar"><button class="pri" data-act="phdirect">직접 입력으로 가기</button><button data-act="close">닫기</button></div>`;return}
+  const dd=PH.date||TODAY;const mm=+dd.slice(5,7),da=+dd.slice(8);
+  const main=items.map((it,k)=>[it,k]).filter(([it])=>it.group!=='etc');
+  const etc=items.map((it,k)=>[it,k]).filter(([it])=>it.group==='etc');
+  const dup=!!(PH.dup&&PH.dup.warn);
+  const cnt=rcSelected().length,sum=rcSum();
+  modal.innerHTML=`<h2>${title}</h2>
+   ${dup?'<p class="rcdup" role="alert">이미 넣은 영수증/주문 같아요</p>':''}
+   <p class="lead" style="margin:4px 0 8px">${PH.store?esc(PH.store)+' · ':''}${mm}월 ${da}일에 산 것으로 넣어요. 유통기한은 비워 두니 필요하면 직접 넣어 주세요.${PH.skipped?` 식품이 아닌 ${PH.skipped}줄은 뺐어요.`:''}</p>
+   ${PH.dateNote?`<p class="hint rcnote2">${esc(PH.dateNote)}</p>`:''}
+   <p class="hint rcprv">사진은 재료 읽기에만 쓰고 저장하지 않아요. 주소·전화번호가 보이는 부분은 가리고 올려 주세요.</p>
+   <div class="dates rcdates"><label class="dl">산 날<input type="date" id="rcAdd" value="${esc(dd)}" max="${TODAY}"></label><label class="dl">유통기한<input type="date" id="rcExp" value="${esc(PH.exp||'')}"></label></div>
+   <div class="thumbs">${PH.urls.map(u=>`<img src="${u}" alt="올린 사진">`).join('')}</div>
+   <div class="rows">${main.map(([it,k])=>rcRow(it,k)).join('')||'<p class="empty">찾은 재료가 없어요.</p>'}</div>
+   ${etc.length?`<details class="rcetc"${PH.etcOpen?' open':''}><summary>그 밖의 식품 ${etc.length}개<small>술·음료·과자·간식</small></summary><div class="rows">${etc.map(([it,k])=>rcRow(it,k)).join('')}</div></details>`:''}
+   <button class="ghostadd" data-act="phadd">+ 직접 추가</button>
+   ${skipBox}
+   <p class="rctot" id="rcTot">읽은 가격 합계 ${sum.toLocaleString('ko-KR')}원 (가격이 보이는 것만)</p>
+   <p class="hint rctoth">영수증 총액과 다를 수 있어요.</p>
+   <div class="sheetbar"><button class="pri" id="rcSave" data-act="phsave"${cnt?'':' disabled'}>${cnt?(dup?'그래도 추가':`보유 재료에 ${cnt}개 추가`):'추가할 재료가 없어요'}</button><button data-act="close">취소</button></div>`;
 }
  
 let SI=null;const SINFO={};
@@ -4411,34 +4530,57 @@ async function lkGo(){
   }catch(e){if(!LK)return;LK.loading=false;const _m=String((e&&e.message)||e||'').replace(/^Error:\s*/,'').slice(0,140);LK.err=(e&&e.code==='rate_limited'?'요청이 많아요. 잠시 후 다시 시도해 주세요.':'정리하지 못했어요. 다시 시도해 주세요.')+(_m?' ('+_m+')':'');console.warn('링크 레시피 오류',e);lkView()}
 }
  
-const RPROMPT=()=>`너는 장보기 영수증을 읽는 도우미야. 첨부한 영수증 사진에서 산 식품만 골라 정리해. 오늘은 ${TODAY}.
+const RPROMPT=()=>`너는 영수증과 쇼핑몰 주문내역 캡처를 읽는 도우미야. 첨부한 사진(종이 영수증 또는 온라인 주문내역 화면)에서 산 식품만 골라 정리해. 오늘은 ${TODAY}.
 규칙:
-- 요리에 쓰는 식품만(채소, 과일, 고기, 해산물, 계란, 유제품, 두부, 면, 떡, 소스·양념, 밀키트, 냉동식품, 빵). 봉투, 생활용품, 세제, 휴지, 술·음료수, 과자, 할인·포인트·합계·부가세 줄은 빼.
-- name: 한국어 일반 재료명. 브랜드·용량·원산지·등급은 빼고 고기는 부위까지. 예: "CJ비비고왕교자1.05kg"→"냉동만두", "국산깐마늘200g"→"깐마늘", "한돈삼겹살구이용"→"삼겹살", "서울우유1L"→"우유", "풀무원국산콩두부"→"두부", "청정원순창고추장"→"고추장".
-- product: 영수증에 적힌 상품명 그대로(줄임말 그대로, 30자 이내).
+- kind: 종이 영수증·매장 영수증이면 "receipt", 온라인 쇼핑몰·배달 주문내역 화면이면 "order".
+- 포함: 요리에 쓰는 식품(채소, 과일, 고기, 해산물, 계란, 유제품, 두부, 면, 떡, 소스·양념, 밀키트, 냉동식품, 빵, 쌀)은 group "food". 술·음료·과자·간식은 빼지 말고 group "etc". 봉투, 생활용품, 세제, 휴지는 빼고 skipped를 1 늘려. 배송비·쿠폰·포인트·할인·합계·부가세·결제수단 줄도 빼고 skipped를 1 늘려. 취소·반품·환불 상품 줄도 빼고 skipped를 1 늘려.
+- 개인정보(주소·전화번호·카드번호·주문번호·이름)는 읽지도 말고 반환하지도 마. store는 가게나 몰 이름만.
+- name: 한국어 일반 재료명. 브랜드·용량·원산지·등급은 빼고 고기는 부위까지. 예: "CJ비비고왕교자1.05kg"→"냉동만두", "국산깐마늘200g"→"깐마늘", "한돈삼겹살구이용"→"삼겹살", "서울우유1L"→"우유", "풀무원국산콩두부"→"두부", "청정원순창고추장"→"고추장". 재료명(name)에는 용량을 넣지 마.
+- product: 영수증/주문내역에 적힌 상품명 그대로(줄임말 그대로, 30자 이내).
 - count: 수량(정수). 무게로 판 상품은 1.
-- loc: "냉장", "냉동", "실온" 중 하나. 냉동식품·아이스는 냉동, 라면·통조림·쌀·상온 소스·과자류는 실온, 나머지 신선식품은 냉장.
-- 같은 상품이 여러 줄이면 하나로 합치고 count를 더해.
-- date: 영수증의 거래(구매) 날짜 YYYY-MM-DD. 안 보이면 "".
-- store: 상호(없으면 ""). skipped: 식품이 아니라서 뺀 상품 줄 수(정수).
-- 글자가 흐려서 무엇인지 확실하지 않은 줄은 빼.
-JSON만 답해: {"date":"","store":"","skipped":0,"items":[{"name":"","product":"","count":1,"loc":"냉장"}]}`;
+- loc: "냉장", "냉동", "실온" 중 하나. 냉동식품·아이스는 냉동, 라면·통조림·쌀·상온 소스·음료·과자는 실온, 나머지 신선식품은 냉장.
+- unit: 상품명에 용량이 보이면(1L, 500g, 30구 등) 그대로, 없으면 "".
+- price: 영수증/주문내역에 그 줄의 결제 금액이 보이면 숫자(원, 정수). 안 보이면 null. 추정하지 마.
+- date: 산 날짜 YYYY-MM-DD. 주문내역(order)은 배송완료일 우선, 없으면 주문일, 둘 다 없으면 "". 영수증은 거래 날짜, 안 보이면 "".
+- order: 아직 배송 전(배송예정일이 오늘 ${TODAY}보다 미래)인 상품은 pending을 true로 하고 due에 배송예정일 YYYY-MM-DD(없으면 "")를 넣어. 그 외 pending은 false, due는 "".
+- 여러 장의 사진에 같은 상품이 겹치면 한 번만 넣어. 수량이 다르면 큰 쪽으로. 같은 상품이 여러 줄이면 하나로 합치고 count를 더해.
+- skippedItems: 뺀 줄 중 식품일 수 있는 줄의 이름을 문자열 배열로 최대 20개. 없으면 [].
+- 글자가 흐려서 무엇인지 확실하지 않은 줄은 빼고, 식품일 수 있으면 이름만 skippedItems에 넣어.
+JSON만 답해: {"kind":"receipt","date":"","store":"","skipped":0,"skippedItems":[],"items":[{"name":"","product":"","count":1,"loc":"냉장","unit":"","price":null,"group":"food","pending":false,"due":""}]}`;
 const VOCL=(()=>{const a=[...new Set(CATS.flatMap(c=>c[1]))].filter(x=>N(x).length>=2);return a.sort((x,y)=>N(y).length-N(x).length)})();
 const VOCS=new Set(CATS.flatMap(c=>c[1]).map(canon));
 function normName(n){n=String(n||'').trim();if(!n)return n;if(VOCS.has(canon(n))||GEN[canon(n)])return n;const k=N(n);const hit=VOCL.find(v=>k.includes(N(v)));return hit||n}
 async function onReceipt(files){
-  files=[...files].slice(0,3);if(!files.length||!SAMPLE)return;
-  PH={mode:'rc',blobs:[],urls:[],items:[],loading:true};openSheet();phView();
+  files=[...files].slice(0,6);if(!files.length||!SAMPLE)return;
+  PH={mode:'rc',kind:'receipt',blobs:[],urls:[],items:[],skippedItems:[],skipped:0,store:'',date:TODAY,dateNote:'',exp:'',dup:null,loading:true};openSheet();phView();
   try{
-    for(const f of files){const b=await shrink(f,2000);PH.blobs.push(b);PH.urls.push(URL.createObjectURL(b))}
+    const w=files.length>3?1600:2000;
+    for(const f of files){const b=await shrink(f,w);PH.blobs.push(b);PH.urls.push(URL.createObjectURL(b))}
+    if(PH.blobs.length>1&&PH.blobs.reduce((s,b)=>s+((b&&b.size)||0),0)>9*1024*1024)throw Object.assign(new Error('too big'),{code:'too_big'});
     phView();
     const v=await askJSON(RPROMPT(),PH.blobs);
     if(!PH)return;
-    let d=okDate(v&&v.date);const age=d?(Date.parse(TODAY)-Date.parse(d))/864e5:99;if(!d||age<0||age>60)d='';
-    PH.date=d;PH.store=String(v&&v.store||'').slice(0,30);PH.skipped=Math.max(0,parseInt(v&&v.skipped)||0);
-    PH.items=(Array.isArray(v&&v.items)?v.items:[]).filter(x=>x&&x.name).slice(0,60).map(x=>{const n=normName(String(x.name).slice(0,30));const o={n,pn:String(x.product||'').slice(0,40),q:Math.max(1,Math.min(99,parseInt(x.count)||1)),loc:LOCS.includes(x.loc)?x.loc:defLoc(n),add:d||TODAY,auto:true,exp:'',src:'',ok:true};o.exp=autoExp(o);return o});
+    PH.kind=(v&&v.kind==='order')?'order':'receipt';
+    let d=okDate(v&&v.date),note='';
+    if(!d){d=TODAY;note='날짜를 읽지 못해서 오늘로 넣었어요.'}
+    else if(d>TODAY){d=TODAY;note='미래 날짜로 읽혀서 오늘로 바꿨어요.'}
+    PH.date=d;PH.dateNote=note;PH.store=String(v&&v.store||'').trim().slice(0,30);PH.skipped=Math.max(0,parseInt(v&&v.skipped)||0);
+    PH.skippedItems=(Array.isArray(v&&v.skippedItems)?v.skippedItems:[]).map(x=>String(x&&typeof x==='object'?(x.name||x.product||''):(x==null?'':x)).trim()).filter(Boolean).slice(0,20);
+    PH.items=(Array.isArray(v&&v.items)?v.items:[]).filter(x=>x&&x.name).slice(0,60).map(x=>{
+      const n=normName(String(x.name).slice(0,30));const grp=x.group==='etc'?'etc':'food';const pend=x.pending===true;
+      let price=null;if(typeof x.price==='number'&&isFinite(x.price)&&x.price>=0)price=Math.round(x.price);
+      else if(typeof x.price==='string'&&/\d/.test(x.price)){const num=x.price.replace(/[^\d]/g,'');if(num)price=parseInt(num,10)}
+      const due=okDate(x.due||x.deliveryDate||x.eta);
+      return {n,pn:String(x.product||'').slice(0,40),q:Math.max(1,Math.min(99,parseInt(x.count)||1)),loc:LOCS.includes(x.loc)?x.loc:defLoc(n),add:d,exp:'',auto:false,expText:'',src:'',ok:true,unit:String(x.unit||'').trim().slice(0,16),price,group:grp,pending:pend,due,checked:grp!=='etc'&&!pend};
+    });
+    rcCheckDup();
     PH.loading=false;phView();
-  }catch(e){if(!PH)return;PH.loading=false;PH.err=e&&e.code==='not_granted'?'사진 인식 권한이 허용되지 않았어요.':e&&e.code==='rate_limited'?'요청이 많아요. 잠시 후 다시 시도해 주세요.':'영수증 전체가 나오게 밝은 곳에서 다시 찍어 주세요.';phView()}
+  }catch(e){
+    if(!PH)return;PH.loading=false;
+    const msg=String((e&&e.message)||e||'');
+    PH.err=e&&e.code==='not_granted'?'사진 인식 권한이 허용되지 않았어요.':e&&e.code==='rate_limited'?'요청이 많아요. 잠시 후 다시 시도해 주세요.':(e&&e.code==='too_big'||/too (large|big)|size|payload|exceed|limit|413|용량/i.test(msg))?'사진이 많아 용량이 커요. 장수를 줄여 다시 시도해 주세요.':'영수증 전체가 나오게 밝은 곳에서 다시 찍어 주세요.';
+    phView();
+  }
 }
 async function onPhotos(files){
   files=[...files].slice(0,4);if(!files.length||!SAMPLE)return;
@@ -4472,12 +4614,14 @@ document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='sq'&&e.key==
 document.addEventListener('submit',e=>{if(e.target.id==='exf'){e.preventDefault();const i=document.getElementById('exi');const v=i.value.split(/[,，]/).map(x=>x.trim()).filter(Boolean);v.forEach(x=>{if(!st.exclude.some(y=>canon(y)===canon(x)))st.exclude.push(x.slice(0,20))});SEX_OPEN=true;render();toast(v.length?`${v.join(', ')} 들어간 레시피는 빼고 보여줘요`:'재료 이름을 적어 주세요');const n=document.getElementById('exi');if(n)n.focus();return}if(e.target.id==='siForm'){e.preventDefault();const q=document.getElementById('siQ').value.trim();if(q)siAsk(null,q)}});
 if(window.claude&&typeof window.claude.use==='function'){
   window.claude.use('sample').then(async s=>{
-    if(!s){photoSub.textContent='AI 키가 설정되지 않아 사진 인식이 꺼져 있어요';return}
+    const rsub=document.getElementById('rcptSub');
+    if(!s){photoSub.textContent='지금은 사진 읽기가 꺼져 있어요';if(rsub)rsub.textContent='지금은 사진 읽기가 꺼져 있어요';return}
     SAMPLE=s;render();const sb=document.getElementById('siBtn');if(sb){sb.disabled=false;sb.classList.add('ready')}let ok=false;try{ok=!!(await s.limits()).images}catch(e){}
-    if(ok){photoIn.disabled=false;photoBox.classList.add('ready');{const ri=document.getElementById('rcptIn');if(ri){ri.disabled=false;document.getElementById('rcptBox').classList.add('ready')}}photoSub.textContent='여러 장 가능 · 이름·개수·기한을 읽어요'}
-    else photoSub.textContent='이 환경은 사진 인식을 지원하지 않아요';render();
-  }).catch(()=>{photoSub.textContent='사진 인식을 불러오지 못했어요'});
-}else photoSub.textContent='claude.ai에서 열면 사진 인식이 켜져요';
+    if(ok){photoIn.disabled=false;photoBox.classList.add('ready');{const ri=document.getElementById('rcptIn');if(ri){ri.disabled=false;document.getElementById('rcptBox').classList.add('ready')}}photoSub.textContent='여러 장 가능 · 이름·개수·기한을 읽어요';if(rsub)rsub.textContent='사진·캡처에서 산 재료를 읽어요'}
+    else{photoSub.textContent='이 환경은 사진 인식을 지원하지 않아요';if(rsub)rsub.textContent='지금은 사진 읽기가 꺼져 있어요'}
+    render();
+  }).catch(()=>{photoSub.textContent='사진 인식을 불러오지 못했어요';const rsub=document.getElementById('rcptSub');if(rsub)rsub.textContent='지금은 사진 읽기가 꺼져 있어요'});
+}else{photoSub.textContent='지금은 사진 읽기가 꺼져 있어요';const rsub=document.getElementById('rcptSub');if(rsub)rsub.textContent='지금은 사진 읽기가 꺼져 있어요'}
 document.getElementById('addloc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;addLoc=b.dataset.l;document.querySelectorAll('#addloc button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
 document.getElementById('adda').value=TODAY;document.getElementById('adda').max=TODAY;
 let addQ=1;const addQv=document.getElementById('addqv');
@@ -4486,12 +4630,18 @@ document.getElementById('addpl').addEventListener('click',()=>{addQ=Math.min(99,
 document.getElementById('addf').addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('addi'),pe=document.getElementById('addp'),de=document.getElementById('adde');const da=document.getElementById('adda');const names=i.value.split(/[,，]/).map(x=>x.trim()).filter(Boolean);if(!names.length)return;const c=addPantry(names,{exp:de.value,add:da.value||TODAY,loc:addLoc,q:addQ,pn:names.length===1?pe.value:''});i.value='';pe.value='';de.value='';da.value=TODAY;addQ=1;addQv.textContent='1개';toast(c?`${c}개 넣었어요`:'개수를 늘렸어요');render();i.focus()});
 document.getElementById('basics').addEventListener('change',e=>{st.basics=e.target.checked;render()});
 document.addEventListener('submit',e=>{if(e.target.id==='shopf'){e.preventDefault();const i=document.getElementById('shopi');const v=i.value.split(/[,，]/).map(s=>s.trim()).filter(Boolean);i.value='';if(v.length)addShop(v)}});
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='sq'){SQ=t.value;clearTimeout(sqT);sqT=setTimeout(sUpdate,140);return}if(LK&&(t.id==='lkUrl'||t.id==='lkTxt')){LK[t.id==='lkUrl'?'url':'txt']=t.value;const g=modal.querySelector('[data-act=lkgo]');if(g){const c=!!SAMPLE&&(LK.txt.trim().length>=10||LK.blobs.length);g.disabled=!c;g.textContent=c?'레시피 만들기':'글이나 캡처를 넣어 주세요'}return}if(t.id==='qsearch'){renderQuick();return}if(t.id==='ainote'){AIQ.note=t.value;return}if(t.dataset&&(t.dataset.f==='n'||t.dataset.f==='pn')&&t.dataset.src==='ph'&&PH){const it=PH.items[+t.dataset.k];if(it)it[t.dataset.f]=t.value}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='sq'){SQ=t.value;clearTimeout(sqT);sqT=setTimeout(sUpdate,140);return}if(LK&&(t.id==='lkUrl'||t.id==='lkTxt')){LK[t.id==='lkUrl'?'url':'txt']=t.value;const g=modal.querySelector('[data-act=lkgo]');if(g){const c=!!SAMPLE&&(LK.txt.trim().length>=10||LK.blobs.length);g.disabled=!c;g.textContent=c?'레시피 만들기':'글이나 캡처를 넣어 주세요'}return}if(t.id==='qsearch'){renderQuick();return}if(t.id==='ainote'){AIQ.note=t.value;return}if(t.dataset&&t.dataset.src==='ph'&&PH&&PH.mode==='rc'){const it=PH.items[+t.dataset.k];if(it){const f=t.dataset.f;if(f==='n'||f==='pn'){it[f]=t.value;rcSyncBar()}else if(f==='price'){const v=String(t.value||'').trim().replace(/,/g,'');it.price=(v===''||!isFinite(+v))?null:Math.max(0,Math.round(+v));rcSyncBar()}else if(f==='unit'){it.unit=String(t.value||'').slice(0,16)}return}}if(t.dataset&&(t.dataset.f==='n'||t.dataset.f==='pn')&&t.dataset.src==='ph'&&PH){const it=PH.items[+t.dataset.k];if(it)it[t.dataset.f]=t.value}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.src!=='p'||(t.dataset.f!=='n'&&t.dataset.f!=='pn'))return;const it=st.pantry[+t.dataset.k];if(!it)return;const v=t.value.trim().slice(0,40);if(t.dataset.f==='n'&&!v){t.value=it.n;return}if(v!==(it[t.dataset.f]||'')){P.upd(it,{[t.dataset.f]:v});render();toast('저장했어요')}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||(t.dataset.f!=='exp'&&t.dataset.f!=='add'))return;const it=listOf(t.dataset.src)[+t.dataset.k];if(!it)return;let pt;
   if(t.dataset.f==='exp'){const v=okDate(t.value);pt={exp:v||'',ok:!!v,auto:false}}
   else{pt={add:okDate(t.value)||TODAY}}
   if(t.dataset.src==='p')P.upd(it,pt);else Object.assign(it,pt,t.dataset.f==='exp'?{expText:''}:{});rer(t.dataset.src);if(t.dataset.src==='p')toast('저장했어요')});
+document.addEventListener('change',e=>{const t=e.target;if(!t||!PH||PH.mode!=='rc')return;
+  if(t.id==='rcAdd'){let d=okDate(t.value)||TODAY;let note='';if(d>TODAY){d=TODAY;note='미래 날짜로 읽혀서 오늘로 바꿨어요.'}PH.date=d;PH.dateNote=note;PH.items.forEach(it=>{if(!it.pending)it.add=d});rcCheckDup();phView();return}
+  if(t.id==='rcExp'){PH.exp=okDate(t.value);return}
+  if(t.classList&&t.classList.contains('rcsel')){const it=PH.items[+t.dataset.k];if(it){it.checked=!!t.checked;const r=t.closest('.rcpr');if(r)r.classList.toggle('off',!it.checked);rcSyncBar()}return}
+});
+document.addEventListener('toggle',e=>{const t=e.target;if(!t||!t.classList||!PH||PH.mode!=='rc')return;if(t.classList.contains('rcetc'))PH.etcOpen=t.open;else if(t.classList.contains('rcskip'))PH.skipOpen=t.open},true);
 ov.addEventListener('click',e=>{if(e.target===ov)closeR()});
 document.addEventListener('change',e=>{const t=e.target;if(!t||t.type!=='file')return;
  if(t.id==='eatphoto'||t.id==='laddphoto'){PICKLOCK=0;const f=t.files&&t.files[0];t.value='';try{run('dbg','pick2 '+BUILD+' file='+(f?f.size:'none'));}catch(e){}const S=t.id==='eatphoto'?EAT:LADD;if(!f||!S)return;if(S.purl)URL.revokeObjectURL(S.purl);S.file=f;S.purl=URL.createObjectURL(f);const L=t.closest('.lpick');if(L){L.classList.add('on');L.querySelector('.lpv').innerHTML=`<img src="${S.purl}" alt="고른 사진">`;L.querySelector('.lpt b').textContent='사진을 골랐어요';L.querySelector('.lpt small').textContent='다시 누르면 다른 사진으로 바꿀 수 있어요';if(!reduce()&&L.animate)L.animate([{transform:'scale(.97)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.34,1.45,.64,1)'})}return}
@@ -4577,8 +4727,10 @@ document.addEventListener('click',async e=>{
   else if(act==='ok'){const it=listOf(src)[k];if(it){src==='p'?P.upd(it,{ok:true}):it.ok=true;rer(src)}}
   else if(act==='del2'){if(src==='p'){const it=st.pantry[k];if(it)P.del(it);st.sample=false}else listOf(src).splice(k,1);rer(src)}
   else if(act==='reread')reread(k);
-  else if(act==='phadd'){if(PH){PH.items.push({n:'',pn:'',q:1,loc:'냉장',add:TODAY,exp:'',auto:false,expText:'',src:'',ok:true});phView();const ins=modal.querySelectorAll('input.nm');ins[ins.length-1]?.focus()}}
-  else if(act==='phsave'){if(!PH)return;let n=0;PH.items.filter(it=>N(it.n)).forEach(it=>{addPantry([it.n],{exp:it.auto?'':it.exp,add:it.add,loc:it.loc,q:it.q,pn:it.pn,src:it.auto?'':'photo'});n++});closeR();toast(`${n}개를 보유 재료에 추가했어요`);render()}
+  else if(act==='phadd'){if(PH){PH.items.push(PH.mode==='rc'?{n:'',pn:'',q:1,loc:'냉장',add:PH.date||TODAY,exp:'',auto:false,expText:'',src:'',ok:true,unit:'',price:null,group:'food',pending:false,checked:true,due:''}:{n:'',pn:'',q:1,loc:'냉장',add:TODAY,exp:'',auto:false,expText:'',src:'',ok:true});phView();const ins=modal.querySelectorAll('input.nm');ins[ins.length-1]?.focus()}}
+  else if(act==='phsave'){if(!PH)return;if(PH.mode==='rc'){const sel=rcSelected();if(!sel.length){toast('추가할 재료가 없어요');return}let n=0;sel.forEach(it=>{const add=(it.pending&&okDate(it.due))?okDate(it.due):(PH.date||TODAY);const o={exp:PH.exp||'',add,loc:it.loc,q:it.q,pn:it.pn,src:''};if(typeof it.price==='number'&&isFinite(it.price)&&it.price>=0)o.price=Math.round(it.price);if(it.unit)o.unit=String(it.unit).slice(0,16);addPantry([it.n],o);n++});rcSeenAdd(PH.kind||'receipt',PH.store,PH.date||TODAY,PH.items.filter(it=>N(it.n)).map(it=>({n:String(it.n).trim(),q:Math.max(1,parseInt(it.q)||1),price:(typeof it.price==='number'&&isFinite(it.price))?Math.round(it.price):null})));closeR();toast(`${n}개를 보유 재료에 추가했어요`);render();return}let n=0;PH.items.filter(it=>N(it.n)).forEach(it=>{addPantry([it.n],{exp:it.auto?'':it.exp,add:it.add,loc:it.loc,q:it.q,pn:it.pn,src:it.auto?'':'photo'});n++});closeR();toast(`${n}개를 보유 재료에 추가했어요`);render()}
+  else if(act==='rcrev'){if(PH&&PH.mode==='rc'){const s0=(PH.skippedItems||[]).splice(k,1)[0];if(s0){const n=normName(String(s0).slice(0,30));PH.items.push({n,pn:'',q:1,loc:defLoc(n),add:PH.date||TODAY,exp:'',auto:false,expText:'',src:'',ok:true,unit:'',price:null,group:'food',pending:false,checked:true,due:''});rcCheckDup();phView();toast('재료 줄로 되살렸어요')}}}
+  else if(act==='phdirect'){closeR();setTimeout(()=>{sOpen('addS');const i=byId('addi');if(i)i.focus()},80)}
   else if(act==='fsz'){setFZ(+b.dataset.v);render();moveInd()}
   else if(act==='psort'){st.psort=b.dataset.v;render()}
   else if(act==='tick'){const it=st.shop[k];if(it){S.upd(it,{done:b.checked});TICK={id:it.id,t:Date.now()}}render()}
@@ -4834,6 +4986,7 @@ let FSELMODE=0,FSEL=new Set();
 /* 냉장고 유통기한 달력 (2026-12-16) — 기록 탭 .lcal 부품 재사용, 데이터만 st.pantry[].exp */
 let FMODE='list',FC={ym:TODAY.slice(0,7),sel:TODAY};
 const FG=[['over','기한 지남',d=>d<0],['today','오늘까지',d=>d===0],['tmr','내일까지',d=>d===1],['week','이번 주',d=>d>=2&&d<=7],['ok','여유 있어요',d=>d>7]];
+const fpuHTML=p=>{const a=[];if(p.unit)a.push(String(p.unit));if(typeof p.price==='number'&&isFinite(p.price))a.push(Math.round(p.price).toLocaleString('ko-KR')+'원');return a.length?`<span class="fpu">${esc(a.join(' · '))}</span>`:''};
 function frow(o){const {p,d}=o;
   if(FSELMODE){const on=FSEL.has(p.id),lab2=d>=9999?'기한 없음':d<0?'기한 지남':d===0?'오늘까지':d<=7?d+'일 남음':'여유';return `<div class="frow sel${on?' on':''}" id="fr-${esc(p.id)}"><button class="fchk" data-act="fselpick" data-id="${esc(p.id)}" aria-pressed="${on}"><span class="bx">${on?'✓':''}</span><span class="ftx"><b>${esc(p.n)}${p.q>1?`<span class="q">×${p.q}</span>`:''}</b><span class="fsub"><span class="loc">${esc(p.loc||'냉장')}</span><span>${lab2}</span></span></span></button></div>`}
   const [c,tc]=dcolH(d);const lab=d<0?`D+${-d}`:d===0?'D-day':d>=9999?'–':d>999?'1년+':`D-${d}`;
@@ -4841,7 +4994,7 @@ function frow(o){const {p,d}=o;
   const md=ex?`${ex.getFullYear()!==new Date().getFullYear()?ex.getFullYear()+'년 ':''}${ex.getMonth()+1}월 ${ex.getDate()}일`:'';
   const sub=!ex?'기한 없음':d<0?`${md}까지였어요`:d===0?'오늘까지':`${md} (${W[ex.getDay()]})까지`;
   const isNew=render.done&&!SEEN.has(p.id),open=FOPEN===p.id;
-  return `<div class="frow${isNew?' new':''}${open?' open':''}${FLASH===p.id?' flash':''}" id="fr-${esc(p.id)}" data-id="${esc(p.id)}"><div class="fact"${open?'':' aria-hidden="true"'}><button data-act="fuse" data-id="${esc(p.id)}"${open?'':' tabindex="-1"'}>${IC.checkW}${p.q>1?'1개 썼어요':'다 썼어요'}</button><button data-act="ftoss" data-id="${esc(p.id)}"${open?'':' tabindex="-1"'}>${IC.trashW}버렸어요</button></div><button class="ffg" data-act="fedit" data-id="${esc(p.id)}" aria-label="${esc(p.n)} 고치기, ${d<0?'기한 지남':d===0?'오늘까지':d+'일 남음'}"><span class="frg">${ringSVG(44,18.5,3.5,fracOf(p),c)}<b style="color:${tc}">${lab}</b></span><span class="ftx"><b>${esc(p.n)}${p.q>1?`<span class="q">×${p.q}</span>`:''}</b><span class="fsub"><span class="loc">${esc(p.loc||'냉장')}</span><span class="${d<=0?'u':''}">${sub}</span>${p.pn?`<span class="pn">${esc(p.pn)}</span>`:''}</span></span></button></div>`}
+  return `<div class="frow${isNew?' new':''}${open?' open':''}${FLASH===p.id?' flash':''}" id="fr-${esc(p.id)}" data-id="${esc(p.id)}"><div class="fact"${open?'':' aria-hidden="true"'}><button data-act="fuse" data-id="${esc(p.id)}"${open?'':' tabindex="-1"'}>${IC.checkW}${p.q>1?'1개 썼어요':'다 썼어요'}</button><button data-act="ftoss" data-id="${esc(p.id)}"${open?'':' tabindex="-1"'}>${IC.trashW}버렸어요</button></div><button class="ffg" data-act="fedit" data-id="${esc(p.id)}" aria-label="${esc(p.n)} 고치기, ${d<0?'기한 지남':d===0?'오늘까지':d+'일 남음'}"><span class="frg">${ringSVG(44,18.5,3.5,fracOf(p),c)}<b style="color:${tc}">${lab}</b></span><span class="ftx"><b>${esc(p.n)}${p.q>1?`<span class="q">×${p.q}</span>`:''}</b><span class="fsub"><span class="loc">${esc(p.loc||'냉장')}</span><span class="${d<=0?'u':''}">${sub}</span>${p.pn?`<span class="pn">${esc(p.pn)}</span>`:''}</span>${fpuHTML(p)}</span></button></div>`}
 function fcalHTML(){
   const [y,mo]=FC.ym.split('-').map(Number),pad=new Date(y,mo-1,1).getDay(),nd=new Date(y,mo,0).getDate();
   const byD={};st.pantry.forEach(p=>{if(!p.exp)return;(byD[p.exp]||(byD[p.exp]=[])).push(p)});
@@ -4869,7 +5022,7 @@ function fridgeHTML(){
   <div class="lseg fseg2" role="group" aria-label="보기 방식"><button data-act="fmode" data-v="list" aria-pressed="${FMODE==='list'}">목록</button><button data-act="fmode" data-v="cal" aria-pressed="${FMODE==='cal'}">달력</button></div>`;
   if(FMODE==='cal')return h+fcalHTML();
   h+=`<div class="ftsum"><div class="fst"><b>${nO+nS?`지금 써야 할 재료 ${nO+nS}개`:'임박한 재료는 없어요'}</b><span>${nW?`이번 주 ${nW}개`:'이번 주는 여유로워요'} · 기한 없는 재료 ${all.length-nO-nS-nW}개</span></div>${nO+nS?`<button data-act="fjump" data-g="${nO?'over':'today'}">보기</button>`:''}</div>
-  <div class="facts"><button class="fat" data-act="pickphoto"${ph&&ph.disabled?' disabled':''}><span class="fi">${IC.cam}</span><span><b>사진으로 넣기</b><small>${esc((byId('photoSub')||{}).textContent||'')}</small></span></button></div><details class="fmore"><summary>다른 방법으로 넣기 <small>영수증 · 직접 · 양념</small></summary><div class="facts2"><button class="fat" data-act="pickrcpt"${rc&&rc.disabled?' disabled':''}><span class="fi">${IC.rcpt}</span><span><b>영수증으로</b><small>산 날 기준</small></span></button><button class="fat" data-act="sopen" data-s="addS"><span class="fi">${IC.pen}</span><span><b>직접 입력</b><small>이름·개수</small></span></button><button class="fat" data-act="siopen"${sb&&sb.disabled?' disabled':''}><span class="fi">${IC.bottle}</span><span><b>양념·소스</b><small>맛·쓰는 요리</small></span></button></div></details>
+  <div class="facts"><button class="fat" data-act="pickphoto"${ph&&ph.disabled?' disabled':''}><span class="fi">${IC.cam}</span><span><b>사진으로 넣기</b><small>${esc((byId('photoSub')||{}).textContent||'')}</small></span></button></div><details class="fmore"><summary>다른 방법으로 넣기 <small>영수증 · 직접 · 양념</small></summary><div class="facts2"><button class="fat" data-act="pickrcpt"${rc&&rc.disabled?' disabled':''}><span class="fi">${IC.rcpt}</span><span><b>영수증·주문내역</b><small>사진·캡처</small></span></button><button class="fat" data-act="sopen" data-s="addS"><span class="fi">${IC.pen}</span><span><b>직접 입력</b><small>이름·개수</small></span></button><button class="fat" data-act="siopen"${sb&&sb.disabled?' disabled':''}><span class="fi">${IC.bottle}</span><span><b>양념·소스</b><small>맛·쓰는 요리</small></span></button></div></details>
   <div class="segw"><div class="seg4" role="tablist" aria-label="보관 장소" style="--i:${si}">${segs.map(([k,l])=>`<button role="tab" aria-selected="${FSEG===k}" data-act="fseg" data-v="${k}">${l}<small class="num">${cnt[k]||0}</small></button>`).join('')}</div></div>`;
   h+=`<div class="cui fcat" role="group" aria-label="재료 카테고리">${['전체'].concat(SHEET_CATS).map(c=>{const n=c==='전체'?vis0.length:vis0.filter(o=>sCatOf(o.p.n)===c).length;return n||c===FCAT||c==='전체'?`<button aria-pressed="${FCAT===c}" data-act="fcat" data-c="${c}">${c}<span>${n}</span></button>`:''}).join('')}</div>`;
   h+=`<details class="qhost qwrap" aria-label="재료 바로 고르기" id="qwrap"${QOPEN?' open':''}><summary class="qht">재료 바로 넣기 <small>눌러서 펼치기</small></summary><div id="fqhost"></div></details>`;
