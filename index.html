@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-18-0740';
+  const POLL_MS = 15000, BUILD = '2026-12-18-0745';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -1846,7 +1846,7 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
 <section class="page rp" id="rp" role="dialog" aria-modal="true" aria-label="레시피" hidden></section>
 <section class="page ck" id="ck" role="dialog" aria-modal="true" aria-label="요리 모드" hidden></section>
 <section class="page dn" id="dn" role="dialog" aria-modal="true" aria-label="완성" hidden></section>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" role="status" aria-live="polite"></div>
 <script>
 {
 const run = (...a) => { const f = window.__pkRun; if (!f) throw new Error('api not ready'); return f(...a); };
@@ -4871,7 +4871,7 @@ document.getElementById('addm').addEventListener('click',()=>{addQ=Math.max(1,ad
 document.getElementById('addpl').addEventListener('click',()=>{addQ=Math.min(99,addQ+1);addQv.textContent=addQ+'개'});
 document.getElementById('addf').addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('addi'),pe=document.getElementById('addp'),de=document.getElementById('adde');const da=document.getElementById('adda');const names=i.value.split(/[,，]/).map(x=>x.trim()).filter(Boolean);if(!names.length)return;const c=addPantry(names,{exp:de.value,add:da.value||TODAY,loc:addLoc,q:addQ,pn:names.length===1?pe.value:''});i.value='';pe.value='';de.value='';da.value=TODAY;addQ=1;addQv.textContent='1개';toast(c?`${c}개 넣었어요`:'개수를 늘렸어요');render();i.focus()});
 document.getElementById('basics').addEventListener('change',e=>{st.basics=e.target.checked;render()});
-document.addEventListener('submit',e=>{if(e.target.id==='shopf'){e.preventDefault();const i=document.getElementById('shopi');const v=i.value.split(/[,，]/).map(s=>s.trim()).filter(Boolean);i.value='';if(v.length)addShop(v)}});
+document.addEventListener('submit',e=>{if(e.target.id==='shopf'){e.preventDefault();const i=document.getElementById('shopi');const raw=i.value.split(/[,，]/).map(s=>s.trim()).filter(Boolean);if(!raw.length)return;const dup=raw.filter(n=>st.shop.some(x=>!x.done&&x.n===n));const fresh=raw.filter(n=>!st.shop.some(x=>!x.done&&x.n===n));if(dup.length&&!fresh.length){toast('이미 장보기에 있어요');i.classList.remove('ux-shake');void i.offsetWidth;i.classList.add('ux-shake');return}i.value='';if(fresh.length){addShop(fresh);if(dup.length)toast(`'${dup[0]}'은 이미 있어요`)}}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='sq'){SQ=t.value;clearTimeout(sqT);sqT=setTimeout(sUpdate,140);return}if(LK&&(t.id==='lkUrl'||t.id==='lkTxt')){LK[t.id==='lkUrl'?'url':'txt']=t.value;const g=modal.querySelector('[data-act=lkgo]');if(g){const c=!!SAMPLE&&(LK.txt.trim().length>=10||LK.blobs.length);g.disabled=!c;g.textContent=c?'레시피 만들기':'글이나 캡처를 넣어 주세요'}return}if(t.id==='qsearch'){renderQuick();return}if(t.id==='ainote'){AIQ.note=t.value;return}if(t.dataset&&t.dataset.src==='ph'&&PH&&PH.mode==='rc'){const it=PH.items[+t.dataset.k];if(it){const f=t.dataset.f;if(f==='n'||f==='pn'){it[f]=t.value;rcSyncBar()}else if(f==='price'){const v=String(t.value||'').trim().replace(/,/g,'');it.price=(v===''||!isFinite(+v))?null:Math.max(0,Math.round(+v));rcSyncBar()}else if(f==='unit'){it.unit=String(t.value||'').slice(0,16)}return}}if(t.dataset&&(t.dataset.f==='n'||t.dataset.f==='pn')&&t.dataset.src==='ph'&&PH){const it=PH.items[+t.dataset.k];if(it)it[t.dataset.f]=t.value}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.src!=='p'||(t.dataset.f!=='n'&&t.dataset.f!=='pn'))return;const it=st.pantry[+t.dataset.k];if(!it)return;const v=t.value.trim().slice(0,40);if(t.dataset.f==='n'&&!v){t.value=it.n;return}if(v!==(it[t.dataset.f]||'')){P.upd(it,{[t.dataset.f]:v});render();toast('저장했어요')}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||(t.dataset.f!=='exp'&&t.dataset.f!=='add'))return;const it=listOf(t.dataset.src)[+t.dataset.k];if(!it)return;let pt;
@@ -4984,7 +4984,7 @@ document.addEventListener('click',async e=>{
   else if(act==='fsz'){setFZ(+b.dataset.v);render();moveInd()}
   else if(act==='psort'){st.psort=b.dataset.v;render()}
   else if(act==='tick'){const it=st.shop[k];if(it){S.upd(it,{done:b.checked});TICK={id:it.id,t:Date.now()}}render()}
-  else if(act==='del'){const it=st.shop[k];const go=()=>{if(it)S.del(it);render()};const li=b.closest('li');if(li&&!reduce()){li.style.height=li.offsetHeight+'px';li.classList.add('out');b.disabled=true;setTimeout(go,270)}else go()}
+  else if(act==='del'){const it=st.shop[k];const bak=it?Object.assign({},it):null;const go=()=>{if(it)S.del(it);render();if(bak)toast(`'${bak.n}' 지웠어요`,()=>{S.add(bak);render()})};const li=b.closest('li');if(li&&!reduce()){li.style.height=li.offsetHeight+'px';li.classList.add('out');b.disabled=true;setTimeout(go,270)}else go()}
   else if(act==='cleardone'){st.shop.filter(x=>x.done).forEach(x=>S.del(x));render()}
   else if(act==='tofridge'){const d=st.shop.filter(x=>x.done).map(x=>x.n);if(!d.length){toast('체크한 항목이 없어요');return}addPantry(d);st.shop.filter(x=>x.done).forEach(x=>S.del(x));toast(`${d.length}개를 보유 재료에 추가했어요`);render()}
   else if(act==='copy'){const t=st.shop.filter(x=>!x.done).map(x=>'- '+x.n).join('\n');try{await navigator.clipboard.writeText('장보기 목록\n'+t);toast('복사했어요')}catch(err){toast('복사가 안 돼요. 길게 눌러 직접 복사해 주세요')}}
@@ -5338,13 +5338,13 @@ function recipesHTML(L0){const nR=R.filter(r=>!r.tmp&&!r.hidden).length;const HO
 function shopHTML(){const total=st.shop.length,done=st.shop.filter(x=>x.done).length,pct=total?Math.round(done/total*100):0;render.spct=pct;
   const items=st.shop.map((x,k)=>({x,k,g:sCatOf(shopName(x.n))}));
   const TP_URL='https://tpirates.com/%EC%8B%9C%EC%84%B8';
-  const shUrl=(n,g)=>{const q=encodeURIComponent(shopName(n)||n);const arr=[
-    ['컬리','https://www.kurly.com/search?sword='+q],
-    ['쓱','https://www.ssg.com/search.ssg?target=all&query='+q],
-    ['쿠팡','https://www.coupang.com/np/search?q='+q],
-    ['에브리데이','https://emile.emarteveryday.co.kr/search/SearchResult?searchWord='+q]
-  ];if(g==='수산물')arr.push(['인어교주',TP_URL]);return arr};
-  const li=({x,k,g})=>`<li class="${x.done?'done':''}${x.done&&TICK.id===x.id&&Date.now()-TICK.t<900?' just':''}"><div class="sh-top"><label><input type="checkbox" data-act="tick" data-k="${k}" ${x.done?'checked':''}><span class="shtx"><span class="shn">${esc(x.n)}${x.alt?` · ${esc(x.alt)}`:""}</span>${x.src?`<small>${esc(x.src)}</small>`:""}</span></label><button data-act="del" data-k="${k}" aria-label="${esc(x.n)} 삭제">삭제</button></div>${x.done?'':`<div class="sh-links">${shUrl(x.n,g).map(([lb,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${lb}</a>`).join('')}</div>`}</li>`;
+  const shUrl=(n,g)=>{const q=encodeURIComponent(shopName(n)||n);const emWeb='https://emile.emarteveryday.co.kr/search/SearchResult?searchWord='+q;const ssgWeb='https://m.ssg.com/search.ssg?target=all&query='+q;const arr=[
+    ['컬리','https://www.kurly.com/search?sword='+q,''],
+    ['쓱','https://m.ssg.com/applink/?url='+encodeURIComponent(ssgWeb),''],
+    ['쿠팡','https://www.coupang.com/np/search?q='+q,'coupang://search?q='+q],
+    ['에브리데이',emWeb,'emile://open?moveUrl='+encodeURIComponent(emWeb)]
+  ];if(g==='수산물')arr.push(['인어교주',TP_URL,'']);return arr};
+  const li=({x,k,g})=>`<li class="${x.done?'done':''}${x.done&&TICK.id===x.id&&Date.now()-TICK.t<900?' just':''}"><div class="sh-top"><label><input type="checkbox" data-act="tick" data-k="${k}" ${x.done?'checked':''}><span class="shtx"><span class="shn">${esc(x.n)}${x.alt?` · ${esc(x.alt)}`:""}</span>${x.src?`<small>${esc(x.src)}</small>`:""}</span></label><button data-act="del" data-k="${k}" aria-label="${esc(x.n)} 삭제">삭제</button></div>${x.done?'':`<div class="sh-links">${shUrl(x.n,g).map(([lb,u,app])=>app?`<a href="${u}" data-app="${esc(app)}" rel="noopener noreferrer">${lb}</a>`:`<a href="${u}" target="_blank" rel="noopener noreferrer">${lb}</a>`).join('')}</div>`}</li>`;
   return `<div class="lt-b"><h1 class="lt">장보기 <span class="ltc num">${total-done}개</span></h1></div><form class="add" id="shopf"><input id="shopi" placeholder="장볼 재료 직접 추가" autocomplete="off" enterkeyhint="done" aria-label="장볼 재료"><button>추가</button></form>
   ${total?`<section class="shop-progress"><div class="shop-progress-top"><b>${pct===100?'다 샀어요':`${total-done}개 남았어요`}</b><span class="num">${done} / ${total}</span></div><div class="match-track"><i style="width:${pct}%"></i></div>${done?`<label class="ux-tog-row"><span>산 것 숨기기 <small class="num">(${done}개)</small></span><input type="checkbox" class="ux-sw-inp" data-act="shophide" ${SHOPHIDE?'checked':''}><span class="ux-sw" aria-hidden="true"></span></label>`:''}${pct===100?'<p class="hint" style="margin:8px 0 0">아래 "산 것 냉장고로 옮기기"를 눌러 주세요.</p>':''}</section>
   <div class="shop-groups">${SHEET_CATS.map(g=>{const its=items.filter(i=>i.g===g&&(!SHOPHIDE||!i.x.done));return its.length?`<section class="shop-group"><h3>${g} <small>${its.length}</small>${g==='수산물'?`<a class="sh-tpirates" href="${TP_URL}" target="_blank" rel="noopener noreferrer">오늘 시세 ›</a>`:''}</h3><ul class="shop">${its.map(li).join('')}</ul></section>`:''}).join('')}</div>
@@ -8595,6 +8595,148 @@ button.ux-copied{background:var(--greenfill,#3B6E52) !important;color:#fff !impo
     b.textContent='✓ 복사됨';
     setTimeout(function(){b.classList.remove('ux-copied');if(b.isConnected)b.textContent=orig;},1400);
   });
+})();
+</script>
+
+
+<style id="ux-1000-css">
+/* 2026-12-18 web-effects-1000 선별 적용 */
+html,body{word-break:keep-all;overflow-wrap:anywhere}
+input,select,textarea{accent-color:var(--green,#B4472F)}
+::selection{background:rgba(180,71,47,.18);color:var(--ink,#221912)}
+.ux-date-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ux-date-presets button{min-height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--cream2,#F4ECE1);color:var(--ink2,#4A3E36);font:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:transform .12s}
+.ux-date-presets button:active{transform:scale(.94)}
+.ux-rec-q{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px;align-items:center}
+.ux-rec-q small{font-size:11.5px;color:var(--mute);margin-right:2px}
+.ux-rec-q button{min-height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface,#fff);color:var(--ink2);font:inherit;font-size:12.5px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+
+<script id="ux-1000-js">
+(function(){
+  /* 1. 장보기 앱 스킴 바로 열기 (쿠팡·에브리데이) + 미설치 시 웹 폴백 */
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('.sh-links a[data-app]');
+    if(!a)return;
+    e.preventDefault();
+    var appUrl=a.getAttribute('data-app');
+    var webUrl=a.getAttribute('href');
+    var left=false;
+    function markLeft(){if(document.hidden||document.visibilityState==='hidden')left=true;}
+    function onHide(){left=true;}
+    document.addEventListener('visibilitychange',markLeft,{once:true});
+    window.addEventListener('pagehide',onHide,{once:true});
+    var t=setTimeout(function(){
+      document.removeEventListener('visibilitychange',markLeft);
+      window.removeEventListener('pagehide',onHide);
+      if(!left&&webUrl)window.open(webUrl,'_blank','noopener,noreferrer');
+    },1100);
+    window.location.href=appUrl;
+    setTimeout(function(){if(left)clearTimeout(t);},1200);
+  });
+
+  /* 2. 하단 탭 재탭 시 맨 위로 스크롤 */
+  var bnav=document.getElementById('bnav');
+  if(bnav){
+    bnav.addEventListener('click',function(e){
+      var btn=e.target.closest('button[data-tab]');
+      if(!btn)return;
+      if(document.body.getAttribute('data-tab')===btn.getAttribute('data-tab')){
+        window.scrollTo({top:0,behavior:'smooth'});
+      }
+    });
+  }
+
+  /* 3. 바텀시트(#msheet) 상단 핸들 아래로 밀어 닫기 */
+  var ms=document.getElementById('msheet');
+  if(ms){
+    var sy=0,dy=0,drag=false;
+    ms.addEventListener('touchstart',function(e){
+      if(ms.scrollTop>4||e.touches.length!==1)return;
+      var rect=ms.getBoundingClientRect();
+      if(e.touches[0].clientY-rect.top>56)return;
+      sy=e.touches[0].clientY;dy=0;drag=true;ms.style.transition='none';
+    },{passive:true});
+    ms.addEventListener('touchmove',function(e){
+      if(!drag)return;
+      dy=Math.max(0,e.touches[0].clientY-sy);
+      if(dy>0)ms.style.transform='translateY('+dy+'px)';
+    },{passive:true});
+    ms.addEventListener('touchend',function(){
+      if(!drag)return;
+      drag=false;ms.style.transition='';
+      if(dy>75){
+        ms.style.transform='';
+        var closeBtn=ms.querySelector('[data-act="close"],.mclose');
+        if(closeBtn)closeBtn.click();
+        else{var ov=document.getElementById('ov');if(ov)ov.click();}
+      }else{
+        ms.style.transform='';
+      }
+    });
+  }
+
+  /* 4. 유통기한 날짜 입력칸 빠른 프리셋 (+3일, +1주, +2주, +1달) */
+  function addDaysStr(days){
+    var d=new Date();d.setDate(d.getDate()+days);
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+  function injectDatePresets(root){
+    if(!root)return;
+    var inputs=root.querySelectorAll('input[type="date"][id="adde"], input[type="date"][data-f="exp"], input[type="date"][id="rcExp"]');
+    inputs.forEach(function(inp){
+      var host=inp.closest('label')||inp.parentElement;
+      if(!host||host.parentElement.querySelector('.ux-date-presets[data-for="'+(inp.id||inp.dataset.k||'exp')+'"]'))return;
+      var bar=document.createElement('div');
+      bar.className='ux-date-presets';
+      bar.setAttribute('data-for',inp.id||inp.dataset.k||'exp');
+      [[3,'+3일'],[7,'+1주'],[14,'+2주'],[30,'+1달']].forEach(function(pair){
+        var b=document.createElement('button');
+        b.type='button';b.textContent=pair[1];
+        b.onclick=function(){
+          inp.value=addDaysStr(pair[0]);
+          inp.dispatchEvent(new Event('change',{bubbles:true}));
+        };
+        bar.appendChild(b);
+      });
+      host.insertAdjacentElement('afterend',bar);
+    });
+  }
+  injectDatePresets(document);
+  var mo=new MutationObserver(function(muts){
+    for(var i=0;i<muts.length;i++){
+      if(muts[i].addedNodes&&muts[i].addedNodes.length){
+        injectDatePresets(muts[i].target);
+      }
+    }
+  });
+  mo.observe(document.body,{childList:true,subtree:true});
+
+  /* 5. 검색창 IME 조합 가드 */
+  document.addEventListener('input',function(e){
+    if(e.isComposing&&(e.target.id==='sq'||e.target.id==='fq'||e.target.id==='qsearch')){
+      e.stopPropagation();
+    }
+  },true);
+
+  /* 6. 네이티브 공유 시트 지원 (모바일 복사 시) */
+  if(navigator.share){
+    var origCopy=navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText.bind(navigator.clipboard):null;
+    document.addEventListener('click',function(e){
+      var btn=e.target.closest('[data-act="share"],[data-act="rcopy"]');
+      if(!btn)return;
+      var title=document.querySelector('#msheet h2,#msheet h1');
+      if(btn.dataset.act==='share'&&title){
+        e.preventDefault();e.stopImmediatePropagation();
+        navigator.share({title:title.textContent.trim(),text:title.textContent.trim()+' — 오늘 뭐 해먹지',url:location.href}).catch(function(){
+          if(origCopy)origCopy(location.href);
+        });
+      }
+    },true);
+  }
 })();
 </script>
 
