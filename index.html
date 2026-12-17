@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-17-1448';
+  const POLL_MS = 15000, BUILD = '2026-12-17-1452';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -4107,7 +4107,7 @@ async function askChefAI(prompt){
   if(!SAMPLE)throw new Error('AI 사용 불가');
   return await askAI(prompt);
 }
-async function askRcptJSON(prompt,blobs){
+async function askRcptOne(prompt,blobs){
   if(dfOn('rcpt')){
     try{
       const images=[];
@@ -4119,6 +4119,23 @@ async function askRcptJSON(prompt,blobs){
   }
   if(!SAMPLE)throw new Error('AI 사용 불가');
   return await askJSON(prompt,blobs);
+}
+async function askRcptJSON(prompt,blobs){
+  const list=Array.isArray(blobs)?blobs:[];
+  if(list.length<=4)return await askRcptOne(prompt,list);
+  const out={kind:'',date:'',store:'',skipped:0,skippedItems:[],items:[]};
+  for(let i=0;i<list.length;i+=4){
+    const part=list.slice(i,i+4);
+    const v=await askRcptOne(prompt,part);
+    if(!v||typeof v!=='object')continue;
+    if(!out.kind&&v.kind)out.kind=v.kind;
+    if(!out.date&&v.date)out.date=v.date;
+    if(!out.store&&v.store)out.store=v.store;
+    if(v.skipped)out.skipped+=parseInt(v.skipped)||0;
+    if(Array.isArray(v.skippedItems))out.skippedItems.push(...v.skippedItems);
+    if(Array.isArray(v.items))out.items.push(...v.items);
+  }
+  return out;
 }
  
 let ING_WORDS=null;
@@ -4704,12 +4721,11 @@ const VOCL=(()=>{const a=[...new Set(CATS.flatMap(c=>c[1]))].filter(x=>N(x).leng
 const VOCS=new Set(CATS.flatMap(c=>c[1]).map(canon));
 function normName(n){n=String(n||'').trim();if(!n)return n;if(VOCS.has(canon(n))||GEN[canon(n)])return n;const k=N(n);const hit=VOCL.find(v=>k.includes(N(v)));return hit||n}
 async function onReceipt(files){
-  files=[...files].slice(0,6);if(!files.length||(!SAMPLE&&!dfOn('rcpt')))return;
+  files=[...files].slice(0,20);if(!files.length||(!SAMPLE&&!dfOn('rcpt')))return;
   PH={mode:'rc',kind:'receipt',blobs:[],urls:[],items:[],skippedItems:[],skipped:0,store:'',date:TODAY,dateNote:'',exp:'',dup:null,loading:true};openSheet();phView();
   try{
-    const w=files.length>3?1600:2000;
+    const w=files.length>6?1200:(files.length>3?1600:2000);
     for(const f of files){const b=await shrink(f,w);PH.blobs.push(b);PH.urls.push(URL.createObjectURL(b))}
-    if(PH.blobs.length>1&&PH.blobs.reduce((s,b)=>s+((b&&b.size)||0),0)>9*1024*1024)throw Object.assign(new Error('too big'),{code:'too_big'});
     phView();
     const v=await askRcptJSON(RPROMPT(),PH.blobs);
     if(!PH)return;
@@ -4736,12 +4752,11 @@ async function onReceipt(files){
   }
 }
 async function onPhotos(files){
-  files=[...files].slice(0,6);if(!files.length||(!SAMPLE&&!dfOn('rcpt')))return;
+  files=[...files].slice(0,20);if(!files.length||(!SAMPLE&&!dfOn('rcpt')))return;
   PH={blobs:[],urls:[],items:[],loading:true};openSheet();phView();
   try{
-    const w=files.length>3?1600:2000;
+    const w=files.length>6?1200:(files.length>3?1600:2000);
     for(const f of files){const b=await shrink(f,w);PH.blobs.push(b);PH.urls.push(URL.createObjectURL(b))}
-    if(PH.blobs.length>1&&PH.blobs.reduce((s,b)=>s+((b&&b.size)||0),0)>9*1024*1024)throw Object.assign(new Error('too big'),{code:'too_big'});
     phView();
     const v=await askRcptJSON(PROMPT(),PH.blobs);
     if(!PH)return;
@@ -6662,10 +6677,10 @@ function syncDifyUI(){
     if(!dfOn('rcpt'))return;
     const pi=document.getElementById('photoIn');
     if(pi&&pi.disabled){pi.disabled=false;const pb=document.getElementById('photoBox');if(pb)pb.classList.add('ready')}
-    const psub=document.getElementById('photoSub');if(psub)psub.textContent='여러 장 가능(최대 6장) · 이름·개수·기한을 읽어요';
+    const psub=document.getElementById('photoSub');if(psub)psub.textContent='여러 장 가능(최대 20장) · 이름·개수·기한을 읽어요';
     const ri=document.getElementById('rcptIn');
     if(ri&&ri.disabled){ri.disabled=false;const rb=document.getElementById('rcptBox');if(rb)rb.classList.add('ready')}
-    const rsub=document.getElementById('rcptSub');if(rsub)rsub.textContent='여러 장 가능(최대 6장) · 사진·캡처에서 산 재료를 읽어요';
+    const rsub=document.getElementById('rcptSub');if(rsub)rsub.textContent='여러 장 가능(최대 20장) · 사진·캡처에서 산 재료를 읽어요';
   }catch(e){}
 }
 document.addEventListener('click',function(e){
