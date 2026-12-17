@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-18-0837';
+  const POLL_MS = 15000, BUILD = '2026-12-18-0842';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -8840,9 +8840,14 @@ input,select,textarea{accent-color:var(--green,#B4472F)}
   width:60%;
   height:auto;
   pointer-events:none;
-  transform:rotate(-8deg);
   transform-origin:50% 80%;
   z-index:3;
+  opacity:0;
+  animation:xmHatIn .75s var(--ease) .22s both;
+}
+@keyframes xmHatIn{
+  from{opacity:0;transform:translateY(-10px) scale(.88) rotate(-14deg)}
+  to{opacity:1;transform:translateY(0) scale(1) rotate(-8deg)}
 }
 #intro .intro-pig .ip-xmas{
   position:absolute;
@@ -8856,7 +8861,8 @@ input,select,textarea{accent-color:var(--green,#B4472F)}
   bottom:-2%;
   width:56%;
   height:auto;
-  animation:xmBob 2.4s var(--ease) infinite;
+  opacity:0;
+  animation:xmDeerIn .85s var(--ease) .35s both, xmBob 2.4s var(--ease) 1.2s infinite;
 }
 #intro .intro-pig .xm-tree{
   position:absolute;
@@ -8864,7 +8870,8 @@ input,select,textarea{accent-color:var(--green,#B4472F)}
   bottom:-4%;
   width:62%;
   height:auto;
-  animation:xmSway 3.1s var(--ease) infinite;
+  opacity:0;
+  animation:xmTreeIn .85s var(--ease) .45s both, xmSway 3.1s var(--ease) 1.3s infinite;
 }
 #intro .intro-pig .xm-sparks{
   position:absolute;
@@ -8873,6 +8880,20 @@ input,select,textarea{accent-color:var(--green,#B4472F)}
   top:-28%;
   width:208%;
   height:auto;
+  opacity:0;
+  animation:xmSparksIn .9s var(--ease) .6s both;
+}
+@keyframes xmDeerIn{
+  from{opacity:0;transform:translate(-10px,10px) scale(.86) rotate(-6deg)}
+  to{opacity:1;transform:translateY(0) scale(1) rotate(-3deg)}
+}
+@keyframes xmTreeIn{
+  from{opacity:0;transform:translate(10px,10px) scale(.86)}
+  to{opacity:1;transform:none}
+}
+@keyframes xmSparksIn{
+  from{opacity:0;transform:scale(.86)}
+  to{opacity:1;transform:scale(1)}
 }
 #intro .intro-pig .xm-tw{animation:xmTw 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 #intro .intro-pig .xm-tw2{animation:xmTw 2.2s ease-in-out .6s infinite;transform-box:fill-box;transform-origin:center}
