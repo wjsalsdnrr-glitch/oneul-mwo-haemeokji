@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-17-1038';
+  const POLL_MS = 15000, BUILD = '2026-12-17-1044';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -304,6 +304,8 @@ ul.shop li .sh-links{display:flex;flex-wrap:wrap;gap:5px;padding-left:34px}
 ul.shop li .sh-links a{font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--cream2,#F4ECE1);color:var(--ink2,#4A3E36);text-decoration:none;border:1px solid var(--line);min-height:26px;display:inline-flex;align-items:center;line-height:1}
 ul.shop li .sh-links a:active{transform:scale(.96)}
 .sh-done-bar{margin:14px 0 4px}
+.sh-tpirates{margin-left:auto;font-size:12px;font-weight:600;color:var(--accent);text-decoration:none}
+.shop-group h3{display:flex;align-items:center;gap:6px}
 
 /* 피클: 돌림판 기호 칩 */
 .dicechips.dicetaste{display:flex;flex-wrap:wrap;justify-content:center;margin-top:-6px;margin-bottom:12px;gap:5px}
@@ -4904,16 +4906,17 @@ function recipesHTML(L0){const nR=R.filter(r=>!r.tmp&&!r.hidden).length;const HO
  
 function shopHTML(){const total=st.shop.length,done=st.shop.filter(x=>x.done).length,pct=total?Math.round(done/total*100):0;render.spct=pct;
   const items=st.shop.map((x,k)=>({x,k,g:sCatOf(shopName(x.n))}));
-  const shUrl=(n)=>{const q=encodeURIComponent(shopName(n)||n);return[
+  const TP_URL='https://tpirates.com/%EC%8B%9C%EC%84%B8';
+  const shUrl=(n,g)=>{const q=encodeURIComponent(shopName(n)||n);const arr=[
     ['컬리','https://www.kurly.com/search?sword='+q],
     ['쓱','https://www.ssg.com/search.ssg?target=all&query='+q],
     ['쿠팡','https://www.coupang.com/np/search?q='+q],
     ['에브리데이','https://emile.emarteveryday.co.kr/search/SearchResult?searchWord='+q]
-  ]};
-  const li=({x,k})=>`<li class="${x.done?'done':''}${x.done&&TICK.id===x.id&&Date.now()-TICK.t<900?' just':''}"><div class="sh-top"><label><input type="checkbox" data-act="tick" data-k="${k}" ${x.done?'checked':''}><span class="shtx"><span class="shn">${esc(x.n)}${x.alt?` · ${esc(x.alt)}`:""}</span>${x.src?`<small>${esc(x.src)}</small>`:""}</span></label><button data-act="del" data-k="${k}" aria-label="${esc(x.n)} 삭제">삭제</button></div>${x.done?'':`<div class="sh-links">${shUrl(x.n).map(([lb,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${lb}</a>`).join('')}</div>`}</li>`;
+  ];if(g==='수산물')arr.push(['인어교주',TP_URL]);return arr};
+  const li=({x,k,g})=>`<li class="${x.done?'done':''}${x.done&&TICK.id===x.id&&Date.now()-TICK.t<900?' just':''}"><div class="sh-top"><label><input type="checkbox" data-act="tick" data-k="${k}" ${x.done?'checked':''}><span class="shtx"><span class="shn">${esc(x.n)}${x.alt?` · ${esc(x.alt)}`:""}</span>${x.src?`<small>${esc(x.src)}</small>`:""}</span></label><button data-act="del" data-k="${k}" aria-label="${esc(x.n)} 삭제">삭제</button></div>${x.done?'':`<div class="sh-links">${shUrl(x.n,g).map(([lb,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${lb}</a>`).join('')}</div>`}</li>`;
   return `<div class="lt-b"><h1 class="lt">장보기 <span class="ltc num">${total-done}개</span></h1></div><form class="add" id="shopf"><input id="shopi" placeholder="장볼 재료 직접 추가" autocomplete="off" enterkeyhint="done" aria-label="장볼 재료"><button>추가</button></form>
   ${total?`<section class="shop-progress"><div class="shop-progress-top"><b>${pct===100?'다 샀어요':`${total-done}개 남았어요`}</b><span class="num">${done} / ${total}</span></div><div class="match-track"><i style="width:${pct}%"></i></div>${pct===100?'<p class="hint" style="margin:8px 0 0">아래 "산 것 냉장고로 옮기기"를 눌러 주세요.</p>':''}</section>
-  <div class="shop-groups">${SHEET_CATS.map(g=>{const its=items.filter(i=>i.g===g);return its.length?`<section class="shop-group"><h3>${g} <small>${its.length}</small></h3><ul class="shop">${its.map(li).join('')}</ul></section>`:''}).join('')}</div>
+  <div class="shop-groups">${SHEET_CATS.map(g=>{const its=items.filter(i=>i.g===g);return its.length?`<section class="shop-group"><h3>${g} <small>${its.length}</small>${g==='수산물'?`<a class="sh-tpirates" href="${TP_URL}" target="_blank" rel="noopener noreferrer">오늘 시세 ›</a>`:''}</h3><ul class="shop">${its.map(li).join('')}</ul></section>`:''}).join('')}</div>
   ${done?`<div class="sh-done-bar"><button class="pri wide" data-act="tofridge">체크한 ${done}개 냉장고로 옮기기</button></div>`:""}<div class="row"><button data-act="copy">목록 복사</button>${done?`<button data-act="cleardone">체크한 것 지우기</button>`:`<button data-act="tofridge">산 것 냉장고로 옮기기</button><button data-act="cleardone">산 것 지우기</button>`}</div>`:`<div class="shempty"><p class="empty">장보기 목록이 비어 있어요.</p><p class="sqh">자주 사는 것</p><div class="schips">${['우유','계란','대파','양파','두부','김치','쌀','라면','고추장','간장'].map(n=>`<button data-act="qadd" data-n="${n}">+ ${esc(n)}</button>`).join('')}</div><button class="pri wide" data-act="gosearch">레시피에서 장보기에 담기</button></div>`}`}
 
  
