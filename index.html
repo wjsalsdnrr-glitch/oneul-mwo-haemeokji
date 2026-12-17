@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-17-1452';
+  const POLL_MS = 15000, BUILD = '2026-12-17-1455';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -6626,7 +6626,7 @@ function chatScroll(){try{modal.scrollTop=modal.scrollHeight}catch(e){}}
 function chatView(){
   if(!CHAT)return;
   const msgs=CHAT.msgs||[];
-  const sug=['오늘 저녁 뭐 먹지?','임박한 재료부터 써먹고 싶어','대체 재료 알려줘','간단한 조리 팁'];
+  const sug=['오늘 저녁 뭐 먹지?','임박한 재료부터 써먹고 싶어','더 맛있게 먹는 꿀팁 알려줘','대체 재료 알려줘'];
   let h=`<div class="chathead"><h2>💬 AI 레시피 상담</h2><p class="hint">냉장고 재료 ${st.pantry.length}개를 바탕으로 메뉴 추천·대체 재료·조리 팁을 대화로 물어보세요.</p></div>`;
   h+=`<div class="chatlog" id="chatlog">${msgs.length?msgs.map(chatMsgHTML).join(''):`<div class="chatempty"><p>이렇게 물어보세요</p><div class="chatsp">${sug.map(x=>`<button type="button" data-act="chatsug" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`}${CHAT.busy?`<div class="cmsg ai"><div class="cb cwait"><span class="ux-dots" aria-hidden="true"><i></i><i></i><i></i></span>답을 생각하는 중…</div></div>`:''}${CHAT.err?`<p class="miss" style="margin:6px 0">${esc(CHAT.err)}</p>`:''}</div>`;
   h+=`<form class="chatf" id="chatf" autocomplete="off"><input id="chati" type="text" maxlength="400" placeholder="예: 오늘 저녁 뭐 먹지?" enterkeyhint="send" ${CHAT.busy?'disabled':''}><button class="pri" type="submit" ${CHAT.busy?'disabled':''}>보내기</button></form>`;
@@ -6644,7 +6644,7 @@ async function chatSend(text){
   try{
     const nP=(st.pantry||[]).length,fridge=chatFridgeText(),tools=chatToolsText();
     const payload={query:q,inputs:{fridge:fridge,tools:tools,count:nP}};
-    if(!CHAT.conv)payload.query=`[대화 방식] 한 번에 메뉴 여러 개나 전체 레시피를 다 내놓지 마세요. 먼저 지금 땡기는 느낌(국물·볶음·구이·간편식), 매운맛·담백함, 조리 시간 같은 취향을 1~2가지 짧게 물으면서 대화로 딱 맞는 한두 가지로 좁혀 가세요. 사용자가 메뉴를 고르거나 자세히 알려달라고 할 때만 레시피를 안내하세요.\n[참고: 우리 냉장고 보유 재료 ${nP}개] ${fridge}\n[조리 기구] ${tools}\n\n[질문] ${q}`;
+    if(!CHAT.conv)payload.query=`[대화 방식] 1) 메뉴 추천 요청엔 한 번에 여러 개를 쏟아내지 말고, 지금 땡기는 느낌(국물·볶음·구이·간편식), 매운맛·담백함, 조리 시간 같은 취향을 1~2가지 짧게 물으면서 대화로 좁혀 가세요. 2) 특정 요리나 먹는 법·꿀팁을 물으면 레시피만 딱 답하지 말고, 더 맛있게 먹는 꿀팁(불 세기·간 맞추기·먹는 순서·어울리는 소스/곁들임·식감 살리는 법)을 실속 있게 함께 알려 주세요.\n[참고: 우리 냉장고 보유 재료 ${nP}개] ${fridge}\n[조리 기구] ${tools}\n\n[질문] ${q}`;
     if(CHAT.conv)payload.conversation_id=CHAT.conv;
     const r=await window.__df.ask('chat',payload);
     if(!CHAT)return;
