@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-18-0732';
+  const POLL_MS = 15000, BUILD = '2026-12-18-0740';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -4904,6 +4904,7 @@ document.addEventListener('click',async e=>{
   else if(act==='rsortpick'){RSORT_DD=false;setPSort(b.dataset.v);render();return}
   else if(act==='shophide'){SHOPHIDE=!!b.checked;render();return}
   else if(act==='rfacc'){const k=b.dataset.k;RF_OPEN[k]=!RF_OPEN[k];rfSave();render();return}
+  else if(act==='rview'){RVIEW=RVIEW==='list'?'grid':'list';try{localStorage.setItem('rview',RVIEW)}catch(e){}render();return}
   else if(act==='qacc'){const c=String(b.dataset.c);if(QACC_OPEN.has(c))QACC_OPEN.delete(c);else QACC_OPEN.add(c);qAccSave();renderQuick();return}
   else if(act==='q2cat'){Q2_CAT=+b.dataset.c||0;renderQuick();const m=document.getElementById('q2main');if(m)m.scrollTop=0;return}
   else if(act==='sqset'){SQ=b.dataset.q;sRemember();render();window.scrollTo({top:0,behavior:reduce()?'auto':'smooth'})}
@@ -5064,7 +5065,7 @@ const IC={search:SV(18,'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"
  heat:SV(18,'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>')};
 const starSVG=on=>`<svg viewBox="0 0 24 24" width="36" height="36" fill="${on?'#E0A030':'none'}" stroke="${on?'#E0A030':'#E0CDBB'}" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>`;
 let SCR={},RMODE='all',FSEG='all',FCAT='전체',FOPEN=null,FLASH=null,FEDIT=null,SUPPRESS=0;
-let FQ='',SHOPHIDE=false,RSORT_DD=false;
+let FQ='',SHOPHIDE=false,RSORT_DD=false,RVIEW=(()=>{try{return localStorage.getItem('rview')==='list'?'list':'grid'}catch(e){return 'grid'}})();
 let HOTMODE=0;
 {const h=location.hash.slice(1);if(h==='almost'){RMODE='few';SF.have='few'}else if(h==='season')RMODE='season'}
 const reduceM=()=>reduce();
@@ -5315,12 +5316,12 @@ function recipesHTML(L0){const nR=R.filter(r=>!r.tmp&&!r.hidden).length;const HO
   <div class="seg4 rmodes" role="tablist" aria-label="레시피 보기" style="--i:${mi}">${modes.map(([k,l])=>`<button role="tab" aria-selected="${RMODE===k}" data-act="rmode" data-m="${k}">${l}</button>`).join('')}</div>
   <div class="rbar">
     ${(HOTN||FAV.size)?`<div class="hotrow">${HOTN?`<button data-act="hot" aria-pressed="${HOTMODE?'true':'false'}">🔥 Hot <span class="num">${HOTN}</span></button>`:''}${FAV.size?`<button class="fav" data-act="favm" aria-pressed="${FAVMODE?'true':'false'}">♥ 찜 <span class="num">${FAV.size}</span></button>`:''}</div>`:'<div></div>'}
-    <div class="ux-dd${RSORT_DD?' open':''}" id="rsortdd">
+    <div class="rbar-r"><button type="button" class="ux-vbtn" data-act="rview" aria-label="보기 전환" title="${RVIEW==='list'?'그리드 보기':'리스트 보기'}">${RVIEW==='list'?'▦':'☰'}</button><div class="ux-dd${RSORT_DD?' open':''}" id="rsortdd">
       <button type="button" class="ux-dd-btn" data-act="rsortdd" aria-expanded="${RSORT_DD?'true':'false'}"><span>${({match:'재료 많은 순',time:'빠른 순',rate:'별점 순'})[SF.sort]||'재료 많은 순'}</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       <div class="ux-dd-menu" role="menu">
         ${[['match','재료 많은 순'],['time','빠른 순'],['rate','별점 순']].map(([v,l])=>`<button type="button" role="menuitem" class="ux-dd-item${SF.sort===v?' on':''}" data-act="rsortpick" data-v="${v}"><span>${l}</span>${SF.sort===v?'<span class="ux-dd-chk" aria-hidden="true">✓</span>':''}</button>`).join('')}
       </div>
-    </div>
+    </div></div>
   </div>
   ${RMODE==='season'?seasonHTML():''}
   <details class="sfdet"><summary>조리 시간 <small id="tsum">${SF.t?SF.t+'분 이하':'시간 전체'}</small></summary><div class="sfil2">
@@ -8505,5 +8506,96 @@ label.tog input[type=checkbox]:checked::after{transform:translateX(18px)}
 .q2main .qsub:first-child{margin-top:0}
 .q2main .quick{padding:0 0 8px}
 </style>
+
+
+<style id="ux-webeffects-2026-12-18">
+/* ===== 피클: 웹 효과·UI 패턴 핵심 선별 적용 (2026-12-18) ===== */
+/* 40. Overscroll Contain & 79. Focus Ring */
+.ss,.msheet,.ssc,.modal{overscroll-behavior:contain}
+button:focus-visible,input:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--terra,#C85A32);outline-offset:2px}
+
+/* 149·150·151. 타이포그래피 균형 & 숫자 고정폭 */
+h1,h2,h3,.rc-t,.hc-t,.mh2{text-wrap:balance}
+.step p,.rp-lead,.lead{text-wrap:pretty}
+.num,.ltc,.scount b{font-variant-numeric:tabular-nums}
+
+/* 126·193. 체크리스트·재료 취소선 */
+.shop li.done .shn,.rp-ing.chk .rn{text-decoration:line-through;opacity:.55;transition:opacity .2s}
+
+/* 187. 그리드/리스트 보기 전환 */
+.rbar-r{display:flex;align-items:center;gap:6px;flex:none}
+.ux-vbtn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:15px;cursor:pointer;transition:transform .16s cubic-bezier(.22,1,.36,1)}
+.ux-vbtn:active{transform:scale(.94)}
+#sres.is-list .grid{grid-template-columns:1fr !important;gap:8px}
+#sres.is-list .rc{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:10px;padding:8px}
+#sres.is-list .rc .rth{width:76px;height:76px;aspect-ratio:1/1;border-radius:12px}
+#sres.is-list .rc .rcb{padding:0}
+
+/* 176. 검색어 하이라이트 */
+mark.ux-hl{background:rgba(200,90,50,.18);color:var(--terra,#C85A32);border-radius:4px;padding:0 2px;font-weight:700}
+
+/* 27. Back-to-Top 플로팅 버튼 */
+.ux-top{position:fixed;right:16px;bottom:calc(var(--navh,64px) + env(safe-area-inset-bottom) + 14px);z-index:35;display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--ink);font-size:12.5px;font-weight:700;box-shadow:0 6px 18px rgba(40,28,18,.14);cursor:pointer;opacity:0;transform:translateY(10px) scale(.92);pointer-events:none;transition:opacity .2s,transform .22s cubic-bezier(.22,1,.36,1)}
+.ux-top.on{opacity:1;transform:none;pointer-events:auto}
+.ux-top:active{transform:scale(.94)}
+
+/* 105. 복사 피드백 */
+button.ux-copied{background:var(--greenfill,#3B6E52) !important;color:#fff !important;border-color:var(--greenfill,#3B6E52) !important}
+</style>
+<script>
+/* ===== 피클: 웹 효과·UI 패턴 핵심 JS (2026-12-18) ===== */
+(function(){
+  if(window.__uxWebFx)return; window.__uxWebFx=1;
+
+  /* 27. Back-to-Top 버튼 */
+  var topBtn=document.createElement('button');
+  topBtn.type='button';topBtn.className='ux-top';topBtn.setAttribute('aria-label','맨 위로 이동');
+  topBtn.innerHTML='↑ 맨 위로';
+  topBtn.addEventListener('click',function(){
+    var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({top:0,behavior:rm?'auto':'smooth'});
+  });
+  document.body.appendChild(topBtn);
+  function updTop(){
+    var y=window.scrollY||document.documentElement.scrollTop||0;
+    var modalOpen=document.documentElement.classList.contains('lock');
+    topBtn.classList.toggle('on',y>380&&!modalOpen);
+  }
+  window.addEventListener('scroll',updTop,{passive:true});
+
+  /* 187. 리스트/그리드 클래스 & 176. 검색어 하이라이트 적용 */
+  function applyViewFx(){
+    var sr=document.getElementById('sres');
+    if(sr){
+      sr.classList.toggle('is-list',typeof RVIEW!=='undefined'&&RVIEW==='list');
+      var q=(typeof SQ==='string'?SQ:'').trim();
+      if(q&&q.length>=1&&!/^[ㄱ-ㅎ]+$/.test(q)){
+        var escQ=q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+        var re=new RegExp('('+escQ+')','gi');
+        sr.querySelectorAll('.rc-t,.mtitle').forEach(function(el){
+          if(el.dataset.hl===q)return;
+          el.dataset.hl=q;
+          var t=el.textContent;
+          if(t&&re.test(t))el.innerHTML=esc(t).replace(re,'<mark class="ux-hl">$1</mark>');
+        });
+      }
+    }
+    updTop();
+  }
+  var mo=new MutationObserver(function(){requestAnimationFrame(applyViewFx)});
+  var vw=document.getElementById('view');
+  if(vw)mo.observe(vw,{childList:true,subtree:true});
+
+  /* 105. 복사 버튼 피드백 */
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-act="copy"]');
+    if(!b||b.classList.contains('ux-copied'))return;
+    var orig=b.textContent;
+    b.classList.add('ux-copied');
+    b.textContent='✓ 복사됨';
+    setTimeout(function(){b.classList.remove('ux-copied');if(b.isConnected)b.textContent=orig;},1400);
+  });
+})();
+</script>
 
 </body></html>
