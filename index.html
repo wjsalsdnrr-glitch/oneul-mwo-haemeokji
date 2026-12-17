@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-17-1425';
+  const POLL_MS = 15000, BUILD = '2026-12-17-1439';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -7182,7 +7182,7 @@ html.pg .rcpill{bottom:calc(104px + var(--sb))}
     }
     function apply(kind){try{el.setAttribute('data-wx',kind);wrap.innerHTML=layers(kind);if(buddy)buddy.innerHTML=buddySvg(kind)}catch(e){}}
     function savedLoc(){try{var o=JSON.parse(localStorage.getItem('wx-v1')||'null');if(o&&isFinite(o.lat)&&isFinite(o.lon))return {lat:+o.lat,lon:+o.lon,label:String(o.label||'')}}catch(e){}return null}
-    function fetchCode(lat,lon,ok){try{if(!window.fetch)return;var u='https://api.open-meteo.com/v1/forecast?latitude='+Math.round(lat*100)/100+'&longitude='+Math.round(lon*100)/100+'&current=weather_code&timezone=Asia%2FSeoul';fetch(u,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.current&&j.current.weather_code!=null&&ok)ok(j.current.weather_code)}).catch(function(){})}catch(e){}}
+    function fetchCode(lat,lon,ok,fail){try{if(!window.fetch){if(fail)fail();return}var u='https://api.open-meteo.com/v1/forecast?latitude='+Math.round(lat*100)/100+'&longitude='+Math.round(lon*100)/100+'&current=weather_code&timezone=Asia%2FSeoul';fetch(u,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.current&&j.current.weather_code!=null){if(ok)ok(j.current.weather_code)}else if(fail)fail()}).catch(function(){if(fail)fail()})}catch(e){if(fail)fail()}}
     function syncHome(code,glat,glon){
       /* 피클: 현재 위치 날씨 코드가 저장 지역 홈 캐시와 같은 동네면 홈 캐시 코드도 맞춰 어긋나지 않게 한다 */
       try{
@@ -7200,11 +7200,13 @@ html.pg .rcpill{bottom:calc(104px + var(--sb))}
     if(cachedCode==null){try{var wc=JSON.parse(localStorage.getItem('wx-cache-v1')||'null');if(wc&&wc.d&&wc.d.cur&&wc.d.cur.code!=null)cachedCode=wc.d.cur.code}catch(e){}}
     if(cachedCode!=null)apply(kindOf(cachedCode)); else apply('clear');
     var loc0=savedLoc();
+    var wxReady=window.__introWxDone||(function(){var d=0;return function(){d=1}})();
+    function finishWx(){try{window.__introWxDone&&window.__introWxDone()}catch(e){}}
     function useSaved(){
-      if(loc0)fetchCode(loc0.lat,loc0.lon,function(code){apply(kindOf(code))});
-      else fetchCode(37.57,126.98,function(code){apply(kindOf(code))});
+      if(loc0)fetchCode(loc0.lat,loc0.lon,function(code){apply(kindOf(code));finishWx()},finishWx);
+      else fetchCode(37.57,126.98,function(code){apply(kindOf(code));finishWx()},finishWx);
     }
-    /* 2차: 현재 위치(geolocation) 좌표로 바로 조회해 인트로를 현재 위치 날씨로 갱신. 거부/실패/미지원이면 저장 지역 → 서울 기본값 */
+    /* 2차: 현재 위치(geolocation) 허용 대기(최대 15초) 후 현재 위치 날씨를 적용하고, 그때부터 인트로 연출이 충분히 보이게 함 */
     var geoDone=false;
     function onGeoFail(){if(geoDone)return;geoDone=true;useSaved()}
     try{
@@ -7213,14 +7215,23 @@ html.pg .rcpill{bottom:calc(104px + var(--sb))}
           if(geoDone)return;geoDone=true;
           var lat=+(p&&p.coords&&p.coords.latitude),lon=+(p&&p.coords&&p.coords.longitude);
           if(!isFinite(lat)||!isFinite(lon)){useSaved();return}
-          fetchCode(lat,lon,function(code){apply(kindOf(code));syncHome(code,lat,lon)});
-        },onGeoFail,{enableHighAccuracy:false,timeout:2500,maximumAge:600000});
+          fetchCode(lat,lon,function(code){apply(kindOf(code));syncHome(code,lat,lon);finishWx()},finishWx);
+        },onGeoFail,{enableHighAccuracy:false,timeout:15000,maximumAge:600000});
       }else onGeoFail();
     }catch(e){onGeoFail()}
   })();
-  var t1=rm?1200:3400, t2=t1+(rm?300:700);
-  setTimeout(function(){try{el.classList.add('out');root.classList.add('intro-home')}catch(e){}},t1);
-  setTimeout(function(){try{el.remove()}catch(e){};root.classList.remove('intro-home')},t2+40);
+  var startAt=Date.now(), closed=false, fadeMs=rm?300:700, minShowAfterWx=rm?800:3000, minTotal=rm?1200:4400, maxWait=18000;
+  function closeIntro(){
+    if(closed)return;closed=true;
+    try{el.classList.add('out');root.classList.add('intro-home')}catch(e){}
+    setTimeout(function(){try{el.remove()}catch(e){};root.classList.remove('intro-home')},fadeMs+40);
+  }
+  window.__introWxDone=function(){
+    var elapsed=Date.now()-startAt;
+    var wait=Math.max(minShowAfterWx, minTotal-elapsed);
+    setTimeout(closeIntro, wait);
+  };
+  setTimeout(closeIntro, maxWait);
 })();
 /* ===== 피클: 스크롤 리빌·컨페티·미세 모션 (2026-12-16) ===== */
 (function(){
