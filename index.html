@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-17-1416';
+  const POLL_MS = 15000, BUILD = '2026-12-17-1422';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -6654,7 +6654,9 @@ async function chatSend(text){
   if(!dfOn('chat')){CHAT.err='지금은 AI 상담을 쓸 수 없어요. 새로고침 뒤 다시 시도해 주세요.';chatView();return}
   CHAT.msgs.push({role:'user',text:q});CHAT.input='';CHAT.busy=true;CHAT.err='';chatView();chatScroll();
   try{
-    const payload={query:q,inputs:{fridge:chatFridgeText(),tools:chatToolsText(),count:(st.pantry||[]).length}};
+    const nP=(st.pantry||[]).length,fridge=chatFridgeText(),tools=chatToolsText();
+    const payload={query:q,inputs:{fridge:fridge,tools:tools,count:nP}};
+    if(!CHAT.conv)payload.query=`[참고: 우리 냉장고 보유 재료 ${nP}개] ${fridge}\n[조리 기구] ${tools}\n\n[질문] ${q}`;
     if(CHAT.conv)payload.conversation_id=CHAT.conv;
     const r=await window.__df.ask('chat',payload);
     if(!CHAT)return;
@@ -6678,7 +6680,7 @@ const TQ_LSK='thinq-v1';
 const TQ_KITCHEN={DEVICE_REFRIGERATOR:1,DEVICE_KIMCHI_REFRIGERATOR:1,DEVICE_OVEN:1,DEVICE_MICROWAVE_OVEN:1,DEVICE_COOKTOP:1};
 const TQ_TYPES={DEVICE_REFRIGERATOR:'냉장고',DEVICE_KIMCHI_REFRIGERATOR:'김치냉장고',DEVICE_OVEN:'오븐',DEVICE_MICROWAVE_OVEN:'전자레인지',DEVICE_COOKTOP:'인덕션·쿡탑',DEVICE_WASHER:'세탁기',DEVICE_DRYER:'건조기',DEVICE_WASHTOWER_WASHER:'워시타워 세탁',DEVICE_WASHTOWER_DRYER:'워시타워 건조',DEVICE_STYLER:'스타일러',DEVICE_AIR_PURIFIER:'공기청정기',DEVICE_AIR_CONDITIONER:'에어컨',DEVICE_DISH_WASHER:'식기세척기',DEVICE_ROBOT_CLEANER:'로봇청소기',DEVICE_WATER_PURIFIER:'정수기'};
 const TQ_PROP={currentState:'운전 상태',ovenOperationMode:'오븐 모드',washerOperationMode:'세탁 모드',dryerOperationMode:'건조 모드',airPurifierOperationMode:'공기청정 모드',airConditionerOperationMode:'에어컨 모드',stylerOperationMode:'스타일러 모드',cookMode:'조리 모드',targetTemperatureC:'설정 온도',currentTemperatureC:'현재 온도',targetTemperatureF:'설정 온도',temperatureUnit:'온도 단위',fridgeTemperature:'냉장실 온도',freezerTemperature:'냉동실 온도',fridgeTemp:'냉장실 온도',freezerTemp:'냉동실 온도',remainHour:'남은 시간',remainMinute:'남은 시간',remainSecond:'남은 시간',targetHour:'예약 시간',targetMinute:'예약 시간',targetSecond:'예약 시간',timerHour:'타이머',timerMinute:'타이머',timerSecond:'타이머',remoteControlEnabled:'원격 제어',windStrength:'바람 세기',fanSpeed:'바람 세기',PM10:'미세먼지 (PM10)',PM25:'초미세먼지 (PM2.5)',pm25:'초미세먼지 (PM2.5)',PM1:'초미세먼지 (PM1)',odorLevel:'냄새',odor:'냄새',totalPollutionLevel:'공기 오염도',filterRemainPercent:'필터 남은 양',filterUsedPercent:'필터 사용량',cycleCount:'코스 횟수',currentCycle:'진행 코스',currentJobMode:'운전 모드',doorState:'문 상태',doorLock:'문 잠금',isDoorOpen:'문 열림',doorOpen:'문 열림',fridgeDoorOpen:'냉장실 문',freezerDoorOpen:'냉동실 문',expressFreeze:'급속 냉동',expressCool:'급속 냉장',childLock:'잠금',iceMaker:'제빙기',waterDispenser:'정수기',humidity:'습도',lampBrightness:'조명 밝기',relativeStopTimer:'예약 시간',absoluteStopTimer:'예약 시간',absoluteStartTimer:'시작 예약',sleepTimer:'취침 예약',operationMode:'운전 모드',mode:'모드',status:'상태'};
-const TQ_VAL={POWER_ON:'켜짐',POWER_OFF:'꺼짐',RUNNING:'작동 중',STANDBY:'대기',WAITING:'대기',IDLE:'대기',PAUSE:'일시정지',PAUSED:'일시정지',COMPLETE:'완료',COMPLETED:'완료',DONE:'완료',END:'완료',STOP:'정지',STOPPED:'정지',PREHEAT:'예열 중',PREHEATING:'예열 중',COOLING:'냉각 중',DRYING:'건조 중',WASHING:'세탁 중',RINSING:'헹굼 중',SPINNING:'탈수 중',DEHUMIDIFYING:'제습 중',HEATING:'난방 중',COOKING:'조리 중',OPEN:'열림',CLOSED:'닫힘',ON:'켜짐',OFF:'꺼짐',LOCK:'잠김',UNLOCK:'열림',UNKNOWN:'알 수 없음',UNSET:'설정 안 됨',NONE:'없음',AUTO:'자동',TURBO:'터보',QUIET:'조용',SILENT:'조용',LOW:'약',MID:'중',MIDDLE:'중',HIGH:'강',BAKE:'베이크',ROAST:'로스트',GRILL:'그릴',AIRFRY:'에어프라이',AIR_FRY:'에어프라이',MICROWAVE:'전자레인지',DEFROST:'해동',KEEP_WARM:'보온',STEAM:'스팀',CONVECTION:'컨벡션',DEODORIZE:'탈취',CLEAN:'세척',SMART:'스마트',MANUAL:'수동',SCHEDULED:'예약',DRY:'건조',WASH:'세탁'};
+const TQ_VAL={POWER_ON:'켜짐',POWER_OFF:'꺼짐',RUNNING:'작동 중',STANDBY:'대기',WAITING:'대기',IDLE:'대기',PAUSE:'일시정지',PAUSED:'일시정지',COMPLETE:'완료',COMPLETED:'완료',DONE:'완료',END:'완료',STOP:'정지',STOPPED:'정지',PREHEAT:'예열 중',PREHEATING:'예열 중',COOLING:'냉각 중',DRYING:'건조 중',WASHING:'세탁 중',RINSING:'헹굼 중',SPINNING:'탈수 중',DEHUMIDIFYING:'제습 중',HEATING:'난방 중',COOKING:'조리 중',OPEN:'열림',CLOSED:'닫힘',ON:'켜짐',OFF:'꺼짐',LOCK:'잠김',UNLOCK:'열림',UNKNOWN:'알 수 없음',UNSET:'설정 안 됨',NONE:'없음',AUTO:'자동',TURBO:'터보',QUIET:'조용',SILENT:'조용',LOW:'약',MID:'중',MIDDLE:'중',HIGH:'강',BAKE:'베이크',ROAST:'로스트',GRILL:'그릴',AIRFRY:'에어프라이',AIR_FRY:'에어프라이',MICROWAVE:'전자레인지',DEFROST:'해동',KEEP_WARM:'보온',STEAM:'스팀',CONVECTION:'컨벡션',DEODORIZE:'탈취',CLEAN:'세척',SMART:'스마트',MANUAL:'수동',SCHEDULED:'예약',DRY:'건조',WASH:'세탁',START:'시작',OPERATING:'작동 중',OFFLINE:'오프라인'};
 function tqSavedCode(){try{const o=JSON.parse(localStorage.getItem(TQ_LSK)||'null');return (o&&o.code)?String(o.code):''}catch(e){return ''}}
 function tqSaveCode(c){try{if(c)localStorage.setItem(TQ_LSK,JSON.stringify({code:String(c)}));else localStorage.removeItem(TQ_LSK)}catch(e){}}
 function tqTypeLabel(t){const s=String(t||'');if(!s)return '가전';return TQ_TYPES[s]||s.replace(/^DEVICE_/,'').replace(/_/g,' ')}
@@ -7179,19 +7181,42 @@ html.pg .rcpill{bottom:calc(104px + var(--sb))}
       return h;
     }
     function apply(kind){try{el.setAttribute('data-wx',kind);wrap.innerHTML=layers(kind);if(buddy)buddy.innerHTML=buddySvg(kind)}catch(e){}}
-    var code=null;
-    try{var wd=window.WXD;if(wd&&wd.cur&&wd.cur.code!=null)code=wd.cur.code}catch(e){}
-    if(code==null){try{var wc=JSON.parse(localStorage.getItem('wx-cache-v1')||'null');if(wc&&wc.d&&wc.d.cur&&wc.d.cur.code!=null)code=wc.d.cur.code}catch(e){}}
-    if(code!=null)apply(kindOf(code));
-    else{
-      apply('clear');
+    function savedLoc(){try{var o=JSON.parse(localStorage.getItem('wx-v1')||'null');if(o&&isFinite(o.lat)&&isFinite(o.lon))return {lat:+o.lat,lon:+o.lon,label:String(o.label||'')}}catch(e){}return null}
+    function fetchCode(lat,lon,ok){try{if(!window.fetch)return;var u='https://api.open-meteo.com/v1/forecast?latitude='+Math.round(lat*100)/100+'&longitude='+Math.round(lon*100)/100+'&current=weather_code&timezone=Asia%2FSeoul';fetch(u,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.current&&j.current.weather_code!=null&&ok)ok(j.current.weather_code)}).catch(function(){})}catch(e){}}
+    function syncHome(code,glat,glon){
+      /* 피클: 현재 위치 날씨 코드가 저장 지역 홈 캐시와 같은 동네면 홈 캐시 코드도 맞춰 어긋나지 않게 한다 */
       try{
-        var wl=JSON.parse(localStorage.getItem('wx-v1')||'null');
-        if(wl&&isFinite(wl.lat)&&isFinite(wl.lon)&&window.fetch){
-          fetch('https://api.open-meteo.com/v1/forecast?latitude='+Math.round(wl.lat*100)/100+'&longitude='+Math.round(wl.lon*100)/100+'&current=weather_code&timezone=Asia%2FSeoul').then(function(r){return r.json()}).then(function(j){if(j&&j.current&&j.current.weather_code!=null)apply(kindOf(j.current.weather_code))}).catch(function(){});
-        }
+        if(code==null)return;var loc=savedLoc();if(!loc)return;
+        if(Math.abs(glat-loc.lat)>0.15||Math.abs(glon-loc.lon)>0.15)return;
+        var ch=false;
+        try{if(window.WXD&&window.WXD.cur&&window.WXD.cur.code!==code){window.WXD.cur.code=code;ch=true}}catch(e){}
+        try{var c=JSON.parse(localStorage.getItem('wx-cache-v1')||'null');if(c&&c.d&&c.d.cur&&c.d.cur.code!==code){c.d.cur.code=code;if(loc.label==='현재 위치'){c.lat=Math.round(glat*100)/100;c.lon=Math.round(glon*100)/100;c.d.label='현재 위치'}try{localStorage.setItem('wx-cache-v1',JSON.stringify(c))}catch(e){}ch=true}}catch(e){}
+        if(ch){try{window.wxPaintHome&&window.wxPaintHome();window.wxRefresh&&window.wxRefresh()}catch(e){}}
       }catch(e){}
     }
+    /* 1차: 최신 캐시로 즉시 그려 깜빡임 없음 */
+    var cachedCode=null;
+    try{var wd=window.WXD;if(wd&&wd.cur&&wd.cur.code!=null)cachedCode=wd.cur.code}catch(e){}
+    if(cachedCode==null){try{var wc=JSON.parse(localStorage.getItem('wx-cache-v1')||'null');if(wc&&wc.d&&wc.d.cur&&wc.d.cur.code!=null)cachedCode=wc.d.cur.code}catch(e){}}
+    if(cachedCode!=null)apply(kindOf(cachedCode)); else apply('clear');
+    var loc0=savedLoc();
+    function useSaved(){
+      if(loc0)fetchCode(loc0.lat,loc0.lon,function(code){apply(kindOf(code))});
+      else fetchCode(37.57,126.98,function(code){apply(kindOf(code))});
+    }
+    /* 2차: 현재 위치(geolocation) 좌표로 바로 조회해 인트로를 현재 위치 날씨로 갱신. 거부/실패/미지원이면 저장 지역 → 서울 기본값 */
+    var geoDone=false;
+    function onGeoFail(){if(geoDone)return;geoDone=true;useSaved()}
+    try{
+      if(navigator&&navigator.geolocation&&window.fetch){
+        navigator.geolocation.getCurrentPosition(function(p){
+          if(geoDone)return;geoDone=true;
+          var lat=+(p&&p.coords&&p.coords.latitude),lon=+(p&&p.coords&&p.coords.longitude);
+          if(!isFinite(lat)||!isFinite(lon)){useSaved();return}
+          fetchCode(lat,lon,function(code){apply(kindOf(code));syncHome(code,lat,lon)});
+        },onGeoFail,{enableHighAccuracy:false,timeout:2500,maximumAge:600000});
+      }else onGeoFail();
+    }catch(e){onGeoFail()}
   })();
   var t1=rm?1200:3400, t2=t1+(rm?300:700);
   setTimeout(function(){try{el.classList.add('out');root.classList.add('intro-home')}catch(e){}},t1);
