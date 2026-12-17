@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-18-0747';
+  const POLL_MS = 15000, BUILD = '2026-12-18-0752';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -1780,7 +1780,7 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
 }
 </style></head>
 <body>
-<div id="intro" aria-hidden="true"><div class="wx-in" id="introWx" aria-hidden="true"></div><div class="intro-in"><span class="intro-pig" aria-hidden="true"><img class="ip-a" src="intro-pig.png" alt="" decoding="async"><img class="ip-b" src="intro-pig-wave.png" alt="" decoding="async"></span><span class="wx-buddy" id="introBuddy" aria-hidden="true"></span><p class="intro-hi">Hi, Donna</p><i class="intro-line"></i><p class="intro-sub">오늘 뭐 해먹지</p></div></div>
+<div id="intro" aria-hidden="true"><div class="wx-in" id="introWx" aria-hidden="true"></div><div class="intro-in"><span class="intro-pig" aria-hidden="true"><img class="ip-a" src="intro-pig.png" alt="" decoding="async"><img class="ip-b" src="intro-pig-wave.png" alt="" decoding="async"><svg class="ip-santa" id="introSanta" viewBox="0 0 120 80" aria-hidden="true" style="display:none"><defs><linearGradient id="shRed" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E85A4F"/><stop offset="65%" stop-color="#C93B32"/><stop offset="100%" stop-color="#9E251E"/></linearGradient><linearGradient id="shFur" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#F2EAE1"/></linearGradient><filter id="shShadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#5E2318" flood-opacity="0.22"/></filter></defs><g filter="url(#shShadow)"><path d="M22 52 C26 22, 54 6, 86 18 C96 22, 102 32, 98 40 C92 34, 82 32, 74 36 C70 42, 74 48, 80 52 Z" fill="url(#shRed)"/><circle cx="101" cy="36" r="10.5" fill="url(#shFur)"/><rect x="16" y="45" width="70" height="17" rx="8.5" fill="url(#shFur)"/></g></svg></span><span class="wx-buddy" id="introBuddy" aria-hidden="true"></span><p class="intro-hi">Hi, Donna</p><i class="intro-line"></i><p class="intro-sub">오늘 뭐 해먹지</p></div></div>
 <header class="topnav" id="topnav"><div class="tn-in"><span class="tn-l" id="tnL"></span><b class="tn-t" id="tnT">오늘 뭐 해먹지</b><span class="tn-r" id="tnR"></span></div></header>
 <main id="main"><div id="view"></div><p class="foot" id="foot"></p></main>
 <nav class="tabbar" id="tabbar" aria-label="주요 화면"><span class="tb-ind" id="tbInd" aria-hidden="true"></span><div class="tb-btns" id="tbBtns" role="tablist"></div></nav>
@@ -8742,6 +8742,97 @@ input,select,textarea{accent-color:var(--green,#B4472F)}
       }
     },true);
   }
+})();
+</script>
+
+
+<style id="ux-smooth-20261218">
+/* 2026-12-18 디자인 부드럽게 & 전환 매끄럽게 + 크리스마스 산타모자 */
+:root{
+  --ease:cubic-bezier(.22,1,.36,1);
+  --out:cubic-bezier(.22,1,.36,1);
+}
+#intro .intro-pig .ip-santa{
+  position:absolute;
+  top:-17%;
+  left:18%;
+  width:64%;
+  height:auto;
+  pointer-events:none;
+  transform:rotate(-8deg);
+  transform-origin:50% 80%;
+  z-index:3;
+}
+#intro .intro-pig .ip-a,#intro .intro-pig .ip-b{
+  transition:opacity .14s ease;
+}
+
+/* 카드·입력칸·버튼 곡률과 그림자 부드럽게 */
+.card,.shop-group,.shop-progress,.rc,.fr-card,.ux-acc,.fgroup{
+  border-radius:20px!important;
+  box-shadow:0 4px 18px rgba(60,36,20,.045);
+  border-color:rgba(140,110,88,.16)!important;
+  transition:transform .28s var(--ease),box-shadow .28s var(--ease),background-color .22s ease,border-color .22s ease;
+}
+.sfield,form.add input,.f input,.f select,.f textarea{
+  border-radius:16px!important;
+  transition:border-color .22s ease,box-shadow .22s ease,background-color .22s ease;
+}
+button,.pri,.chip,.srow button,.sh-links a{
+  transition:transform .2s var(--ease),background-color .22s ease,color .22s ease,box-shadow .22s ease,opacity .22s ease!important;
+}
+button:active,.pri:active,.chip:active,.sh-links a:active{
+  transform:scale(.965)!important;
+}
+
+/* 모달·바텀시트 부드러운 블러와 스프링 전환 */
+.ov,.ssw{
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  transition:opacity .32s var(--ease),visibility .32s var(--ease)!important;
+}
+.modal,.ss{
+  border-radius:28px 28px 0 0!important;
+  box-shadow:0 -10px 36px rgba(40,24,14,.14)!important;
+  transition:transform .38s var(--ease),opacity .32s var(--ease)!important;
+}
+
+/* 탭·뷰 전환 & 아코디언·이미지 매끄럽게 */
+#view{
+  transition:opacity .24s var(--ease),transform .24s var(--ease);
+}
+details[open] > *:not(summary){
+  animation:uxSmoothOpen .28s var(--ease) both;
+}
+@keyframes uxSmoothOpen{
+  from{opacity:0;transform:translateY(-4px)}
+  to{opacity:1;transform:none}
+}
+img{
+  transition:opacity .32s ease,transform .36s var(--ease);
+}
+.toast{
+  border-radius:999px!important;
+  box-shadow:0 10px 28px rgba(34,25,18,.22)!important;
+  transition:transform .34s var(--ease),opacity .28s var(--ease)!important;
+}
+nav.bottom{
+  border-radius:26px!important;
+  box-shadow:0 10px 32px rgba(48,30,18,.12)!important;
+}
+</style>
+<script id="santa-hat-20261218">
+(function(){
+  try{
+    /* 한국 시각 기준 12월 25일까지 산타모자 표시, 26일부터 자동 숨김 */
+    var now=new Date();
+    var kst=new Date(now.getTime()+(now.getTimezoneOffset()*60000)+(9*3600000));
+    var y=kst.getFullYear(),m=kst.getMonth()+1,d=kst.getDate();
+    var hat=document.getElementById('introSanta');
+    if(hat){
+      hat.style.display=(m===12&&d<=25)?'block':'none';
+    }
+  }catch(e){}
 })();
 </script>
 
