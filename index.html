@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-17-1507';
+  const POLL_MS = 15000, BUILD = '2026-12-17-1511';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -18,7 +18,10 @@
       google.script.run.withSuccessHandler(ok).withFailureHandler(e => no(normErr(e)))[fn](...args);
     });
     const u = API_URL + '?api=1&fn=' + encodeURIComponent(fn) + '&args=' + encodeURIComponent(JSON.stringify(args));
-    return fetch(u).then(r => r.json()).then(j => { if (!j || !j.ok) throw normErr(j && j.error); return j.data; });
+    const req = (u.length > 1800 || fn === 'difyAsk')
+      ? fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) })
+      : fetch(u);
+    return req.then(r => r.json()).then(j => { if (!j || !j.ok) throw normErr(j && j.error); return j.data; });
   };
   window.__pkRun = run;
   window.BUILD = BUILD; /* 피클 2026-12-17: 두 번째 스크립트의 setSync()·dbg가 BUILD를 읽을 수 있게 전역으로 노출 */
@@ -6725,7 +6728,7 @@ async function chatSend(text){
   CHAT.msgs.push({role:'user',text:q,justIn:true});CHAT.input='';CHAT.busy=true;CHAT.err='';chatSave();chatView();chatScroll();
   const nP=(st.pantry||[]).length,fridge=chatFridgeText(),tools=chatToolsText();
   const book=chatBookSearch(q),meta=chatMetaText();
-  const payload={query:q,inputs:{fridge:fridge,tools:tools,count:nP}};
+  const payload={query:q,inputs:{}};
   if(!CHAT.conv){
     payload.query=`[역할과 지식] 당신은 조리과학·식재료 궁합·지역/계절 미식·음료 페어링·보관/남은 재료 활용까지 폭넓게 꿰고 있는 다정한 전담 셰프입니다. 우리 앱의 레시피북(4,100+개)과 냉장고·날씨 맥락을 두루 활용해 깊이 있고 실용적인 지식을 들려주세요. 사용자가 한글 오타나 받침 실수(예: 굼보쌈→굴보쌈, 들개수제비→들깨수제비)를 입력해도 오타를 지적하지 말고 문맥으로 찰떡같이 알아듣고 알맞은 요리로 답하세요.\n[대화 방식] 1) 메뉴 추천 요청엔 한 번에 여러 개를 쏟아내지 말고, 지금 땡기는 느낌(국물·볶음·구이·간편식), 매운맛·담백함, 조리 시간 같은 취향을 1~2가지 짧게 물으면서 대화로 좁혀 가세요. 2) 특정 요리나 먹는 법·꿀팁을 물으면 레시피만 딱 답하지 말고, 더 맛있게 먹는 꿀팁(불 세기·간 맞추기·먹는 순서·어울리는 소스/곁들임·식감 살리는 법)을 다정하고 읽기 편한 말투(적당한 이모지·소제목·**강조**)로 알려 주세요.\n[참고: 우리 냉장고 보유 재료 ${nP}개] ${fridge}\n[조리 기구] ${tools}${meta?'\n[상황] '+meta:''}${book?'\n[앱 레시피북 관련 메뉴] '+book:''}\n\n[질문] ${q}`;
   }else if(book){
