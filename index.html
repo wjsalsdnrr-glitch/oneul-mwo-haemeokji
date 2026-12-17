@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-17-1422';
+  const POLL_MS = 15000, BUILD = '2026-12-17-1425';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -1742,14 +1742,14 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
 #intro .s-smile{stroke:var(--ink);opacity:.6;stroke-width:3;stroke-linecap:round}
 #intro .s-cheek{fill:var(--greenfill);opacity:.28}
 #intro .wx-cloud{width:clamp(120px,36vw,176px)}
-#intro .wx-cloud.c1{left:-5%;top:15%}
-#intro .wx-cloud.c2{right:-9%;top:24%;width:clamp(92px,26vw,128px);opacity:.9}
+#intro .wx-cloud.cx1{left:-5%;top:15%}
+#intro .wx-cloud.cx2{right:-9%;top:24%;width:clamp(92px,26vw,128px);opacity:.9}
 #intro .cloud-body{fill:var(--surface)}
 #intro .cloud-shade{fill:var(--sand);opacity:.4}
 #intro .cloud-eye{fill:var(--ink);opacity:.75}
 #intro .cloud-smile{stroke:var(--ink);opacity:.55;stroke-width:3;stroke-linecap:round}
-#intro .wx-cloud.c1{animation:wxDrift 3.6s ease-in-out .5s infinite alternate}
-#intro .wx-cloud.c2{animation:wxDrift2 3s ease-in-out .4s infinite alternate}
+#intro .wx-cloud.cx1{animation:wxDrift 3.6s ease-in-out .5s infinite alternate}
+#intro .wx-cloud.cx2{animation:wxDrift2 3s ease-in-out .4s infinite alternate}
 #intro[data-wx="rain"] .cloud-body,#intro[data-wx="storm"] .cloud-body{fill:var(--sand)}
 #intro[data-wx="rain"] .cloud-shade,#intro[data-wx="storm"] .cloud-shade{fill:var(--sandink);opacity:.28}
 #intro .wx-drop{position:absolute;display:none;width:6px;height:16px;border-radius:999px;background:var(--mute);opacity:.42;animation:wxDrop var(--du,1.2s) linear var(--dl,0s) infinite}
@@ -7168,12 +7168,12 @@ html.pg .rcpill{bottom:calc(104px + var(--sb))}
       var face='<circle class="bd-eye" cx="19" cy="29" r="1.9"/><circle class="bd-eye" cx="29" cy="29" r="1.9"/><path class="bd-smile" d="M20 34c2.5 2.6 5.5 2.6 8 0" fill="none"/><circle class="bd-cheek" cx="14" cy="33" r="2.6"/><circle class="bd-cheek" cx="34" cy="33" r="2.6"/>';
       return '<svg class="wx-buddy-svg" viewBox="0 0 48 48" aria-hidden="true">'+prop+body+face+'</svg>';
     }
-    function cloudSvg(face){return '<svg class="wx wx-cloud '+face+'" viewBox="0 0 180 100" aria-hidden="true"><g class="cloud-body"><circle cx="58" cy="52" r="30"/><circle cx="98" cy="42" r="26"/><circle cx="130" cy="60" r="24"/><rect x="30" y="58" width="128" height="32" rx="16"/></g><g class="cloud-shade"><ellipse cx="90" cy="82" rx="58" ry="9"/></g>'+(face==='c1'?'<circle class="cloud-eye" cx="80" cy="60" r="3.4"/><circle class="cloud-eye" cx="104" cy="60" r="3.4"/><path class="cloud-smile" d="M84 70c4 4 12 4 16 0" fill="none"/>':'')+'</svg>'}
+    function cloudSvg(face){return '<svg class="wx wx-cloud '+face+'" viewBox="0 0 180 100" aria-hidden="true"><g class="cloud-body"><circle cx="58" cy="52" r="30"/><circle cx="98" cy="42" r="26"/><circle cx="130" cy="60" r="24"/><rect x="30" y="58" width="128" height="32" rx="16"/></g><g class="cloud-shade"><ellipse cx="90" cy="82" rx="58" ry="9"/></g>'+(face==='cx1'?'<circle class="cloud-eye" cx="80" cy="60" r="3.4"/><circle class="cloud-eye" cx="104" cy="60" r="3.4"/><path class="cloud-smile" d="M84 70c4 4 12 4 16 0" fill="none"/>':'')+'</svg>'}
     var sunSvg='<svg class="wx wx-sun" viewBox="0 0 140 140" aria-hidden="true"><g class="s-rays"><rect class="s-ray" x="66" y="4" width="8" height="18" rx="4"/><rect class="s-ray" x="66" y="4" width="8" height="18" rx="4" transform="rotate(45 70 70)"/><rect class="s-ray" x="66" y="4" width="8" height="18" rx="4" transform="rotate(90 70 70)"/><rect class="s-ray" x="66" y="4" width="8" height="18" rx="4" transform="rotate(135 70 70)"/><rect class="s-ray" x="66" y="4" width="8" height="18" rx="4" transform="rotate(180 70 70)"/><rect class="s-ray" x="66" y="4" width="8" height="18" rx="4" transform="rotate(225 70 70)"/><rect class="s-ray" x="66" y="4" width="8" height="18" rx="4" transform="rotate(270 70 70)"/><rect class="s-ray" x="66" y="4" width="8" height="18" rx="4" transform="rotate(315 70 70)"/></g><circle class="s-disc" cx="70" cy="70" r="32"/><circle class="s-eye" cx="59" cy="65" r="3.4"/><circle class="s-eye" cx="81" cy="65" r="3.4"/><path class="s-smile" d="M61 79c4 5 14 5 18 0" fill="none"/><circle class="s-cheek" cx="50" cy="77" r="5.5"/><circle class="s-cheek" cx="90" cy="77" r="5.5"/></svg>';
     function layers(kind){
       var h='',i;
       if(kind==='clear'){h+='<span class="wx-glow"></span>'+sunSvg}
-      if(kind==='cloud'||kind==='rain'||kind==='snow'||kind==='storm'){h+=cloudSvg('c1')+cloudSvg('c2')}
+      if(kind==='cloud'||kind==='rain'||kind==='snow'||kind==='storm'){h+=cloudSvg('cx1')+cloudSvg('cx2')}
       if(kind==='rain'||kind==='storm'){for(i=0;i<(kind==='storm'?8:12);i++){var x=(4+i*8+(i%3)*1.6)%94+2;var y=12+(i*13)%58;h+='<span class="wx-drop" style="left:'+x.toFixed(1)+'%;top:'+y+'%;--dl:'+((i%5)*0.18).toFixed(2)+'s;--du:'+(1.0+(i%4)*0.14).toFixed(2)+'s"></span>'}}
       if(kind==='snow'){for(i=0;i<11;i++){var sx=(5+i*8.4+(i%2)*2)%94+3;var sy=14+(i*17)%56;var sz=7+(i%4)*2.5;h+='<span class="wx-flake" style="left:'+sx.toFixed(1)+'%;top:'+sy+'%;width:'+sz+'px;height:'+sz+'px;--dl:'+((i%5)*0.22).toFixed(2)+'s;--du:'+(2.2+(i%3)*0.5).toFixed(2)+'s"></span>'}}
       if(kind==='fog'){h+='<span class="wx-fog"><i style="top:24%"></i><i style="top:46%"></i><i style="top:67%"></i></span><svg class="wx wx-sun dim" viewBox="0 0 140 140" aria-hidden="true"><circle class="s-disc" cx="70" cy="70" r="30"/></svg>'}
