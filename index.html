@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-18-0745';
+  const POLL_MS = 15000, BUILD = '2026-12-18-0747';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -5341,7 +5341,7 @@ function shopHTML(){const total=st.shop.length,done=st.shop.filter(x=>x.done).le
   const shUrl=(n,g)=>{const q=encodeURIComponent(shopName(n)||n);const emWeb='https://emile.emarteveryday.co.kr/search/SearchResult?searchWord='+q;const ssgWeb='https://m.ssg.com/search.ssg?target=all&query='+q;const arr=[
     ['컬리','https://www.kurly.com/search?sword='+q,''],
     ['쓱','https://m.ssg.com/applink/?url='+encodeURIComponent(ssgWeb),''],
-    ['쿠팡','https://www.coupang.com/np/search?q='+q,'coupang://search?q='+q],
+    ['쿠팡','https://www.coupang.com/np/search?q='+q,'coupang://search?keyword='+q+'&q='+q],
     ['에브리데이',emWeb,'emile://open?moveUrl='+encodeURIComponent(emWeb)]
   ];if(g==='수산물')arr.push(['인어교주',TP_URL,'']);return arr};
   const li=({x,k,g})=>`<li class="${x.done?'done':''}${x.done&&TICK.id===x.id&&Date.now()-TICK.t<900?' just':''}"><div class="sh-top"><label><input type="checkbox" data-act="tick" data-k="${k}" ${x.done?'checked':''}><span class="shtx"><span class="shn">${esc(x.n)}${x.alt?` · ${esc(x.alt)}`:""}</span>${x.src?`<small>${esc(x.src)}</small>`:""}</span></label><button data-act="del" data-k="${k}" aria-label="${esc(x.n)} 삭제">삭제</button></div>${x.done?'':`<div class="sh-links">${shUrl(x.n,g).map(([lb,u,app])=>app?`<a href="${u}" data-app="${esc(app)}" rel="noopener noreferrer">${lb}</a>`:`<a href="${u}" target="_blank" rel="noopener noreferrer">${lb}</a>`).join('')}</div>`}</li>`;
@@ -8624,6 +8624,11 @@ input,select,textarea{accent-color:var(--green,#B4472F)}
     e.preventDefault();
     var appUrl=a.getAttribute('data-app');
     var webUrl=a.getAttribute('href');
+    var itemEl=a.closest('li')&&a.closest('li').querySelector('.shn');
+    if(itemEl&&navigator.clipboard&&navigator.clipboard.writeText){
+      var rawN=itemEl.textContent.split(' · ')[0].trim();
+      if(rawN)navigator.clipboard.writeText(rawN).catch(function(){});
+    }
     var left=false;
     function markLeft(){if(document.hidden||document.visibilityState==='hidden')left=true;}
     function onHide(){left=true;}
