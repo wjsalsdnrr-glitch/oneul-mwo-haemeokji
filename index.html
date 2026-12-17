@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-17-0908';
+  const POLL_MS = 15000, BUILD = '2026-12-17-0917';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -5714,21 +5714,25 @@ function wxFetch(){
       }
       var days=[],DT=D.time||[];
       for(var k=0;k<DT.length;k++)days.push({d:DT[k],code:(D.weather_code||[])[k],tmax:(D.temperature_2m_max||[])[k],tmin:(D.temperature_2m_min||[])[k],pop:(D.precipitation_probability_max||[])[k]});
+      /* 오늘 남은 시간 기준 강수확률(최대). 남은 시간이 없으면 오늘 하루 최대값 */
+      var pop=null,HP=H.precipitation_probability||[];
+      for(var q=0;q<HT.length;q++){var qs=String(HT[q]||'');if(qs.slice(0,10)!==day)continue;if(+qs.slice(11,13)<curH)continue;if(HP[q]==null)continue;if(pop==null||+HP[q]>pop)pop=+HP[q]}
+      if(pop==null&&days[0]&&days[0].pop!=null)pop=+days[0].pop;
       WXD={
         label:WXLOC.label,
         at:Date.now(),
         cur:{t:cur.temperature_2m,ap:cur.apparent_temperature,rh:cur.relative_humidity_2m,pr:cur.precipitation,code:cur.weather_code,ws:cur.wind_speed_10m},
-        pop:(days[0]&&days[0].pop!=null)?+days[0].pop:null,
+        pop:pop,
         hours:hours, days:days
       };
       WXERR='';
       wxCacheSet();
-      wxPaintHome();
       wxSetPaint();
+      wxRefresh();
     }).catch(function(e){
       if(!WXD)WXERR='날씨를 불러오지 못했어요. 잠시 뒤 다시 해 볼게요.';
-      wxPaintHome();
       wxSetPaint();
+      wxRefresh();
     }).then(done,done);
   }catch(e){WXERR='날씨를 불러오지 못했어요.';WXBUSY=false;wxSetPaint()}
 }
@@ -5755,7 +5759,17 @@ function wxCardHTML(){
       +'</button>';
   }catch(e){return ''}
 }
-/* 값이 바뀌면 카드만 다시 그린다(홈 전체를 다시 그리지 않음) */
+/* 값이 바뀌면 카드와 추천 줄을 지금 날씨로 다시 맞춘다(홈 전체 재렌더 1회) */
+function wxRefresh(){
+  try{
+    if(tab==='home'&&document.getElementById('view'))render();
+    else wxPaintHome();
+  }catch(e){try{wxPaintHome()}catch(_){} }
+  try{
+    if(ov.classList.contains('on')&&modal.querySelector('.wx-src'))modal.innerHTML=wxSheetHTML();
+  }catch(e){}
+}
+/* 값이 바뀌면 카드만 다시 그린다 */
 function wxPaintHome(){
   try{
     if(tab!=='home')return;
@@ -6607,7 +6621,7 @@ ul.shop li.done .shtx small{text-decoration:none}
 .wxcard .wx-sub{font-size:12.5px;color:var(--mute);line-height:1.35;word-break:keep-all}
 .wxcard .wx-src{font-size:10.5px;color:var(--mute2);line-height:1.3;letter-spacing:0}
 .wxcard>svg{flex:none;color:var(--mute2)}
-.wxg{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin:8px 0 6px}
+.wxg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 6px}
 .wxcell{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:8px 4px;border-radius:14px;background:var(--soft);text-align:center}
 .wxcell b{font-size:12px;font-weight:600;line-height:1.3;color:var(--mute)}
 .wxcell .ct{font-size:16px;font-weight:700;line-height:1.25;color:var(--ink)}
