@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-18-0752';
+  const POLL_MS = 15000, BUILD = '2026-12-18-0756';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -1780,7 +1780,7 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
 }
 </style></head>
 <body>
-<div id="intro" aria-hidden="true"><div class="wx-in" id="introWx" aria-hidden="true"></div><div class="intro-in"><span class="intro-pig" aria-hidden="true"><img class="ip-a" src="intro-pig.png" alt="" decoding="async"><img class="ip-b" src="intro-pig-wave.png" alt="" decoding="async"><svg class="ip-santa" id="introSanta" viewBox="0 0 120 80" aria-hidden="true" style="display:none"><defs><linearGradient id="shRed" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E85A4F"/><stop offset="65%" stop-color="#C93B32"/><stop offset="100%" stop-color="#9E251E"/></linearGradient><linearGradient id="shFur" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#F2EAE1"/></linearGradient><filter id="shShadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#5E2318" flood-opacity="0.22"/></filter></defs><g filter="url(#shShadow)"><path d="M22 52 C26 22, 54 6, 86 18 C96 22, 102 32, 98 40 C92 34, 82 32, 74 36 C70 42, 74 48, 80 52 Z" fill="url(#shRed)"/><circle cx="101" cy="36" r="10.5" fill="url(#shFur)"/><rect x="16" y="45" width="70" height="17" rx="8.5" fill="url(#shFur)"/></g></svg></span><span class="wx-buddy" id="introBuddy" aria-hidden="true"></span><p class="intro-hi">Hi, Donna</p><i class="intro-line"></i><p class="intro-sub">오늘 뭐 해먹지</p></div></div>
+<div id="intro" aria-hidden="true"><div class="wx-in" id="introWx" aria-hidden="true"></div><div class="intro-in"><span class="intro-pig" aria-hidden="true"><img class="ip-a" src="intro-pig.png" alt="" decoding="async"><img class="ip-b" src="intro-pig-wave.png" alt="" decoding="async"><svg class="ip-santa" id="introSanta" viewBox="0 0 120 80" aria-hidden="true"><defs><linearGradient id="shRed" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E85A4F"/><stop offset="65%" stop-color="#C93B32"/><stop offset="100%" stop-color="#9E251E"/></linearGradient><linearGradient id="shFur" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#F2EAE1"/></linearGradient><filter id="shShadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#5E2318" flood-opacity="0.22"/></filter></defs><g filter="url(#shShadow)"><path d="M22 52 C26 22, 54 6, 86 18 C96 22, 102 32, 98 40 C92 34, 82 32, 74 36 C70 42, 74 48, 80 52 Z" fill="url(#shRed)"/><circle cx="101" cy="36" r="10.5" fill="url(#shFur)"/><rect x="16" y="45" width="70" height="17" rx="8.5" fill="url(#shFur)"/></g></svg></span><span class="wx-buddy" id="introBuddy" aria-hidden="true"></span><p class="intro-hi">Hi, Donna</p><i class="intro-line"></i><p class="intro-sub">오늘 뭐 해먹지</p></div></div>
 <header class="topnav" id="topnav"><div class="tn-in"><span class="tn-l" id="tnL"></span><b class="tn-t" id="tnT">오늘 뭐 해먹지</b><span class="tn-r" id="tnR"></span></div></header>
 <main id="main"><div id="view"></div><p class="foot" id="foot"></p></main>
 <nav class="tabbar" id="tabbar" aria-label="주요 화면"><span class="tb-ind" id="tbInd" aria-hidden="true"></span><div class="tb-btns" id="tbBtns" role="tablist"></div></nav>
@@ -4871,7 +4871,7 @@ document.getElementById('addm').addEventListener('click',()=>{addQ=Math.max(1,ad
 document.getElementById('addpl').addEventListener('click',()=>{addQ=Math.min(99,addQ+1);addQv.textContent=addQ+'개'});
 document.getElementById('addf').addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('addi'),pe=document.getElementById('addp'),de=document.getElementById('adde');const da=document.getElementById('adda');const names=i.value.split(/[,，]/).map(x=>x.trim()).filter(Boolean);if(!names.length)return;const c=addPantry(names,{exp:de.value,add:da.value||TODAY,loc:addLoc,q:addQ,pn:names.length===1?pe.value:''});i.value='';pe.value='';de.value='';da.value=TODAY;addQ=1;addQv.textContent='1개';toast(c?`${c}개 넣었어요`:'개수를 늘렸어요');render();i.focus()});
 document.getElementById('basics').addEventListener('change',e=>{st.basics=e.target.checked;render()});
-document.addEventListener('submit',e=>{if(e.target.id==='shopf'){e.preventDefault();const i=document.getElementById('shopi');const raw=i.value.split(/[,，]/).map(s=>s.trim()).filter(Boolean);if(!raw.length)return;const dup=raw.filter(n=>st.shop.some(x=>!x.done&&x.n===n));const fresh=raw.filter(n=>!st.shop.some(x=>!x.done&&x.n===n));if(dup.length&&!fresh.length){toast('이미 장보기에 있어요');i.classList.remove('ux-shake');void i.offsetWidth;i.classList.add('ux-shake');return}i.value='';if(fresh.length){addShop(fresh);if(dup.length)toast(`'${dup[0]}'은 이미 있어요`)}}});
+document.addEventListener('submit',e=>{if(e.target.id==='shopf'){e.preventDefault();const i=document.getElementById('shopi');const raw=i.value.split(/[,，\n]+/).map(s=>s.replace(/^[-*•·\s]+/,'').trim()).filter(Boolean);if(!raw.length)return;const dup=raw.filter(n=>st.shop.some(x=>!x.done&&x.n===n));const fresh=raw.filter(n=>!st.shop.some(x=>!x.done&&x.n===n));if(dup.length&&!fresh.length){toast('이미 장보기에 있어요');i.classList.remove('ux-shake');void i.offsetWidth;i.classList.add('ux-shake');return}i.value='';if(fresh.length){addShop(fresh);if(dup.length)toast(`'${dup[0]}'은 이미 있어요`)}}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='sq'){SQ=t.value;clearTimeout(sqT);sqT=setTimeout(sUpdate,140);return}if(LK&&(t.id==='lkUrl'||t.id==='lkTxt')){LK[t.id==='lkUrl'?'url':'txt']=t.value;const g=modal.querySelector('[data-act=lkgo]');if(g){const c=!!SAMPLE&&(LK.txt.trim().length>=10||LK.blobs.length);g.disabled=!c;g.textContent=c?'레시피 만들기':'글이나 캡처를 넣어 주세요'}return}if(t.id==='qsearch'){renderQuick();return}if(t.id==='ainote'){AIQ.note=t.value;return}if(t.dataset&&t.dataset.src==='ph'&&PH&&PH.mode==='rc'){const it=PH.items[+t.dataset.k];if(it){const f=t.dataset.f;if(f==='n'||f==='pn'){it[f]=t.value;rcSyncBar()}else if(f==='price'){const v=String(t.value||'').trim().replace(/,/g,'');it.price=(v===''||!isFinite(+v))?null:Math.max(0,Math.round(+v));rcSyncBar()}else if(f==='unit'){it.unit=String(t.value||'').slice(0,16)}return}}if(t.dataset&&(t.dataset.f==='n'||t.dataset.f==='pn')&&t.dataset.src==='ph'&&PH){const it=PH.items[+t.dataset.k];if(it)it[t.dataset.f]=t.value}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.src!=='p'||(t.dataset.f!=='n'&&t.dataset.f!=='pn'))return;const it=st.pantry[+t.dataset.k];if(!it)return;const v=t.value.trim().slice(0,40);if(t.dataset.f==='n'&&!v){t.value=it.n;return}if(v!==(it[t.dataset.f]||'')){P.upd(it,{[t.dataset.f]:v});render();toast('저장했어요')}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||(t.dataset.f!=='exp'&&t.dataset.f!=='add'))return;const it=listOf(t.dataset.src)[+t.dataset.k];if(!it)return;let pt;
@@ -5488,15 +5488,16 @@ function wakeRel(){if(CK&&CK.wake){const w=CK.wake;CK.wake=null;try{w.release()}
 function wakePaint(){const b=byId('ckwake');if(!b||!CK)return;b.classList.toggle('on',!!CK.on);b.setAttribute('aria-pressed',String(!!CK.on));b.querySelector('span').textContent=CK.on?'화면 켜둠':'화면 켜두기'}
 document.addEventListener('visibilitychange',()=>{if(CK&&CK.want&&!CK.on&&document.visibilityState==='visible')wakeReq()});
 function cookOpen(r){const d=DETAIL[r.n];const steps=(d?d.s:r.steps).map(x=>adapt(x)).filter(Boolean);if(!steps.length){toast('만드는 법이 없는 레시피예요');return}
-  CK={r,i:0,steps,meta:steps.map(s=>stepMeta(s,d)),T:{},want:true,wake:null,on:false,dir:''};const c=byId('ck');
+  let _savedI=0;try{_savedI=Math.max(0,Math.min(steps.length-1,+sessionStorage.getItem('ck-step-'+r.id)||0))}catch(e){};CK={r,i:_savedI,steps,meta:steps.map(s=>stepMeta(s,d)),T:{},want:true,wake:null,on:false,dir:''};const c=byId('ck');
   const show=()=>{c.innerHTML=ckHTML();c.hidden=false;document.documentElement.classList.add('lock','pg');if(!VT&&!reduce()){c.classList.add('anim-in');setTimeout(()=>c.classList.remove('anim-in'),520)}};
   lyPush('ck');vt(show,'up');wakeReq()}
-function ckGo(i){if(!CK)return;i=Math.max(0,Math.min(CK.steps.length-1,i));const st2=byId('ckstep');if(i===CK.i){if(st2){st2.style.transform='';st2.classList.remove('drag')}return}CK.dir=reduce()?'':(i>CK.i?'sn':'sp');CK.i=i;ckPaint();const sc=byId('cksc');if(sc)sc.scrollTop=0}
+function ckGo(i){if(!CK)return;i=Math.max(0,Math.min(CK.steps.length-1,i));const st2=byId('ckstep');if(i===CK.i){if(st2){st2.style.transform='';st2.classList.remove('drag')}return}CK.dir=reduce()?'':(i>CK.i?'sn':'sp');CK.i=i;try{sessionStorage.setItem('ck-step-'+CK.r.id,String(i))}catch(e){}ckPaint();const sc=byId('cksc');if(sc)sc.scrollTop=0}
 function ckStop(){wakeRel();clearInterval(CKIV);CKIV=0;if(CK)CK.want=false}
 function ckClose(fromPop){const c=byId('ck');if(c.hidden)return;if(!fromPop)lyDrop('ck');ckStop();
   const hide=()=>{c.hidden=true;c.innerHTML='';CK=null;unlock()};
   if(!VT||reduce()){if(reduce()){hide();return}c.classList.add('anim-out');setTimeout(()=>{c.classList.remove('anim-out');hide()},300);return}vt(hide,'down')}
-function ckDone(){if(!CK)return;const r=CK.r;ckStop();const c=byId('ck');lySwap('ck','dn');
+document.addEventListener('click',function(e){const tb=e.target.closest('.ck-time-btn[data-cksec]');if(!tb||!CK)return;const sec=parseInt(tb.getAttribute('data-cksec'),10);if(!sec)return;const i=CK.i;CK.T[i]={orig:sec,total:sec,left:sec,run:true,done:false,end:Date.now()+sec*1000};audioInit();tickOn();ckPaint();toast(tb.textContent.replace('⏱ ','')+' 타이머를 시작했어요')});
+function ckDone(){if(!CK)return;const r=CK.r;try{sessionStorage.removeItem('ck-step-'+r.id)}catch(e){}ckStop();const c=byId('ck');lySwap('ck','dn');
   vt(()=>{c.hidden=true;c.innerHTML='';CK=null;startEat(r,true)},'fade')}
 
  
@@ -8830,9 +8831,57 @@ nav.bottom{
     var y=kst.getFullYear(),m=kst.getMonth()+1,d=kst.getDate();
     var hat=document.getElementById('introSanta');
     if(hat){
-      hat.style.display=(m===12&&d<=25)?'block':'none';
+      if(!(m===12&&d<=25))hat.style.display='none';
     }
   }catch(e){}
+})();
+</script>
+
+
+<style id="ux-recipe-fit-css">
+.ck-time-btn{display:inline-flex;align-items:center;gap:3px;padding:1px 8px;margin:0 2px;border-radius:999px;border:1px solid rgba(180,71,47,.32);background:rgba(180,71,47,.1);color:#9E2E1B;font:inherit;font-size:.92em;font-weight:700;cursor:pointer;vertical-align:baseline}
+.ck-time-btn:active{transform:scale(.95)}
+</style>
+<script id="ux-recipe-fit-js">
+(function(){
+  /* 1. 탭별 스크롤 위치 기억 & 복원 */
+  var _tabScroll={};
+  var _lastTab=document.body.getAttribute('data-tab')||'home';
+  var bnav=document.getElementById('bnav');
+  if(bnav){
+    bnav.addEventListener('click',function(e){
+      var btn=e.target.closest('button[data-tab]');
+      if(!btn)return;
+      var next=btn.getAttribute('data-tab');
+      if(next&&next!==_lastTab){
+        _tabScroll[_lastTab]=window.scrollY||0;
+        _lastTab=next;
+        setTimeout(function(){
+          var y=_tabScroll[next]||0;
+          if(y>0)window.scrollTo({top:y,behavior:'instant'});
+        },40);
+      }
+    },true);
+  }
+
+  /* 2. 조리모드 본문 시간 텍스트(N분, N초) 탭 시 즉시 타이머 시작 */
+  function linkCookTimes(){
+    var p=document.querySelector('#ckstep .ck-t');
+    if(!p||p.dataset.tlinked)return;
+    p.dataset.tlinked='1';
+    var html=p.innerHTML;
+    var next=html.replace(/(\d+(?:\.\d+)?)\s*(분|초)/g,function(m,num,unit){
+      var sec=unit==='분'?Math.round(parseFloat(num)*60):Math.round(parseFloat(num));
+      if(!sec||sec>7200)return m;
+      return '<button type="button" class="ck-time-btn" data-cksec="'+sec+'">⏱ '+m+'</button>';
+    });
+    if(next!==html)p.innerHTML=next;
+  }
+
+  var ckEl=document.getElementById('ck');
+  if(ckEl){
+    new MutationObserver(linkCookTimes).observe(ckEl,{childList:true,subtree:true});
+  }
 })();
 </script>
 
