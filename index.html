@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-17-1501';
+  const POLL_MS = 15000, BUILD = '2026-12-17-1507';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -6607,11 +6607,13 @@ try{annivSetPaint()}catch(e){}
 
 /* ==== 피클: Dify AI 레시피 상담 (2026-12-17) ==== */
 let CHAT=null;
+const CHAT_LSK='chat-v1';
+function chatSave(){try{if(CHAT)localStorage.setItem(CHAT_LSK,JSON.stringify({msgs:(CHAT.msgs||[]).slice(-24).map(m=>({role:m.role,text:m.text})),conv:CHAT.conv||''}))}catch(e){}}
+function chatLoad(){try{const o=JSON.parse(localStorage.getItem(CHAT_LSK)||'null');if(o&&Array.isArray(o.msgs))return {msgs:o.msgs,conv:String(o.conv||''),busy:false,err:'',input:''}}catch(e){}return null}
 function chatCtaHTML(){return `<button class="chatcta" type="button" data-act="chatopen"><span class="chatcta-i" aria-hidden="true">💬</span><span class="chatcta-t"><b>AI 레시피 상담</b><small>냉장고 재료로 메뉴 추천·대체 재료·조리 팁</small></span><span class="chatcta-go" aria-hidden="true">›</span></button>`}
 function chatOpen(){
-  if(!CHAT)CHAT={msgs:[],conv:'',busy:false,err:'',input:''};
-  openSheet();chatView();
-  try{modal.scrollTop=0}catch(e){}
+  if(!CHAT)CHAT=chatLoad()||{msgs:[],conv:'',busy:false,err:'',input:''};
+  openSheet();chatView();chatScroll();
 }
 function chatFridgeText(){
   try{
@@ -6624,18 +6626,27 @@ function chatToolsText(){
     return [k.ind?'인덕션':'',k.gas?'가스레인지':'',k.lw?'광파오븐(오븐·에어프라이·전자레인지 모드 가능)':'',(!k.lw&&k.af)?'에어프라이어':'',(!k.lw&&k.mw)?'전자레인지':''].filter(Boolean).join(', ')||'가스레인지';
   }catch(e){return ''}
 }
+function chatKoStem(s){
+  return String(s||'').split('').map(ch=>{const c=ch.charCodeAt(0);if(c<0xAC00||c>0xD7A3)return ch;const idx=c-0xAC00;return String.fromCharCode(0xAC00+Math.floor(idx/28)*28)}).join('');
+}
 function chatBookSearch(q){
   try{
     const list=(typeof allRec==='function'?allRec():(typeof R!=='undefined'?R:[]))||[];
-    const toks=String(q||'').toLowerCase().replace(/[?!.,·~()\[\]]/g,' ').split(/\s+/).map(w=>w.replace(/(이랑|랑|하고|에서|으로|로|을|를|이|가|은|는|도|만|때|먹을|먹는|만들기|레시피|꿀팁|알려줘)$/,'')).filter(w=>w.length>=2);
+    const toks=String(q||'').toLowerCase().replace(/[?!.,·~()\[\]]/g,' ').split(/\s+/).map(w=>w.replace(/(이랑|랑|하고|과|와|에서|으로|로|을|를|이|가|은|는|도|만|때|같이|함께|먹을|먹는|만들기|레시피|꿀팁|방법|알려줘)$/,'')).filter(w=>w.length>=2);
     if(!toks.length||!list.length)return '';
+    const stoks=toks.map(chatKoStem);
     const hits=[];
     for(let i=0;i<list.length;i++){
       const r=list[i];if(!r||!r.n)continue;
-      const nm=String(r.n).toLowerCase();
+      const nm=String(r.n).toLowerCase(), snm=chatKoStem(nm);
       const ing=[...(r.m||[]),...(r.o||[])].join(' ').toLowerCase();
       let sc=0;
-      for(const t of toks){if(nm.includes(t))sc+=4;else if(ing.includes(t))sc+=1}
+      for(let j=0;j<toks.length;j++){
+        const t=toks[j], st=stoks[j];
+        if(nm.includes(t))sc+=5;
+        else if(st.length>=2&&snm.includes(st))sc+=3;
+        else if(ing.includes(t))sc+=1;
+      }
       if(sc>0)hits.push({sc,r});
     }
     hits.sort((a,b)=>b.sc-a.sc);
@@ -6664,7 +6675,7 @@ function chatMsgHTML(m,i,all){
   return `<div class="cmsg ${cls}${isNew}" data-ci="${i}"><div class="cb">${chatFmt(raw)}${cur}</div></div>`;
 }
 function chatScroll(){try{modal.scrollTop=modal.scrollHeight}catch(e){}}
-let chatTypT=0;
+let chatTypT=0, chatPending=null;
 function chatRunTyping(){
   try{clearTimeout(chatTypT)}catch(e){}
   if(!CHAT||!CHAT.msgs||!CHAT.msgs.length)return;
@@ -6672,19 +6683,27 @@ function chatRunTyping(){
   if(!m||m.role!=='ai'||!m.typing)return;
   let rm=false;try{rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
   if(rm){m.typing=false;m.shown=m.text.length;m.justIn=false;chatView();chatScroll();return}
+  if(!m.t0)m.t0=Date.now();
+  const cps=m.text.length>260?160:(m.text.length>100?110:75);
   const step=()=>{
     if(!CHAT||!CHAT.msgs||CHAT.msgs[idx]!==m||!m.typing)return;
-    const leftLen=m.text.length-(m.shown||0);
-    const chunk=leftLen>240?10:(leftLen>80?6:3);
-    m.shown=Math.min(m.text.length,(m.shown||0)+chunk);
+    const target=Math.min(m.text.length,Math.max((m.shown||0)+2,Math.floor(((Date.now()-m.t0)/1000)*cps)));
+    m.shown=target;
     const box=modal&&modal.querySelector?modal.querySelector(`.cmsg[data-ci="${idx}"] .cb`):null;
     if(box)box.innerHTML=chatFmt(m.text.slice(0,m.shown))+(m.shown<m.text.length?'<span class="chat-cur" aria-hidden="true"></span>':'');
     chatScroll();
-    if(m.shown<m.text.length){chatTypT=setTimeout(step,22)}
+    if(m.shown<m.text.length){chatTypT=setTimeout(step,24)}
     else{m.typing=false;m.justIn=false}
   };
-  chatTypT=setTimeout(step,22);
+  chatTypT=setTimeout(step,24);
 }
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&CHAT){
+    const last=CHAT.msgs&&CHAT.msgs[CHAT.msgs.length-1];
+    if(last&&last.typing){chatRunTyping()}
+    else if(chatPending&&!CHAT.busy){const p=chatPending;chatPending=null;chatAskRun(p)}
+  }
+});
 function chatView(){
   if(!CHAT)return;
   const msgs=CHAT.msgs||[];
@@ -6703,32 +6722,38 @@ async function chatSend(text){
   if(!q){toast('질문을 입력해 주세요');return}
   if(!dfOn('chat')){CHAT.err='지금은 AI 상담을 쓸 수 없어요. 새로고침 뒤 다시 시도해 주세요.';chatView();return}
   CHAT.msgs.forEach(x=>{x.justIn=false;if(x.typing){x.typing=false;x.shown=x.text.length}});
-  CHAT.msgs.push({role:'user',text:q,justIn:true});CHAT.input='';CHAT.busy=true;CHAT.err='';chatView();chatScroll();
+  CHAT.msgs.push({role:'user',text:q,justIn:true});CHAT.input='';CHAT.busy=true;CHAT.err='';chatSave();chatView();chatScroll();
+  const nP=(st.pantry||[]).length,fridge=chatFridgeText(),tools=chatToolsText();
+  const book=chatBookSearch(q),meta=chatMetaText();
+  const payload={query:q,inputs:{fridge:fridge,tools:tools,count:nP}};
+  if(!CHAT.conv){
+    payload.query=`[역할과 지식] 당신은 조리과학·식재료 궁합·지역/계절 미식·음료 페어링·보관/남은 재료 활용까지 폭넓게 꿰고 있는 다정한 전담 셰프입니다. 우리 앱의 레시피북(4,100+개)과 냉장고·날씨 맥락을 두루 활용해 깊이 있고 실용적인 지식을 들려주세요. 사용자가 한글 오타나 받침 실수(예: 굼보쌈→굴보쌈, 들개수제비→들깨수제비)를 입력해도 오타를 지적하지 말고 문맥으로 찰떡같이 알아듣고 알맞은 요리로 답하세요.\n[대화 방식] 1) 메뉴 추천 요청엔 한 번에 여러 개를 쏟아내지 말고, 지금 땡기는 느낌(국물·볶음·구이·간편식), 매운맛·담백함, 조리 시간 같은 취향을 1~2가지 짧게 물으면서 대화로 좁혀 가세요. 2) 특정 요리나 먹는 법·꿀팁을 물으면 레시피만 딱 답하지 말고, 더 맛있게 먹는 꿀팁(불 세기·간 맞추기·먹는 순서·어울리는 소스/곁들임·식감 살리는 법)을 다정하고 읽기 편한 말투(적당한 이모지·소제목·**강조**)로 알려 주세요.\n[참고: 우리 냉장고 보유 재료 ${nP}개] ${fridge}\n[조리 기구] ${tools}${meta?'\n[상황] '+meta:''}${book?'\n[앱 레시피북 관련 메뉴] '+book:''}\n\n[질문] ${q}`;
+  }else if(book){
+    payload.query=`[안내: 한글 오타가 있어도 문맥으로 바로 이해하고 답하세요]\n[앱 레시피북 관련 메뉴] ${book}\n[질문] ${q}`;
+  }
+  if(CHAT.conv)payload.conversation_id=CHAT.conv;
+  await chatAskRun(payload);
+}
+async function chatAskRun(payload){
+  if(!CHAT)return;
+  CHAT.busy=true;CHAT.err='';chatView();chatScroll();
   try{
-    const nP=(st.pantry||[]).length,fridge=chatFridgeText(),tools=chatToolsText();
-    const book=chatBookSearch(q),meta=chatMetaText();
-    const payload={query:q,inputs:{fridge:fridge,tools:tools,count:nP}};
-    if(!CHAT.conv){
-      payload.query=`[역할과 지식] 당신은 조리과학·식재료 궁합·지역/계절 미식·음료 페어링·보관/남은 재료 활용까지 폭넓게 꿰고 있는 다정한 전담 셰프입니다. 우리 앱의 레시피북(4,100+개)과 냉장고·날씨 맥락을 두루 활용해 깊이 있고 실용적인 지식을 들려주세요.\n[대화 방식] 1) 메뉴 추천 요청엔 한 번에 여러 개를 쏟아내지 말고, 지금 땡기는 느낌(국물·볶음·구이·간편식), 매운맛·담백함, 조리 시간 같은 취향을 1~2가지 짧게 물으면서 대화로 좁혀 가세요. 2) 특정 요리나 먹는 법·꿀팁을 물으면 레시피만 딱 답하지 말고, 더 맛있게 먹는 꿀팁(불 세기·간 맞추기·먹는 순서·어울리는 소스/곁들임·식감 살리는 법)을 다정하고 읽기 편한 말투(적당한 이모지·소제목·**강조**)로 알려 주세요.\n[참고: 우리 냉장고 보유 재료 ${nP}개] ${fridge}\n[조리 기구] ${tools}${meta?'\n[상황] '+meta:''}${book?'\n[앱 레시피북 관련 메뉴] '+book:''}\n\n[질문] ${q}`;
-    }else if(book){
-      payload.query=`[앱 레시피북 관련 메뉴] ${book}\n[질문] ${q}`;
-    }
-    if(CHAT.conv)payload.conversation_id=CHAT.conv;
     const r=await window.__df.ask('chat',payload);
     if(!CHAT)return;
-    CHAT.busy=false;
+    CHAT.busy=false;chatPending=null;
     const ans=String((r&&r.answer)||'').trim();
     if(r&&r.conversation_id)CHAT.conv=String(r.conversation_id);
-    if(ans){CHAT.msgs.push({role:'ai',text:ans,justIn:true,typing:true,shown:0});chatView();chatScroll();chatRunTyping();return}
+    if(ans){CHAT.msgs.push({role:'ai',text:ans,justIn:true,typing:true,shown:0});chatSave();chatView();chatScroll();chatRunTyping();return}
     else CHAT.err='답을 받지 못했어요. 다시 물어봐 주세요.';
   }catch(e){
     if(!CHAT)return;
     CHAT.busy=false;
+    if(document.visibilityState==='hidden'){chatPending=payload;return}
     CHAT.err=(e&&e.code==='rate_limited')?'요청이 많아요. 잠시 후 다시 시도해 주세요.':'답을 받지 못했어요. 다시 시도해 주세요.';
   }
-  chatView();chatScroll();
+  chatSave();chatView();chatScroll();
 }
-function chatNew(){if(!CHAT)return;CHAT.msgs=[];CHAT.conv='';CHAT.err='';CHAT.input='';CHAT.busy=false;chatView();try{modal.scrollTop=0}catch(e){}toast('새 대화를 시작했어요')}
+function chatNew(){if(!CHAT)return;try{clearTimeout(chatTypT)}catch(e){}chatPending=null;CHAT.msgs=[];CHAT.conv='';CHAT.err='';CHAT.input='';CHAT.busy=false;chatSave();chatView();try{modal.scrollTop=0}catch(e){}toast('새 대화를 시작했어요')}
 
 function difyInit(){
   try{
