@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-17-0928';
+  const POLL_MS = 15000, BUILD = '2026-12-17-0932';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -5694,7 +5694,7 @@ function wxFetch(){
     +'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max'
     +'&timezone=Asia%2FSeoul&forecast_days=3';
   var mine=WXLOC.lat+','+WXLOC.lon;
-  var done=function(){WXBUSY=false};
+  var done=function(){if(WXBUSY){WXBUSY=false;wxSetPaint()}};
   try{
     fetch(u,{cache:'no-store'}).then(function(r){
       if(!r.ok)throw new Error('HTTP '+r.status);
