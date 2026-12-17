@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-17-1441';
+  const POLL_MS = 15000, BUILD = '2026-12-17-1444';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -4736,20 +4736,22 @@ async function onReceipt(files){
   }
 }
 async function onPhotos(files){
-  files=[...files].slice(0,4);if(!files.length||!SAMPLE)return;
+  files=[...files].slice(0,6);if(!files.length||(!SAMPLE&&!dfOn('rcpt')))return;
   PH={blobs:[],urls:[],items:[],loading:true};openSheet();phView();
   try{
-    for(const f of files){const b=await shrink(f);PH.blobs.push(b);PH.urls.push(URL.createObjectURL(b))}
+    const w=files.length>3?1600:2000;
+    for(const f of files){const b=await shrink(f,w);PH.blobs.push(b);PH.urls.push(URL.createObjectURL(b))}
+    if(PH.blobs.length>1&&PH.blobs.reduce((s,b)=>s+((b&&b.size)||0),0)>9*1024*1024)throw Object.assign(new Error('too big'),{code:'too_big'});
     phView();
-    const v=await askJSON(PROMPT(),PH.blobs);
+    const v=await askRcptJSON(PROMPT(),PH.blobs);
     if(!PH)return;
-    PH.items=(Array.isArray(v&&v.items)?v.items:[]).filter(x=>x&&x.name).slice(0,40).map(x=>{const exp=okDate(x.exp);const o={n:String(x.name).slice(0,30),pn:String(x.product||'').slice(0,40),q:Math.max(1,Math.min(99,parseInt(x.count)||1)),loc:LOCS.includes(x.loc)?x.loc:defLoc(x.name),add:TODAY,auto:!exp,exp,expText:String(x.expText||'').slice(0,40),src:exp?'photo':'',ok:!exp};if(!o.exp)o.exp=autoExp(o);return o});
+    PH.items=(Array.isArray(v&&v.items)?v.items:[]).filter(x=>x&&x.name).slice(0,60).map(x=>{const exp=okDate(x.exp);const o={n:String(x.name).slice(0,30),pn:String(x.product||'').slice(0,40),q:Math.max(1,Math.min(99,parseInt(x.count)||1)),loc:LOCS.includes(x.loc)?x.loc:defLoc(x.name),add:TODAY,auto:!exp,exp,expText:String(x.expText||'').slice(0,40),src:exp?'photo':'',ok:!exp};if(!o.exp)o.exp=autoExp(o);return o});
     PH.loading=false;phView();
-  }catch(e){if(!PH)return;PH.loading=false;PH.err=e&&e.code==='not_granted'?'사진 인식 권한이 허용되지 않았어요.':e&&e.code==='rate_limited'?'요청이 많아요. 잠시 후 다시 시도해 주세요.':'다른 사진으로 다시 시도해 주세요.';phView()}
+  }catch(e){if(!PH)return;PH.loading=false;const msg=String((e&&e.message)||e||'');PH.err=e&&e.code==='not_granted'?'사진 인식 권한이 허용되지 않았어요.':e&&e.code==='rate_limited'?'요청이 많아요. 잠시 후 다시 시도해 주세요.':(e&&e.code==='too_big'||/too (large|big)|size|payload|exceed|limit|413|용량/i.test(msg))?'사진이 많아 용량이 커요. 장수를 줄여 다시 시도해 주세요.':'다른 사진으로 다시 시도해 주세요.';phView()}
 }
 async function reread(k){
   const it=PH&&PH.items[k];if(!it||it.busy)return;it.busy=true;phView();
-  try{const v=await askJSON(`첨부한 사진에서 "${it.n}" 제품 포장의 유통기한 또는 소비기한 인쇄 표기를 다시 꼼꼼히 찾아 읽어줘. 오늘은 ${TODAY}. 연도가 없으면 오늘 이후 가장 가까운 날짜. 안 보이면 빈 문자열. JSON만 답해: {"exp":"YYYY-MM-DD","expText":"원문"}`,PH.blobs);
+  try{const v=await askRcptJSON(`첨부한 사진에서 "${it.n}" 제품 포장의 유통기한 또는 소비기한 인쇄 표기를 다시 꼼꼼히 찾아 읽어줘. 오늘은 ${TODAY}. 연도가 없으면 오늘 이후 가장 가까운 날짜. 안 보이면 빈 문자열. JSON만 답해: {"exp":"YYYY-MM-DD","expText":"원문"}`,PH.blobs);
     if(!PH)return;const exp=okDate(v&&v.exp);it.busy=false;
     if(exp){const same=exp===it.exp;it.exp=exp;it.expText=String(v.expText||'').slice(0,40);it.src='photo';it.ok=false;toast(same?'같은 날짜로 읽혔어요':'날짜를 다시 읽었어요. 확인해 주세요')}else toast('날짜를 찾지 못했어요. 직접 입력해 주세요');
   }catch(e){if(PH){it.busy=false;toast('다시 읽기에 실패했어요')}}
@@ -6658,9 +6660,12 @@ function difyInit(){
 function syncDifyUI(){
   try{
     if(!dfOn('rcpt'))return;
+    const pi=document.getElementById('photoIn');
+    if(pi&&pi.disabled){pi.disabled=false;const pb=document.getElementById('photoBox');if(pb)pb.classList.add('ready')}
+    const psub=document.getElementById('photoSub');if(psub)psub.textContent='여러 장 가능(최대 6장) · 이름·개수·기한을 읽어요';
     const ri=document.getElementById('rcptIn');
     if(ri&&ri.disabled){ri.disabled=false;const rb=document.getElementById('rcptBox');if(rb)rb.classList.add('ready')}
-    const rsub=document.getElementById('rcptSub');if(rsub)rsub.textContent='사진·캡처에서 산 재료를 읽어요';
+    const rsub=document.getElementById('rcptSub');if(rsub)rsub.textContent='여러 장 가능(최대 6장) · 사진·캡처에서 산 재료를 읽어요';
   }catch(e){}
 }
 document.addEventListener('click',function(e){
