@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-17-1444';
+  const POLL_MS = 15000, BUILD = '2026-12-17-1448';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -6629,7 +6629,7 @@ async function chatSend(text){
   try{
     const nP=(st.pantry||[]).length,fridge=chatFridgeText(),tools=chatToolsText();
     const payload={query:q,inputs:{fridge:fridge,tools:tools,count:nP}};
-    if(!CHAT.conv)payload.query=`[참고: 우리 냉장고 보유 재료 ${nP}개] ${fridge}\n[조리 기구] ${tools}\n\n[질문] ${q}`;
+    if(!CHAT.conv)payload.query=`[대화 방식] 한 번에 메뉴 여러 개나 전체 레시피를 다 내놓지 마세요. 먼저 지금 땡기는 느낌(국물·볶음·구이·간편식), 매운맛·담백함, 조리 시간 같은 취향을 1~2가지 짧게 물으면서 대화로 딱 맞는 한두 가지로 좁혀 가세요. 사용자가 메뉴를 고르거나 자세히 알려달라고 할 때만 레시피를 안내하세요.\n[참고: 우리 냉장고 보유 재료 ${nP}개] ${fridge}\n[조리 기구] ${tools}\n\n[질문] ${q}`;
     if(CHAT.conv)payload.conversation_id=CHAT.conv;
     const r=await window.__df.ask('chat',payload);
     if(!CHAT)return;
