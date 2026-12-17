@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-17-1511';
+  const POLL_MS = 15000, BUILD = '2026-12-17-1516';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -1691,7 +1691,12 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
 @keyframes chatPop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes chatCur{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.1)}}
 @media(prefers-reduced-motion:reduce){.cmsg.is-new .cb,.chat-cur{animation:none!important}}
-.chatf{display:flex;gap:8px;margin-top:8px}
+.chatquick{display:flex;gap:6px;overflow-x:auto;padding:4px 0 6px;margin-top:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.chatquick::-webkit-scrollbar{display:none}
+.chatquick button{flex:none;min-height:32px;padding:0 11px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--soft);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.chatquick button:active{transform:scale(.96)}
+.chatquick button:disabled{opacity:.45}
+.chatf{display:flex;gap:8px;margin-top:4px}
 .chatf input{flex:1;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:15px;color:var(--ink)}
 .chatf input:focus{background:var(--surface);border-color:var(--green);outline:none}
 .chatf button{flex:none;min-width:64px;min-height:46px;border-radius:14px;background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
@@ -6687,7 +6692,7 @@ function chatRunTyping(){
   let rm=false;try{rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
   if(rm){m.typing=false;m.shown=m.text.length;m.justIn=false;chatView();chatScroll();return}
   if(!m.t0)m.t0=Date.now();
-  const cps=m.text.length>260?160:(m.text.length>100?110:75);
+  const cps=m.text.length>260?360:(m.text.length>100?240:150);
   const step=()=>{
     if(!CHAT||!CHAT.msgs||CHAT.msgs[idx]!==m||!m.typing)return;
     const target=Math.min(m.text.length,Math.max((m.shown||0)+2,Math.floor(((Date.now()-m.t0)/1000)*cps)));
@@ -6713,6 +6718,8 @@ function chatView(){
   const sug=['오늘 저녁 뭐 먹지?','임박한 재료부터 써먹고 싶어','더 맛있게 먹는 꿀팁 알려줘','대체 재료 알려줘'];
   let h=`<div class="chathead"><h2>💬 AI 레시피 상담</h2><p class="hint">냉장고 ${st.pantry.length}개 재료와 4,100+ 레시피를 바탕으로 취향에 맞게 찾아드려요.</p></div>`;
   h+=`<div class="chatlog" id="chatlog">${msgs.length?msgs.map(chatMsgHTML).join(''):`<div class="chatempty"><p>이렇게 물어보세요</p><div class="chatsp">${sug.map(x=>`<button type="button" data-act="chatsug" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`}${CHAT.busy?`<div class="cmsg ai is-new"><div class="cb cwait"><span class="ux-dots" aria-hidden="true"><i></i><i></i><i></i></span>답을 생각하는 중…</div></div>`:''}${CHAT.err?`<p class="miss" style="margin:6px 0">${esc(CHAT.err)}</p>`:''}</div>`;
+  const qchips=['🍲 따끈한 국물','🍳 볶음·구이','🌶️ 매콤하게','🥣 담백·깔끔','⚡ 15분 뚝딱','🧂 더 맛있게 먹는 팁','📖 자세한 레시피'];
+  h+=`<div class="chatquick" aria-label="빠른 취향 선택">${qchips.map(x=>`<button type="button" data-act="chatsug" data-q="${esc(x)}" ${CHAT.busy?'disabled':''}>${esc(x)}</button>`).join('')}</div>`;
   h+=`<form class="chatf" id="chatf" autocomplete="off"><input id="chati" type="text" maxlength="400" placeholder="예: 오늘 저녁 뭐 먹지?" enterkeyhint="send" ${CHAT.busy?'disabled':''}><button class="pri" type="submit" ${CHAT.busy?'disabled':''}>보내기</button></form>`;
   h+=`<div class="sheetbar"><button type="button" data-act="chatnew" ${CHAT.busy?'disabled':''}>새 대화</button><button type="button" data-act="close">닫기</button></div>`;
   modal.innerHTML=h;
@@ -6730,7 +6737,7 @@ async function chatSend(text){
   const book=chatBookSearch(q),meta=chatMetaText();
   const payload={query:q,inputs:{}};
   if(!CHAT.conv){
-    payload.query=`[역할과 지식] 당신은 조리과학·식재료 궁합·지역/계절 미식·음료 페어링·보관/남은 재료 활용까지 폭넓게 꿰고 있는 다정한 전담 셰프입니다. 우리 앱의 레시피북(4,100+개)과 냉장고·날씨 맥락을 두루 활용해 깊이 있고 실용적인 지식을 들려주세요. 사용자가 한글 오타나 받침 실수(예: 굼보쌈→굴보쌈, 들개수제비→들깨수제비)를 입력해도 오타를 지적하지 말고 문맥으로 찰떡같이 알아듣고 알맞은 요리로 답하세요.\n[대화 방식] 1) 메뉴 추천 요청엔 한 번에 여러 개를 쏟아내지 말고, 지금 땡기는 느낌(국물·볶음·구이·간편식), 매운맛·담백함, 조리 시간 같은 취향을 1~2가지 짧게 물으면서 대화로 좁혀 가세요. 2) 특정 요리나 먹는 법·꿀팁을 물으면 레시피만 딱 답하지 말고, 더 맛있게 먹는 꿀팁(불 세기·간 맞추기·먹는 순서·어울리는 소스/곁들임·식감 살리는 법)을 다정하고 읽기 편한 말투(적당한 이모지·소제목·**강조**)로 알려 주세요.\n[참고: 우리 냉장고 보유 재료 ${nP}개] ${fridge}\n[조리 기구] ${tools}${meta?'\n[상황] '+meta:''}${book?'\n[앱 레시피북 관련 메뉴] '+book:''}\n\n[질문] ${q}`;
+    payload.query=`[역할과 지식] 당신은 조리과학·식재료 궁합·보관·페어링까지 꿰고 있는 다정한 전담 셰프입니다. 한글 오타(예: 굼보쌈→굴보쌈)는 지적 말고 문맥으로 바로 알아듣고 답하세요.\n[속도와 대화 방식] 답변은 핵심 위주로 간결하고 경쾌하게(4~7줄 안팎) 먼저 답해 기다림을 줄이세요. 1) 메뉴 추천엔 한 번에 다 쏟지 말고, 지금 땡기는 스타일(국물·볶음·매콤·담백·시간)을 1~2개 짧게 물어 좁혀 가세요. 2) 먹는 법·꿀팁을 물으면 핵심 비법·어울리는 곁들임/소스·먹는 순서를 보기 좋게(**강조**·이모지) 콕 짚어 주세요.\n[냉장고 ${nP}개] ${fridge}\n[기구] ${tools}${meta?'\n[상황] '+meta:''}${book?'\n[레시피북] '+book:''}\n\n[질문] ${q}`;
   }else if(book){
     payload.query=`[안내: 한글 오타가 있어도 문맥으로 바로 이해하고 답하세요]\n[앱 레시피북 관련 메뉴] ${book}\n[질문] ${q}`;
   }
