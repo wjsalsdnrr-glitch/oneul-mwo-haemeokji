@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-17-0826';
+  const POLL_MS = 15000, BUILD = '2026-12-17-0908';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -1675,6 +1675,7 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
     <div class="setsec"><h3>글자 크기</h3><div class="seg" id="fsz" role="group" aria-label="글자 크기"></div><p class="hint">주방에서 폰을 멀리 두고 볼 때 크게 해 보세요. 이 기기에만 적용돼요.</p></div>
     <div class="setsec" id="urgsec"><h3>임박 기준</h3><div class="seg" id="urgd" role="group" aria-label="임박 기준"></div><p class="hint">며칠 남으면 미리 알릴지 정해요. 이 기준 안이면 노랗게, 하루 남으면 빨갛게 보여요. 가족 모두 같은 기준을 써요.</p></div>
     <div class="setsec" id="homesec"><h3>홈에 보일 것</h3><div class="kitb" id="homeb"></div><p class="hint">첫 화면에 보일 줄을 골라요. 레시피 검색은 늘 있어요. 가족 모두 같게 보여요.</p></div>
+    <div class="setsec" id="wxsec"><h3>날씨 지역</h3><p class="setsync" id="wxnow">설정 안 함</p><div class="kitb" id="wxbtns"></div><div class="bchips" id="wxcity"></div><p class="hint" id="wxerr" hidden></p><p class="hint">지역을 고르면 홈 위쪽에 오늘 날씨가 보이고, 비·눈·더위·추위에 맞춰 오늘 추천이 조금 달라져요. 이 기기에만 저장돼요. 날씨: Open-Meteo(CC BY 4.0)</p></div>
     <div class="setsec" id="psortsec"><h3>레시피 정렬</h3><div class="setrow"><p class="setsync" id="psortnow">지금: 재료 많은 순</p><button class="lnk" type="button" data-act="sortreset">기본으로 되돌리기</button></div><p class="hint">레시피 탭에서 고른 정렬로 다음에 열어요. 이 기기에만 적용돼요.</p></div>
     <div class="setsec" id="dicesec"><h3>돌림판 후보</h3><div class="seg" id="dicesd" role="group" aria-label="돌림판 후보"></div><p class="hint">돌림판을 열 때 이 범위로 시작해요. 돌림판 안에서 바꾸면 그 판에서만 바뀌어요. 이 기기에만 적용돼요.</p></div>
     <div class="setsec" id="exwrap"></div>
@@ -4121,7 +4122,7 @@ let PICK=0;
 function pickList(L){const pool=(L.now.length?L.now:L.almost).slice();const wk=7*864e5;
   const lastA=n=>{let v=0;(st.meals||[]).forEach(m=>{if(m.r===n&&(m.at||0)>v)v=m.at||0});return v};
   const fresh=pool.filter(o=>{const la=lastA(o.r.n);return !la||Date.now()-la>wk});const base=fresh.length?fresh:pool;
-  const sc=o=>{const rt=rate(o.r.n);const la=lastA(o.r.n);const gap=la?Math.min(90,(Date.now()-la)/864e5):120;return gap+(o.r.s.includes(NOW_M)?4:0)+(rt.c?rt.avg:0)+(isFav(o.r.n)?6:0)-(o.a.short&&o.a.short.length?2:0)};
+  const sc=o=>{const rt=rate(o.r.n);const la=lastA(o.r.n);const gap=la?Math.min(90,(Date.now()-la)/864e5):120;return gap+(o.r.s.includes(NOW_M)?4:0)+(rt.c?rt.avg:0)+(isFav(o.r.n)?6:0)-(o.a.short&&o.a.short.length?2:0)+wxBoost(o)};
   return base.map(o=>[sc(o),o]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]).slice(0,8)}
 const lastAte=n=>{const m=(st.meals||[]).filter(x=>x.r===n).sort((a,b)=>(b.at||0)-(a.at||0))[0];if(!m)return '';const d=new Date(m.at);return `${d.getMonth()+1}/${d.getDate()}`};
 function startEat_old(r){
@@ -4557,6 +4558,10 @@ document.addEventListener('click',async e=>{
   else if(act==='homeset'){if(DB&&!canWrite)return toast('보기 전용이라 바꿀 수 없어요');const k2=b.dataset.k;const nx=Object.assign({},HOMES);nx[k2]=!nx[k2];setHome(nx);if(DB&&canWrite)wr('settings/basics',()=>DB.doc('settings/basics').set({home:HOMES},{merge:true}));render()}
   else if(act==='sortreset'){setPSort(PSORTDEF);render();toast('레시피 정렬을 기본으로 되돌렸어요')}
   else if(act==='diceset'){setDicePref(b.dataset.v);render()}
+  else if(act==='wxopen')wxOpenSheet();
+  else if(act==='wxcur')wxGeoloc();
+  else if(act==='wxcity')wxPickCity(b.dataset.c);
+  else if(act==='wxoff')wxOff();
   else if(act==='kit'){const k2=b.dataset.k2;st.kit[k2]=!st.kit[k2];if(DB&&canWrite)wr('settings/kitchen',()=>DB.doc('settings/kitchen').set(Object.assign({},st.kit)));render()}
   else if(act==='eat'){startEat(r)}
   else if(act==='eatm'){const o=EAT&&EAT.rows[k];if(o){EAT.memo=(document.getElementById('eatmemo')||{}).value||EAT.memo||'';o.mode=b.dataset.m;eatView('rows')}}
@@ -4721,6 +4726,7 @@ function setRender(){
   {const pn=byId('psortnow');if(pn){const f=PSORTD.find(([v])=>v===SF.sort)||PSORTD.find(([v])=>v===PSORT)||PSORTD[0];pn.textContent='지금: '+f[1];setChg('psortsec',SF.sort!==PSORTDEF)}}
   {const ds=byId('dicesd');if(ds){ds.innerHTML=DICEPD.map(([v,l])=>`<button aria-pressed="${DICEPREF===v}" data-act="diceset" data-v="${v}">${l}</button>`).join('');setChg('dicesec',DICEPREF!==DICEPDEF)}}
   {const ex=byId('exwrap');if(ex&&!ex.contains(document.activeElement))ex.innerHTML=exBox()}
+  wxSetPaint();
   if(byId('addS').classList.contains('on')||!setRender.q){renderQuick();setRender.q=true}
 }
 
@@ -4738,7 +4744,7 @@ function rwhy(o){const {a}=o;
 function rrow(o){const {r}=o;const ph=PHOTOS.find(x=>x.r===r.n);const rt=rate(r.n);const w=rwhy(o);
   return `<button class="rrow" data-act="open" data-i="${r.id}"><span class="rth ${tint(r)}">${ph?`<img src="${blob(ph.a)}" alt="" loading="lazy">`:wImg(r,0)}</span><span class="rtx"><b>${esc(r.n)}</b><span class="rme"><span class="num">${r.t}분</span><i></i><span>${esc(r.c)}</span>${rt.c?`<i></i><span class="rt">★ ${rt.avg.toFixed(1)}</span>`:''}${r.ai?'<i></i><span>AI</span>':''}</span><span class="rwhy ${w.c}">${esc(w.t)}</span></span><span class="favb row${isFav(r.n)?' on':''}" data-act="fav" data-n="${esc(r.n)}" role="button" aria-label="찜하기">${HEART}</span>${IC.chev18}</button>`}
 function hcard(o,i){const {r,a}=o;const ph=PHOTOS.find(x=>x.r===r.n);const w=why(o);const desc=DETAIL[r.n]&&r.steps&&r.steps[0]?r.steps[0]:'';
-  return `<button class="hcard" data-act="open" data-i="${r.id}"><span class="hc-img t${i%3}">${ph?`<img src="${blob(ph.a)}" alt="" loading="lazy">`:wImg(r,1)}${w?`<span class="rchip ${w.c}"><i></i>${esc(w.t)}</span>`:''}<span class="favb mini${isFav(r.n)?' on':''}" data-act="fav" data-n="${esc(r.n)}" role="button" aria-label="찜하기">${HEART}</span></span><span class="hc-b"><b>${esc(r.n)}</b>${desc?`<span class="hc-d">${esc(desc)}</span>`:''}<span class="chips3"><span class="mc">${IC.clock}<span class="num">${r.t}분</span></span><span class="mc">${esc(r.c)}</span>${a.miss.length?`<span class="mc w">${a.miss.length}개 더 필요</span>`:a.short&&a.short.length?'<span class="mc w">개수 부족</span>':`<span class="mc g">${IC.check13}재료 다 있어요</span>`}</span></span></button>`}
+  return `<button class="hcard" data-act="open" data-i="${r.id}"><span class="hc-img t${i%3}">${ph?`<img src="${blob(ph.a)}" alt="" loading="lazy">`:wImg(r,1)}${w?`<span class="rchip ${w.c}"><i></i>${esc(w.t)}</span>`:''}<span class="favb mini${isFav(r.n)?' on':''}" data-act="fav" data-n="${esc(r.n)}" role="button" aria-label="찜하기">${HEART}</span></span><span class="hc-b"><b>${esc(r.n)}</b>${wxWhyTag(r)}${desc?`<span class="hc-d">${esc(desc)}</span>`:''}<span class="chips3"><span class="mc">${IC.clock}<span class="num">${r.t}분</span></span><span class="mc">${esc(r.c)}</span>${a.miss.length?`<span class="mc w">${a.miss.length}개 더 필요</span>`:a.short&&a.short.length?'<span class="mc w">개수 부족</span>':`<span class="mc g">${IC.check13}재료 다 있어요</span>`}</span></span></button>`}
 function fracOf(p){const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1).getTime()};const add=pd(p.add||TODAY),now=pd(TODAY);const end=p.exp?pd(p.exp):now+left(p).d*864e5;const tot=Math.max(1,(end-add)/864e5);return Math.max(0,Math.min(1,(now-add)/864e5/tot))}
 const dcolH=d=>d<=0?['#D9480F','#B54708']:d<=7?['#E0A030','#8A5200']:['#B4472F','#8E3A25'];
 function ringSVG(sz,rr,w,frac,col,k){const C=2*Math.PI*rr,c=sz/2;return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${rr}" fill="#fff" stroke="#EFE4D8" stroke-width="${w}"/><circle class="rgp" cx="${c}" cy="${c}" r="${rr}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" transform="rotate(-90 ${c} ${c})" style="stroke-dashoffset:${(C*(1-frac)).toFixed(1)};--c:${C.toFixed(1)};--k:${k||0}"/></svg>`}
@@ -4754,6 +4760,7 @@ function homeHTML(L0){
   if(H.dice)h+=`<button class="dicebtn" data-act="diceopen"><span class="di">🎲</span>오늘 뭐 먹지? 돌려 보기<small>랜덤</small></button>`;
   if((syncState==='wait'||syncState==='slow')&&!st.pantry.length)return h+skelHTML();
   if((st.exclude||[]).length)h+=`<p class="exnote">빼고 싶은 재료(${st.exclude.map(esc).join(', ')})가 들어간 레시피는 빼고 보여줘요 <button class="lnk" data-act="exgo">바꾸기</button></p>`;
+  h+=wxCardHTML();
   const pl=pickList(L0).slice(0,6);
   if(pl.length&&H.pick)h+=`<section class="hsec" aria-labelledby="h-pick"><div class="hh"><h2 id="h-pick">오늘 저녁, 이거 어때요</h2><span class="hs-sub">${L0.now.length?'안 해본 요리 먼저':'재료 조금만 더 있으면'}</span></div><div class="hcar" id="hcar">${pl.map(hcard).join('')}</div>${pl.length>1?`<div class="dots" id="hdots" aria-hidden="true">${pl.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`:''}</section>`;
   const P2=st.pantry.map(p=>({p,d:left(p).d})),soon=P2.filter(o=>o.d>=0&&o.d<=IMMD()).sort((a,b)=>a.d-b.d),over=P2.filter(o=>o.d<0).length;
@@ -5614,6 +5621,301 @@ window.addEventListener('hashchange',()=>{const h=OLDTAB[location.hash.slice(1)]
   })(0);
 })();
 
+/* ==== 날씨 연동 1단계 A ==== */
+/* ===== 날씨 연동 1단계 A — Open-Meteo 직접 호출 (2026-12-17) =====
+   · 홈 날씨 카드 + 바텀시트 + 추천 가산 + 설정 '날씨 지역'
+   · 실패해도 홈은 그대로: 카드만 조용히 사라지고 오류는 설정에만 표시 */
+var WX_KEY='wx-v1', WX_CKEY='wx-cache-v1', WX_TTL=30*60*1000;
+var WX_CITIES=[['서울',37.57,126.98],['인천',37.46,126.71],['경기',37.28,127.04],['부산',35.18,129.08],['대구',35.87,128.6],['광주',35.16,126.85],['대전',36.35,127.38],['울산',35.54,129.31],['세종',36.48,127.29],['제주',33.5,126.53],['강원',37.88,127.73],['충북',36.64,127.49],['충남',36.66,126.67],['전북',35.82,127.15],['전남',34.81,126.46],['경북',36.57,128.51],['경남',35.24,128.68]];
+var WXLOC=null, WXD=null, WXERR='', WXBUSY=false;
+
+function wxRound(v){return Math.round((+v||0)*100)/100}
+function wxNum(v){return Math.round(+v)}
+
+function wxWMO(code){
+  var c=+code;
+  if(c===0)return{t:'맑음',em:'☀️',k:'clear'};
+  if(c===1)return{t:'구름 조금',em:'🌤️',k:'cloud'};
+  if(c===2)return{t:'구름 많음',em:'⛅',k:'cloud'};
+  if(c===3)return{t:'흐림',em:'☁️',k:'cloud'};
+  if(c===45||c===48)return{t:'안개',em:'🌫️',k:'fog'};
+  if(c>=51&&c<=57)return{t:'이슬비',em:'🌦️',k:'rain'};
+  if(c>=61&&c<=65)return{t:'비',em:'🌧️',k:'rain'};
+  if(c===66||c===67)return{t:'어는 비',em:'🌧️',k:'snow'};
+  if((c>=71&&c<=75)||c===77)return{t:'눈',em:'❄️',k:'snow'};
+  if(c>=80&&c<=82)return{t:'소나기',em:'🌧️',k:'rain'};
+  if(c===85||c===86)return{t:'눈 소나기',em:'🌨️',k:'snow'};
+  if(c===95)return{t:'뇌우',em:'⛈️',k:'storm'};
+  if(c===96||c===99)return{t:'우박 뇌우',em:'⛈️',k:'storm'};
+  return{t:'날씨 정보',em:'🌡️',k:'etc'};
+}
+/* 강수(비·눈·소나기) 여부 — 51~67, 71~77, 80~86 */
+function wxWetCode(code){
+  var c=+code;
+  if(!isFinite(c))return '';
+  if((c>=51&&c<=67)||(c>=71&&c<=77)||(c>=80&&c<=86))return (c>=71&&c<=77||c===85||c===86)?'snow':'rain';
+  return '';
+}
+
+/* ---- 저장·캐시 ---- */
+function wxLoad(){
+  try{
+    var o=JSON.parse(localStorage.getItem(WX_KEY)||'null');
+    if(o&&isFinite(o.lat)&&isFinite(o.lon)){
+      WXLOC={lat:+o.lat,lon:+o.lon,label:String(o.label||'내 지역'),ts:+o.ts||0};
+    }
+  }catch(e){}
+}
+function wxSaveLoc(loc){
+  WXLOC=loc;
+  try{localStorage.setItem(WX_KEY,JSON.stringify(loc))}catch(e){}
+}
+function wxCacheGet(){
+  if(!WXLOC)return null;
+  try{
+    var o=JSON.parse(localStorage.getItem(WX_CKEY)||'null');
+    if(!o||!o.d||!isFinite(o.lat)||!isFinite(o.lon))return null;
+    if(Math.abs(o.lat-WXLOC.lat)>0.02||Math.abs(o.lon-WXLOC.lon)>0.02)return null;
+    return o;
+  }catch(e){return null}
+}
+function wxCacheSet(){
+  if(!WXLOC||!WXD)return;
+  try{localStorage.setItem(WX_CKEY,JSON.stringify({ts:WXD.at,lat:WXLOC.lat,lon:WXLOC.lon,label:WXLOC.label,d:WXD}))}catch(e){}
+}
+
+/* ---- 받아오기 ---- */
+function wxFetch(){
+  if(!WXLOC||WXBUSY)return;
+  WXBUSY=true;
+  var u='https://api.open-meteo.com/v1/forecast?latitude='+wxRound(WXLOC.lat)+'&longitude='+wxRound(WXLOC.lon)
+    +'&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m'
+    +'&hourly=temperature_2m,precipitation_probability,weather_code'
+    +'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max'
+    +'&timezone=Asia%2FSeoul&forecast_days=3';
+  var mine=WXLOC.lat+','+WXLOC.lon;
+  var done=function(){WXBUSY=false};
+  try{
+    fetch(u,{cache:'no-store'}).then(function(r){
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      return r.json();
+    }).then(function(j){
+      if(!j||!j.current)throw new Error('no data');
+      if(!WXLOC||(WXLOC.lat+','+WXLOC.lon)!==mine)return;
+      var H=j.hourly||{}, D=j.daily||{}, cur=j.current||{};
+      var HT=H.time||[], ct=String(cur.time||''), day=ct.slice(0,10), curH=+ct.slice(11,13);
+      var hours=[];
+      for(var i=0;i<HT.length;i++){
+        var ts=String(HT[i]||'');
+        if(ts.slice(0,10)!==day)continue;
+        var hh=+ts.slice(11,13);
+        if(hh%3)continue;
+        hours.push({h:hh,t:(H.temperature_2m||[])[i],p:(H.precipitation_probability||[])[i],code:(H.weather_code||[])[i],past:hh<curH,now:(hh<=curH&&curH<hh+3)});
+      }
+      var days=[],DT=D.time||[];
+      for(var k=0;k<DT.length;k++)days.push({d:DT[k],code:(D.weather_code||[])[k],tmax:(D.temperature_2m_max||[])[k],tmin:(D.temperature_2m_min||[])[k],pop:(D.precipitation_probability_max||[])[k]});
+      WXD={
+        label:WXLOC.label,
+        at:Date.now(),
+        cur:{t:cur.temperature_2m,ap:cur.apparent_temperature,rh:cur.relative_humidity_2m,pr:cur.precipitation,code:cur.weather_code,ws:cur.wind_speed_10m},
+        pop:(days[0]&&days[0].pop!=null)?+days[0].pop:null,
+        hours:hours, days:days
+      };
+      WXERR='';
+      wxCacheSet();
+      wxPaintHome();
+      wxSetPaint();
+    }).catch(function(e){
+      if(!WXD)WXERR='날씨를 불러오지 못했어요. 잠시 뒤 다시 해 볼게요.';
+      wxPaintHome();
+      wxSetPaint();
+    }).then(done,done);
+  }catch(e){WXERR='날씨를 불러오지 못했어요.';WXBUSY=false;wxSetPaint()}
+}
+
+/* ---- 홈 카드 ---- */
+function wxCardHTML(){
+  try{
+    if(!WXD||!WXLOC)return '';
+    var c=WXD.cur||{}, w=wxWMO(c.code), d0=(WXD.days||[])[0]||{};
+    var t=(c.t==null)?'':wxNum(c.t)+'°';
+    var sub=[];
+    if(c.ap!=null)sub.push('체감 '+wxNum(c.ap)+'°');
+    if(d0.tmax!=null||d0.tmin!=null)sub.push('최고 '+(d0.tmax!=null?wxNum(d0.tmax)+'°':'-')+' 최저 '+(d0.tmin!=null?wxNum(d0.tmin)+'°':'-'));
+    if(WXD.pop!=null)sub.push('강수 '+wxNum(WXD.pop)+'%');
+    var label=esc(WXLOC.label||'내 지역');
+    return '<button class="wxcard" id="wxcard" type="button" data-act="wxopen" aria-label="'+label+' 날씨, 자세히 보기">'
+      +'<span class="wxem" aria-hidden="true">'+w.em+'</span>'
+      +'<span class="wxt">'
+        +'<span class="wxr"><b>'+label+'</b><span class="wx-t num">'+t+'</span><span class="wx-s">'+esc(w.t)+'</span></span>'
+        +'<span class="wx-sub">'+esc(sub.join(' · '))+'</span>'
+        +'<span class="wx-src">날씨: Open-Meteo</span>'
+      +'</span>'
+      +IC.chev16
+      +'</button>';
+  }catch(e){return ''}
+}
+/* 값이 바뀌면 카드만 다시 그린다(홈 전체를 다시 그리지 않음) */
+function wxPaintHome(){
+  try{
+    if(tab!=='home')return;
+    var v=document.getElementById('view'); if(!v)return;
+    var cur=document.getElementById('wxcard'), html=wxCardHTML();
+    if(!html){ if(cur&&cur.parentNode)cur.parentNode.removeChild(cur); return }
+    if(cur){ cur.outerHTML=html; return }
+    var anchor=v.querySelector('[data-act=diceopen]')||v.querySelector('.spill');
+    var box=document.createElement('div'); box.innerHTML=html;
+    var el=box.firstElementChild; if(!el)return;
+    if(anchor&&anchor.parentNode===v)v.insertBefore(el,anchor.nextSibling);
+    else v.insertBefore(el,v.firstChild);
+  }catch(e){}
+}
+
+/* ---- 바텀시트 ---- */
+function wxHourCell(o){
+  var hh=(o.h<10?'0':'')+o.h;
+  return '<span class="wxcell'+(o.now?' now':'')+(o.past&&!o.now?' past':'')+'"><b>'+hh+'시</b><span class="ct num">'+(o.t==null?'-':wxNum(o.t)+'°')+'</span><span class="cp">'+(o.p==null?'-':wxNum(o.p)+'%')+'</span></span>';
+}
+function wxDayName(i,ds){
+  var p=String(ds||'').split('-'), w='일월화수목금토';
+  var day=p[2]?new Date(+p[0],(+p[1]||1)-1,+p[2]).getDay():0;
+  return (i===1?'내일':i===2?'모레':'오늘')+' ('+w[day]+')';
+}
+function wxSheetHTML(){
+  if(!WXLOC)return '<h2>날씨</h2><p class="lead">설정에서 날씨 지역을 먼저 골라 주세요.</p><div class="sheetbar"><button type="button" data-act="close">닫기</button></div>';
+  var c=(WXD&&WXD.cur)?WXD.cur:{}, w=wxWMO(c.code), L=esc(WXLOC.label||'내 지역');
+  var h='<h2>'+L+' 날씨</h2>';
+  if(!WXD){
+    h+='<p class="lead">'+(WXBUSY?'날씨를 불러오는 중이에요.':'아직 날씨를 받지 못했어요.')+'</p>';
+    if(WXERR)h+='<p class="hint">'+esc(WXERR)+'</p>';
+    return h+'<div class="sheetbar"><button type="button" data-act="close">닫기</button></div>';
+  }
+  var line=w.t+(c.t!=null?' · 지금 '+wxNum(c.t)+'°':'');
+  if(c.ap!=null)line+=' · 체감 '+wxNum(c.ap)+'°';
+  if(c.rh!=null)line+=' · 습도 '+wxNum(c.rh)+'%';
+  h+='<p class="lead">'+esc(line)+'</p>';
+  h+='<h3>오늘 시간대별</h3>';
+  h+=(WXD.hours&&WXD.hours.length)
+    ? '<div class="wxg">'+WXD.hours.map(wxHourCell).join('')+'</div><p class="hint">3시간 간격 · 위가 기온, 아래가 강수확률이에요.</p>'
+    : '<p class="hint">오늘 시간대별 값이 아직 없어요.</p>';
+  var ds=(WXD.days||[]).slice(1,3).filter(function(x){return x&&x.d});
+  if(ds.length){
+    h+='<h3 style="margin-top:20px">내일·모레</h3><div class="wxdays">';
+    for(var i=0;i<ds.length;i++){
+      var x=ds[i], xw=wxWMO(x.code);
+      h+='<div class="wxday"><b>'+esc(wxDayName(i+1,x.d))+'</b><span class="ws">'+esc(xw.t)+(x.pop!=null?' · 강수 '+wxNum(x.pop)+'%':'')+'</span><span class="wn num">'+(x.tmax!=null?wxNum(x.tmax)+'°':'')+' / '+(x.tmin!=null?wxNum(x.tmin)+'°':'')+'</span></div>';
+    }
+    h+='</div>';
+  }
+  h+='<p class="wx-src">날씨: Open-Meteo (CC BY 4.0)</p>';
+  h+='<div class="sheetbar"><button class="pri" type="button" data-act="close">닫기</button></div>';
+  return h;
+}
+function wxOpenSheet(){
+  modal.innerHTML=wxSheetHTML();
+  openSheet();
+  if(!WXD&&WXLOC&&!WXBUSY)wxFetch();
+}
+
+/* ---- 설정 ---- */
+function wxSetPaint(){
+  try{
+    var now=document.getElementById('wxnow'); if(!now)return;
+    var txt='설정 안 함';
+    if(WXLOC){
+      txt=WXLOC.label||'내 지역';
+      if(WXD&&WXD.cur&&WXD.cur.t!=null)txt+=' · '+wxWMO(WXD.cur.code).t+' '+wxNum(WXD.cur.t)+'°';
+      else if(WXBUSY)txt+=' · 불러오는 중';
+    }
+    if(now.textContent!==txt)now.textContent=txt;
+    var bt=document.getElementById('wxbtns');
+    if(bt){
+      var bh='<button type="button" aria-pressed="'+(!!WXLOC&&WXLOC.label==='현재 위치')+'" data-act="wxcur">현재 위치 사용</button>';
+      if(WXLOC)bh+='<button type="button" data-act="wxoff">끄기</button>';
+      if(bt.innerHTML!==bh)bt.innerHTML=bh;
+    }
+    var ct=document.getElementById('wxcity');
+    if(ct&&!ct.innerHTML){
+      ct.innerHTML=WX_CITIES.map(function(c){return '<button type="button" aria-pressed="'+(!!WXLOC&&WXLOC.label===c[0])+'" data-act="wxcity" data-c="'+esc(c[0])+'">'+esc(c[0])+'</button>'}).join('');
+    }else if(ct){
+      var kids=ct.querySelectorAll('button');
+      for(var i=0;i<kids.length;i++)kids[i].setAttribute('aria-pressed',String(!!WXLOC&&WXLOC.label===kids[i].getAttribute('data-c')));
+    }
+    var er=document.getElementById('wxerr');
+    if(er){
+      if(WXERR&&WXLOC){er.hidden=false;er.textContent=WXERR}
+      else{er.hidden=true;er.textContent=''}
+    }
+  }catch(e){}
+}
+function wxPickCity(name){
+  var c=null;
+  for(var i=0;i<WX_CITIES.length;i++)if(WX_CITIES[i][0]===name)c=WX_CITIES[i];
+  if(!c)return;
+  WXERR='';
+  wxSaveLoc({lat:wxRound(c[1]),lon:wxRound(c[2]),label:c[0],ts:Date.now()});
+  WXD=null; WXBUSY=false;
+  wxPaintHome(); wxSetPaint();
+  wxFetch();
+}
+function wxOff(){
+  WXLOC=null; WXD=null; WXERR=''; WXBUSY=false;
+  try{localStorage.removeItem(WX_KEY);localStorage.removeItem(WX_CKEY)}catch(e){}
+  wxPaintHome(); wxSetPaint();
+}
+function wxGeoloc(){
+  var no=function(msg){WXERR=msg;wxSetPaint()};
+  if(!navigator||!navigator.geolocation)return no('이 브라우저에서는 현재 위치를 쓸 수 없어요. 도시를 골라 주세요.');
+  WXERR='';
+  navigator.geolocation.getCurrentPosition(function(p){
+    if(!p||!p.coords)return no('현재 위치를 받지 못했어요. 도시를 골라 주세요.');
+    wxSaveLoc({lat:wxRound(p.coords.latitude),lon:wxRound(p.coords.longitude),label:'현재 위치',ts:Date.now()});
+    WXD=null; WXBUSY=false;
+    wxPaintHome(); wxSetPaint();
+    wxFetch();
+  },function(e){
+    no((e&&e.code===1)?'위치 권한이 꺼져 있어요. 도시를 골라 주세요.':'현재 위치를 받지 못했어요. 도시를 골라 주세요.');
+  },{timeout:8000,maximumAge:600000,enableHighAccuracy:false});
+}
+
+/* ---- 추천 가산 ---- */
+var WX_COLD=/(냉면|냉모밀|냉소바|냉국|냉파스타|냉우동|냉채|콩국수|비빔국수|비빔면|샐러드|메밀국수|메밀소바)/;
+function wxWarmName(nm,ty){
+  var t=String(nm||'').replace(/\s+/g,'');
+  if(/찌개|전골|수제비|칼국수|국밥|탕면|떡국|만둣국/.test(t))return true;
+  return /(전|국|탕)$/.test(t)||ty==='국';
+}
+function wxRule(r){
+  try{
+    if(!WXD||!r)return null;
+    var cur=WXD.cur||{}, T=+cur.t, pop=(WXD.pop==null?null:+WXD.pop);
+    var wet=wxWetCode(cur.code), rainy=!!wet||(pop!=null&&pop>=60);
+    var nm=String(r.n||''), cold=WX_COLD.test(nm.replace(/\s+/g,'')), warm=wxWarmName(nm,r.ty), oven=(+r.t||0)>=60;
+    if(rainy&&warm&&!cold)return{add:5,why:(wet==='snow'?'눈 오는 날이라 따뜻한 메뉴를 골랐어요':'비 오는 날이라 따뜻한 메뉴를 골랐어요')};
+    if(T<=0&&!cold&&(warm||oven))return{add:5,why:'추운 날이라 뜨끈한 메뉴를 골랐어요'};
+    if(T>=28){
+      if(cold)return{add:5,why:'더운 날이라 시원한 메뉴를 골랐어요'};
+      if(oven)return{add:-3,why:''};
+    }
+    return null;
+  }catch(e){return null}
+}
+function wxBoost(o){var r=wxRule(o&&o.r);return r?r.add:0}
+function wxWhyTag(r){
+  try{var q=wxRule(r);return (q&&q.add>0&&q.why)?'<span class="hc-wx">'+esc(q.why)+'</span>':''}catch(e){return ''}
+}
+
+/* ---- 시작 ---- */
+try{
+  wxLoad();
+  if(WXLOC){
+    var cc=wxCacheGet();
+    if(cc){WXD=cc.d;WXD.at=cc.ts;if(WXLOC.label!==cc.label)WXD.label=WXLOC.label}
+    if(!cc||(Date.now()-cc.ts)>WX_TTL)wxFetch();
+  }
+  wxSetPaint();
+}catch(e){}
+
 render();
 }
 </script>
@@ -6292,6 +6594,35 @@ ul.shop li.done .shtx small{text-decoration:none}
  .ss{max-height:88vh;max-height:88dvh}
  .kitb{gap:8px}
 }
+</style>
+<style id="wx-2026-12-17">
+/* ===== 날씨 카드·바텀시트 (2026-12-17) — 기존 색 토큰만 씁니다(새 hex 없음) ===== */
+.wxcard{width:100%;min-height:52px;margin-top:12px;padding:11px 14px;border:0;border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:var(--float);display:flex;align-items:center;gap:11px;text-align:left}
+.wxcard .wxem{flex:none;width:26px;font-size:22px;line-height:1;text-align:center}
+.wxcard .wxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.wxcard .wxr{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 7px;min-width:0}
+.wxcard .wxr b{font-size:14.5px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+.wxcard .wx-t{font-size:20px;font-weight:800;letter-spacing:-.03em;line-height:1.1;color:var(--ink)}
+.wxcard .wx-s{font-size:13px;font-weight:600;color:var(--mute);letter-spacing:-.01em}
+.wxcard .wx-sub{font-size:12.5px;color:var(--mute);line-height:1.35;word-break:keep-all}
+.wxcard .wx-src{font-size:10.5px;color:var(--mute2);line-height:1.3;letter-spacing:0}
+.wxcard>svg{flex:none;color:var(--mute2)}
+.wxg{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin:8px 0 6px}
+.wxcell{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:8px 4px;border-radius:14px;background:var(--soft);text-align:center}
+.wxcell b{font-size:12px;font-weight:600;line-height:1.3;color:var(--mute)}
+.wxcell .ct{font-size:16px;font-weight:700;line-height:1.25;color:var(--ink)}
+.wxcell .cp{font-size:11.5px;line-height:1.25;color:var(--mute)}
+.wxcell.past{opacity:.55}
+.wxcell.now{background:var(--greenbg)}
+.wxcell.now b,.wxcell.now .ct,.wxcell.now .cp{color:var(--greenink)}
+.wxdays{margin-top:2px}
+.wxday{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.wxday:first-child{border-top:0}
+.wxday b{flex:none;width:64px;font-size:13px;font-weight:700;color:var(--ink)}
+.wxday .ws{flex:1;min-width:0;font-size:13.5px;color:var(--ink2);word-break:keep-all}
+.wxday .wn{flex:none;font-size:13.5px;color:var(--mute);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.wx-src{display:block;margin:16px 0 0;font-size:11px;line-height:1.3;color:var(--mute2);letter-spacing:0}
+.hc-wx{display:block;margin-top:4px;font-size:12.5px;font-weight:600;line-height:1.4;color:var(--greenink);word-break:keep-all}
 </style>
 <script>
 /* ===== 피클: 중간 우선순위 효과 7개 — 붙이는 쪽 JS (2026-12-16) ===== */
