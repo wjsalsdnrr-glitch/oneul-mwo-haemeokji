@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-17-1044';
+  const POLL_MS = 15000, BUILD = '2026-12-17-1137';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -21,6 +21,7 @@
     return fetch(u).then(r => r.json()).then(j => { if (!j || !j.ok) throw normErr(j && j.error); return j.data; });
   };
   window.__pkRun = run;
+  window.BUILD = BUILD; /* 피클 2026-12-17: 두 번째 스크립트의 setSync()·dbg가 BUILD를 읽을 수 있게 전역으로 노출 */
   const clone = o => (o === undefined ? undefined : JSON.parse(JSON.stringify(o)));
   const later = f => Promise.resolve().then(f);
   const toB64 = b => new Promise((ok, no) => {
@@ -1678,6 +1679,7 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
     <div class="setsec" id="urgsec"><h3>임박 기준</h3><div class="seg" id="urgd" role="group" aria-label="임박 기준"></div><p class="hint">며칠 남으면 미리 알릴지 정해요. 이 기준 안이면 노랗게, 하루 남으면 빨갛게 보여요. 가족 모두 같은 기준을 써요.</p></div>
     <div class="setsec" id="homesec"><h3>홈에 보일 것</h3><div class="kitb" id="homeb"></div><p class="hint">첫 화면에 보일 줄을 골라요. 레시피 검색은 늘 있어요. 가족 모두 같게 보여요.</p></div>
     <div class="setsec" id="wxsec"><h3>날씨 지역</h3><p class="setsync" id="wxnow">설정 안 함</p><div class="bchips" id="wxbtns"></div><div class="bchips" id="wxcity"></div><p class="hint" id="wxerr" hidden></p><p class="hint">지역을 고르면 홈 위쪽에 오늘 날씨가 보이고, 비·눈·더위·추위에 맞춰 오늘 추천이 조금 달라져요. 이 기기에만 저장돼요. 날씨: Open-Meteo(CC BY 4.0)</p></div>
+    <div class="setsec" id="annivsec"><h3>기념일</h3><div class="anlist" id="annivList"></div><button class="anaddbtn" type="button" data-act="annivadd">+ 기념일 추가</button><p class="hint">부부 공유가 아직 없으므로 이 기기에만 저장돼요. 양력 고정 공휴일 8개(신정·삼일절·어린이날·현충일·광복절·개천절·한글날·성탄절)는 자동으로 함께 보여요.</p></div>
     <div class="setsec" id="psortsec"><h3>레시피 정렬</h3><div class="setrow"><p class="setsync" id="psortnow">지금: 재료 많은 순</p><button class="lnk" type="button" data-act="sortreset">기본으로 되돌리기</button></div><p class="hint">레시피 탭에서 고른 정렬로 다음에 열어요. 이 기기에만 적용돼요.</p></div>
     <div class="setsec" id="dicesec"><h3>돌림판 후보</h3><div class="seg" id="dicesd" role="group" aria-label="돌림판 후보"></div><p class="hint">돌림판을 열 때 이 범위로 시작해요. 돌림판 안에서 바꾸면 그 판에서만 바뀌어요. 이 기기에만 적용돼요.</p></div>
     <div class="setsec" id="exwrap"></div>
@@ -4124,7 +4126,7 @@ let PICK=0;
 function pickList(L){const pool=(L.now.length?L.now:L.almost).slice();const wk=7*864e5;
   const lastA=n=>{let v=0;(st.meals||[]).forEach(m=>{if(m.r===n&&(m.at||0)>v)v=m.at||0});return v};
   const fresh=pool.filter(o=>{const la=lastA(o.r.n);return !la||Date.now()-la>wk});const base=fresh.length?fresh:pool;
-  const sc=o=>{const rt=rate(o.r.n);const la=lastA(o.r.n);const gap=la?Math.min(90,(Date.now()-la)/864e5):120;return gap+(o.r.s.includes(NOW_M)?4:0)+(rt.c?rt.avg:0)+(isFav(o.r.n)?6:0)-(o.a.short&&o.a.short.length?2:0)+wxBoost(o)};
+  const sc=o=>{const rt=rate(o.r.n);const la=lastA(o.r.n);const gap=la?Math.min(90,(Date.now()-la)/864e5):120;return gap+(o.r.s.includes(NOW_M)?4:0)+(rt.c?rt.avg:0)+(isFav(o.r.n)?6:0)-(o.a.short&&o.a.short.length?2:0)+wxBoost(o)+annivBoost(o.r)};
   return base.map(o=>[sc(o),o]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]).slice(0,8)}
 const lastAte=n=>{const m=(st.meals||[]).filter(x=>x.r===n).sort((a,b)=>(b.at||0)-(a.at||0))[0];if(!m)return '';const d=new Date(m.at);return `${d.getMonth()+1}/${d.getDate()}`};
 function startEat_old(r){
@@ -4763,6 +4765,8 @@ function homeHTML(L0){
   if((syncState==='wait'||syncState==='slow')&&!st.pantry.length)return h+skelHTML();
   if((st.exclude||[]).length)h+=`<p class="exnote">빼고 싶은 재료(${st.exclude.map(esc).join(', ')})가 들어간 레시피는 빼고 보여줘요 <button class="lnk" data-act="exgo">바꾸기</button></p>`;
   h+=wxCardHTML();
+  h+=annivHomeHTML();
+  h+=annivRailHTML();
   const pl=pickList(L0).slice(0,6);
   if(pl.length&&H.pick)h+=`<section class="hsec" aria-labelledby="h-pick"><div class="hh"><h2 id="h-pick">오늘 저녁, 이거 어때요</h2><span class="hs-sub">${L0.now.length?'안 해본 요리 먼저':'재료 조금만 더 있으면'}</span></div><div class="hcar" id="hcar">${pl.map(hcard).join('')}</div>${pl.length>1?`<div class="dots" id="hdots" aria-hidden="true">${pl.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`:''}</section>`;
   const P2=st.pantry.map(p=>({p,d:left(p).d})),soon=P2.filter(o=>o.d>=0&&o.d<=IMMD()).sort((a,b)=>a.d-b.d),over=P2.filter(o=>o.d<0).length;
@@ -5932,6 +5936,341 @@ try{
   wxSetPaint();
 }catch(e){}
 
+/* ==== 기념일 연동 1단계 B ==== */
+/* ===== 기념일 연동 1단계 B — 설정·홈 카드·바텀시트·기념일 메뉴 (2026-12-17) =====
+   · localStorage 'anniv-v1'(이 기기에만). 날짜 계산은 Asia/Seoul(UTC+9) 기준.
+   · 실패해도 홈은 그대로: 조각마다 try/catch로 감싸 하나가 막혀도 다른 화면은 그대로입니다. */
+var AN_KEY='anniv-v1';
+var AN_TYPES=[['birthday','생일','🎂'],['wedding','결혼기념일','💍'],['couple','커플 기념일','💕'],['custom','기념일','🎉']];
+var AN_KW={birthday:['케이크','미역국','잡채','갈비찜'],wedding:['스테이크','파스타','와인','안주','케이크'],couple:['스테이크','파스타','와인','안주','케이크']};
+var AN_LEADS=[1,3,5,7,14];
+/* 양력 고정 공휴일 8개만 내장합니다 — 음력·대체·임시 공휴일은 넣지 않습니다 */
+var AN_HOL=[['신정',1,1],['삼일절',3,1],['어린이날',5,5],['현충일',6,6],['광복절',8,15],['개천절',10,3],['한글날',10,9],['성탄절',12,25]];
+var AN_HOL_LEAD=5;
+var ANF=null, AN_UP_C=null, AN_UP_T=0;
+
+/* ---- 날짜 (Asia/Seoul = UTC+9 고정) ---- */
+function anToday(){var t=new Date(Date.now()+9*3600*1000);return{y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate()}}
+function anLeap(y){return (y%4===0&&y%100!==0)||y%400===0}
+function anDim(y,m){var D=[31,28,31,30,31,30,31,31,30,31,30,31];if(m===2)return anLeap(y)?29:28;return D[(m||1)-1]||31}
+function anFormDays(m){if(m===2)return 29;var D=[31,28,31,30,31,30,31,31,30,31,30,31];return D[(m||1)-1]||31}
+function anNum(y,m,d){return Math.round(Date.UTC(y,m-1,d)/86400000)}
+function anDiff(y,m,d,T){return anNum(y,m,d)-anNum(T.y,T.m,T.d)}
+/* 윤년 2월 29일은 평년에 2월 28일로 처리 */
+function anClamp(y,m,d){if(m===2&&d===29&&!anLeap(y))return{y:y,m:2,d:28};return{y:y,m:m,d:d}}
+function anOcc(item,base){
+  try{
+    if(!item)return null;
+    var T=base||anToday();
+    var m=Math.min(12,Math.max(1,+item.month||1)), d=Math.min(31,Math.max(1,+item.day||1));
+    if(item.repeat==='once'){
+      var yy=(+item.year||0)>0?+item.year:T.y;
+      var c=anClamp(yy,m,d), df=anDiff(c.y,c.m,c.d,T);
+      if(df<0)return null; /* 한 번뿐인 기념일이 지났으면 표시하지 않음 */
+      return {y:c.y,m:c.m,d:c.d,diff:df};
+    }
+    /* 매년 반복: 오늘부터 가장 가까운 다음 차례(연말 경계는 해를 넘겨 다시 계산) */
+    for(var k=0;k<4;k++){
+      var cc=anClamp(T.y+k,m,d), dd=anDiff(cc.y,cc.m,cc.d,T);
+      if(dd>=0)return {y:cc.y,m:cc.m,d:cc.d,diff:dd};
+    }
+    return null;
+  }catch(e){return null}
+}
+function anDLabel(n){return n==null?'':n===0?'오늘':n===1?'D-1':'D-'+n}
+function anTypeMeta(t){for(var i=0;i<AN_TYPES.length;i++)if(AN_TYPES[i][0]===t)return AN_TYPES[i];return AN_TYPES[3]}
+function anTypeLabel(t){return anTypeMeta(t)[1]}
+function anEmoji(t){return anTypeMeta(t)[2]}
+function anLead(v){return AN_LEADS.indexOf(+v)>=0?+v:7}
+
+/* ---- 저장 (localStorage 'anniv-v1' 배열) ---- */
+function anLoad(){
+  try{
+    var a=JSON.parse(localStorage.getItem(AN_KEY)||'[]');
+    if(!Array.isArray(a))return [];
+    return a.filter(function(x){return x&&typeof x==='object'&&x.id&&x.month&&x.day}).map(function(x){
+      return {id:String(x.id),name:String(x.name||'').slice(0,40),type:anTypeMeta(x.type)[0],
+        month:Math.min(12,Math.max(1,+x.month||1)),day:Math.min(31,Math.max(1,+x.day||1)),
+        year:(+x.year||0)>0?+x.year:null,repeat:x.repeat==='once'?'once':'yearly',
+        leadDays:anLead(x.leadDays),memo:String(x.memo||'').slice(0,80)};
+    });
+  }catch(e){return []}
+}
+function anSave(a){try{localStorage.setItem(AN_KEY,JSON.stringify(a||[]))}catch(e){} AN_UP_C=null;AN_UP_T=0}
+
+/* ---- 다가오는 기념일(사용자 + 고정 공휴일), 가까운 순 ---- */
+function anUpcoming(base){
+  try{
+    var useC=!base;
+    if(useC&&AN_UP_C&&Date.now()-AN_UP_T<1500)return AN_UP_C;
+    var T=base||anToday(), out=[];
+    anLoad().forEach(function(it){
+      var o=anOcc(it,T); if(!o)return;
+      if(o.diff>it.leadDays)return; /* leadDays 밖은 홈에 보이지 않음 */
+      out.push({kind:'user',item:it,occ:o,diff:o.diff,title:anTitle(it,o)});
+    });
+    AN_HOL.forEach(function(h){
+      var o=anOcc({month:h[1],day:h[2],repeat:'yearly'},T); if(!o)return;
+      if(o.diff>AN_HOL_LEAD)return;
+      out.push({kind:'hol',item:{name:h[0],month:h[1],day:h[2],type:'custom'},occ:o,diff:o.diff,title:h[0]});
+    });
+    out.sort(function(a,b){return a.diff-b.diff});
+    if(useC){AN_UP_C=out;AN_UP_T=Date.now()}
+    return out;
+  }catch(e){return []}
+}
+function anTitle(it,occ){
+  try{
+    var nm=String((it&&it.name)||'').trim()||anTypeLabel(it&&it.type);
+    var n=0;
+    if(occ&&it&&+it.year>0){var k=occ.y-(+it.year);if(k>0)n=k}
+    return nm+(n?' '+n+'주년':'');
+  }catch(e){return ''}
+}
+function anHeadText(title,diff){
+  if(diff==null)return title;
+  var dl=anDLabel(diff);
+  if(/\d+주년/.test(title)||diff===0)return title+' · '+dl;
+  return title+' '+dl;
+}
+function anSuggest(type){
+  if(type==='birthday')return '오늘 저녁, 케이크·미역국·잡채·갈비찜 어때요?';
+  if(type==='wedding'||type==='couple')return '오늘 저녁, 스테이크·파스타·와인 어때요?';
+  return '오늘 저녁은 조금 특별하게 차려 볼까요?';
+}
+
+/* ---- 메뉴 키워드 매칭 ---- */
+function anKwHit(r,kws){
+  var t=String((r&&r.n)||'')+' '+(((r&&r.need)||[]).join(' '))+' '+(((r&&r.base)||[]).join(' '));
+  t=t.replace(/와인식초/g,'');
+  var n=0;
+  for(var i=0;i<kws.length;i++)if(t.indexOf(kws[i])>=0)n++;
+  return n;
+}
+/* 최근 2주 안에 먹은 메뉴인지 (기념일 레일·후보에서도 홈 추천과 같은 기간으로 제외) */
+function anRecent(nm){
+  var ms=st.meals||[];
+  for(var i=0;i<ms.length;i++){var m=ms[i];if(m&&m.r===nm&&Date.now()-(m.at||0)<14*864e5)return true}
+  return false;
+}
+function annivCandidates(it,max){
+  try{
+    var kws=(it&&AN_KW[it.type])||[]; if(!kws.length)return [];
+    var A=allScored(), out=[];
+    for(var i=0;i<A.length;i++){
+      var o=A[i], r=o.r; if(!r)continue;
+      var hit=anKwHit(r,kws); if(!hit)continue;
+      if(zZz(r.n))continue;      /* '별로였어요' 2주 제외 — 홈 추천과 같은 규칙 */
+      if(anRecent(r.n))continue; /* 최근 2주 먹은 메뉴 제외 */
+      out.push({o:o,hit:hit});
+    }
+    out.sort(function(a,b){
+      var am=a.o.a.miss.length, bm=b.o.a.miss.length;
+      if((am>0)!==(bm>0))return am>0?1:-1;
+      if(am!==bm)return am-bm;
+      if(b.hit!==a.hit)return b.hit-a.hit;
+      if((b.o.a.own||0)!==(a.o.a.own||0))return (b.o.a.own||0)-(a.o.a.own||0);
+      return (a.o.r.t||0)-(b.o.r.t||0);
+    });
+    return out.slice(0,max||12).map(function(x){return x.o});
+  }catch(e){return []}
+}
+/* 추천 정렬 점수에만 더하는 가산(검색 predicate는 건드리지 않음) */
+function annivBoost(r){
+  try{
+    var up=anUpcoming(), best=0;
+    for(var i=0;i<up.length;i++){
+      var o=up[i]; if(o.kind!=='user')continue;
+      var kws=AN_KW[o.item.type]||[]; if(!kws.length)continue;
+      if(!anKwHit(r,kws))continue;
+      var b=o.diff===0?8:(o.diff<=3?5:3);
+      if(b>best)best=b;
+    }
+    return best;
+  }catch(e){return 0}
+}
+
+/* ---- 홈 카드 (최대 2개, 가까운 순) ---- */
+function annivHomeHTML(){
+  try{
+    var up=anUpcoming(), out=[];
+    for(var i=0;i<up.length&&out.length<2;i++){
+      var o=up[i], dlab=anDLabel(o.diff), isToday=(o.diff===0);
+      var em=o.kind==='hol'?'📅':anEmoji(o.item.type);
+      var sug=o.kind==='hol'?'쉬는 날, 여유 있게 한 끼 어때요?':anSuggest(o.item.type);
+      var inner='<span class="anem" aria-hidden="true">'+em+'</span><span class="ant"><span class="anr"><b>'+esc(anHeadText(o.title,o.diff))+'</b></span><span class="an-s">'+esc(sug)+'</span></span>';
+      if(o.kind==='user'){
+        out.push('<button class="ancard'+(isToday?' today':'')+'" type="button" data-act="annivopen" data-id="'+esc(o.item.id)+'" aria-label="'+esc(o.title+' '+dlab+', 기념일 메뉴 보기')+'">'+inner+IC.chev16+'</button>');
+      }else{
+        out.push('<div class="ancard hol'+(isToday?' today':'')+'" role="note" aria-label="'+esc(o.title+' '+dlab)+'">'+inner+'</div>');
+      }
+    }
+    return out.length?'<div class="anwrap" id="anwrap">'+out.join('')+'</div>':'';
+  }catch(e){return ''}
+}
+
+/* ---- D-0: 오늘 추천 상단 기념일 메뉴 레일 ---- */
+function annivRailHTML(){
+  try{
+    var up=anUpcoming();
+    for(var i=0;i<up.length;i++){
+      var o=up[i]; if(o.kind!=='user'||o.diff!==0)continue;
+      var list=annivCandidates(o.item,10); if(!list.length)continue;
+      return '<section class="hsec" aria-labelledby="h-anniv"><div class="hh"><h2 id="h-anniv">오늘은 '+esc(o.title)+'</h2><span class="hs-sub">기념일 메뉴</span></div><div class="anrail" id="anrail">'+list.map(mini).join('')+'</div></section>';
+    }
+    return '';
+  }catch(e){return ''}
+}
+
+/* ---- 바텀시트: 기념일 메뉴 후보 ---- */
+function annivCandHTML(o){
+  try{
+    var r=o.r, a=o.a, ph=null;
+    try{ph=PHOTOS.find(function(x){return x.r===r.n})}catch(e){}
+    var miss=a.miss.length, short=(a.short&&a.short.length)||0;
+    var h='<div class="ancand"><button class="ancmain" type="button" data-act="open" data-i="'+r.id+'">'
+      +'<span class="rth t'+(Math.abs(+r.id||0)%3)+'">'+(ph?'<img src="'+blob(ph.a)+'" alt="" loading="lazy">':wImg(r,0))+'</span>'
+      +'<span class="antx"><b>'+esc(r.n)+'</b><small>'+esc((r.t||0)+'분 · '+(miss?'재료 '+miss+'개 더 필요':(short?'개수 부족':'재료 다 있어요')))+'</small></span>'
+      +'</button>';
+    if(miss||short)h+='<button class="ancbuy" type="button" data-act="buy" data-i="'+r.id+'" aria-label="'+esc(r.n)+' 장보기에 담기">장보기</button>';
+    return h+'</div>';
+  }catch(e){return ''}
+}
+function annivOpenSheet(id){
+  try{
+    var arr=anLoad(), it=null;
+    for(var i=0;i<arr.length;i++)if(arr[i].id===id)it=arr[i];
+    if(!it){toast('기념일을 찾지 못했어요');return}
+    var occ=anOcc(it), title=anTitle(it,occ);
+    var h='<h2>'+esc(anHeadText(title,occ?occ.diff:null))+'</h2>';
+    var sub=occ?(occ.y+'년 '+occ.m+'월 '+occ.d+'일'):'';
+    h+='<p class="lead">'+esc((sub?sub+' · ':'')+anSuggest(it.type))+'</p>';
+    if(it.memo)h+='<p class="hint anmemo">'+esc(it.memo)+'</p>';
+    var list=annivCandidates(it,12);
+    if(list.length){
+      h+='<h3 style="margin-top:18px">기념일 메뉴 후보 <small>'+list.length+'개</small></h3>';
+      h+='<div class="ancands">'+list.map(annivCandHTML).join('')+'</div>';
+      h+='<p class="hint">레시피를 누르면 자세히 볼 수 있고, 장보기를 누르면 부족한 재료를 장보기에 담아요.</p>';
+    }else{
+      h+='<p class="hint anmemo">지금 보여줄 기념일 메뉴 후보가 없어요. 최근 2주 안에 먹은 메뉴는 빼고 골라요.</p>';
+    }
+    h+='<div class="sheetbar"><button class="pri" type="button" data-act="close">닫기</button></div>';
+    modal.innerHTML=h;
+    openSheet();
+  }catch(e){try{toast('기념일 메뉴를 불러오지 못했어요')}catch(_){} }
+}
+
+/* ---- 설정 '기념일' 섹션 ---- */
+function annivSetPaint(){
+  try{
+    var box=document.getElementById('annivList'); if(!box)return;
+    var arr=anLoad();
+    if(!arr.length){box.innerHTML='<p class="hint">아직 등록한 기념일이 없어요. 생일·결혼기념일 등을 넣어 두면 다가오면 홈에 알려 드려요.</p>';return}
+    var T=anToday();
+    box.innerHTML=arr.map(function(it){
+      var o=anOcc(it,T);
+      var when=o?(o.diff===0?'오늘':o.diff===1?'내일':'D-'+o.diff):'지났어요';
+      var meta=(it.year?it.year+'년 ':'')+it.month+'월 '+it.day+'일 · '+(it.repeat==='yearly'?'매년':'한 번만')+' · '+it.leadDays+'일 전부터';
+      if(it.memo)meta+=' · '+it.memo;
+      return '<div class="anrow"><div class="anrowt"><b>'+esc(it.name||anTypeLabel(it.type))+' <span class="anum">'+esc(when)+'</span></b><small>'+esc(meta)+'</small></div><div class="anbtns"><button type="button" data-act="annivedit" data-id="'+esc(it.id)+'">수정</button><button type="button" data-act="annivdel" data-id="'+esc(it.id)+'">삭제</button></div></div>';
+    }).join('');
+  }catch(e){}
+}
+
+/* ---- 설정 안 기념일 추가·수정 폼 (바텀시트) ---- */
+function anYearOpts(sel){var T=anToday(),h='<option value="">선택 안 함</option>';for(var y=T.y;y>=1920;y--)h+='<option value="'+y+'"'+(sel===y?' selected':'')+'>'+y+'년</option>';return h}
+function anMonthOpts(sel){var h='';for(var m=1;m<=12;m++)h+='<option value="'+m+'"'+(sel===m?' selected':'')+'>'+m+'월</option>';return h}
+function anDayOpts(sel,m){var h='',n=anFormDays(m);for(var d=1;d<=n;d++)h+='<option value="'+d+'"'+(sel===d?' selected':'')+'>'+d+'일</option>';return h}
+function annivFormHTML(){
+  var f=ANF||{}, leap=(+f.month===2&&+f.day===29);
+  var h='<h2>'+(f.id?'기념일 수정':'기념일 추가')+'</h2>';
+  h+='<label class="lfl anf"><span>이름</span><input id="anfn" maxlength="24" autocomplete="off" placeholder="예: 결혼기념일, 엄마 생일" value="'+esc(f.name||'')+'"></label>';
+  h+='<p class="anfh">종류</p><div class="kitb anfchips" role="group" aria-label="기념일 종류">'+AN_TYPES.map(function(t){return '<button type="button" aria-pressed="'+(f.type===t[0])+'" data-act="anftype" data-v="'+t[0]+'">'+t[2]+' '+t[1]+'</button>'}).join('')+'</div>';
+  h+='<p class="anfh">날짜 <small>년은 선택 — 넣으면 N주년을 함께 알려 드려요</small></p><div class="anfdate"><label class="lfl"><span>년</span><select id="anfyear" aria-label="년">'+anYearOpts(+f.year||0)+'</select></label><label class="lfl"><span>월</span><select id="anfmon" aria-label="월">'+anMonthOpts(+f.month||1)+'</select></label><label class="lfl"><span>일</span><select id="anfday" aria-label="일">'+anDayOpts(+f.day||1,+f.month||1)+'</select></label></div>';
+  h+='<p class="hint anf-leap" id="anfleap"'+(leap?' data-on="1"':'')+'>윤년 2월 29일 기념일은 평년에는 2월 28일로 처리돼요.</p>';
+  h+='<p class="anfh">매년 반복</p><div class="kitb anfchips" role="group" aria-label="매년 반복 여부"><button type="button" aria-pressed="'+(f.repeat!=='once')+'" data-act="anfrepeat" data-v="yearly">매년 반복</button><button type="button" aria-pressed="'+(f.repeat==='once')+'" data-act="anfrepeat" data-v="once">한 번만</button></div>';
+  h+='<p class="anfh">홈에 미리 보여줄 기간</p><div class="kitb anfchips" role="group" aria-label="며칠 전부터 보여줄지">'+AN_LEADS.map(function(n){return '<button type="button" aria-pressed="'+(+f.leadDays===n)+'" data-act="anflead" data-v="'+n+'">'+n+'일 전부터</button>'}).join('')+'</div>';
+  h+='<label class="lfl anf"><span>메모 (선택)</span><input id="anfmemo" maxlength="80" autocomplete="off" placeholder="예: 와인 한 병 준비" value="'+esc(f.memo||'')+'"></label>';
+  h+='<div class="sheetbar"><button class="pri" type="button" data-act="anfok">저장</button><button type="button" data-act="close">취소</button></div>';
+  return h;
+}
+function annivFormOpen(it){
+  var T=anToday();
+  ANF=it?Object.assign({},it):{id:'',name:'',type:'birthday',month:T.m,day:T.d,year:null,repeat:'yearly',leadDays:7,memo:''};
+  ANF.leadDays=anLead(ANF.leadDays);
+  ANF.type=anTypeMeta(ANF.type)[0];
+  modal.innerHTML=annivFormHTML();
+  openSheet();
+}
+function anfRead(){
+  if(!ANF)return;
+  var n=document.getElementById('anfn'); if(n)ANF.name=n.value;
+  var y=document.getElementById('anfyear'); if(y)ANF.year=(y.value?+y.value:null);
+  var mo=document.getElementById('anfmon'); if(mo)ANF.month=+mo.value||1;
+  var d=document.getElementById('anfday'); if(d)ANF.day=+d.value||1;
+  var mm=document.getElementById('anfmemo'); if(mm)ANF.memo=mm.value;
+}
+function anfSync(){
+  if(!ANF)return;
+  anfRead();
+  var mo=document.getElementById('anfmon'), dd=document.getElementById('anfday');
+  if(mo&&dd){var max=anFormDays(+mo.value), cur=Math.min(+dd.value||1,max);dd.innerHTML=anDayOpts(cur,+mo.value);ANF.day=cur}
+  var lp=document.getElementById('anfleap');
+  if(lp)lp.setAttribute('data-on',((+((mo||{}).value)===2)&&(+((dd||{}).value)===29))?'1':'0');
+}
+function annivFormSave(){
+  if(!ANF)return;
+  anfRead();
+  var name=String(ANF.name||'').trim().slice(0,40);
+  if(!name){toast('기념일 이름을 넣어 주세요');var el=document.getElementById('anfn');if(el)el.focus();return}
+  var T=anToday();
+  var m=Math.min(12,Math.max(1,+ANF.month||1)), d=Math.min(anFormDays(m),Math.max(1,+ANF.day||1));
+  var y=(+ANF.year||0)>0?Math.min(T.y,Math.max(1900,+ANF.year)):null;
+  var rec={id:ANF.id||('an'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),
+    name:name,type:anTypeMeta(ANF.type)[0],month:m,day:d,year:y,
+    repeat:ANF.repeat==='once'?'once':'yearly',leadDays:anLead(ANF.leadDays),memo:String(ANF.memo||'').trim().slice(0,80)};
+  var arr=anLoad(), i=-1;
+  for(var k=0;k<arr.length;k++)if(arr[k].id===rec.id)i=k;
+  if(i>=0)arr[i]=rec;else arr.push(rec);
+  anSave(arr);
+  ANF=null;
+  try{closeR()}catch(e){}
+  annivSetPaint();
+  try{if(tab==='home'&&document.getElementById('view'))render()}catch(e){}
+  toast(i>=0?'기념일을 수정했어요':'기념일을 추가했어요');
+}
+function annivDel(id){
+  var arr=anLoad(), i=-1;
+  for(var k=0;k<arr.length;k++)if(arr[k].id===id)i=k;
+  if(i<0)return;
+  var snap=arr.slice(), nm=arr[i].name||'기념일';
+  arr.splice(i,1); anSave(arr);
+  annivSetPaint();
+  try{if(tab==='home'&&document.getElementById('view'))render()}catch(e){}
+  toast(nm+' 삭제했어요',function(){anSave(snap);annivSetPaint();try{if(tab==='home'&&document.getElementById('view'))render()}catch(e){}});
+}
+
+/* ---- 동작 연결 ---- */
+document.addEventListener('click',function(e){
+  try{
+    var b=e.target&&e.target.closest?e.target.closest('[data-act]'):null; if(!b)return;
+    var a=b.dataset.act;
+    if(a==='annivopen'){annivOpenSheet(b.dataset.id)}
+    else if(a==='annivadd'){annivFormOpen(null)}
+    else if(a==='annivedit'){var arr=anLoad(),it=null;for(var i=0;i<arr.length;i++)if(arr[i].id===b.dataset.id)it=arr[i];if(it)annivFormOpen(it)}
+    else if(a==='annivdel'){annivDel(b.dataset.id)}
+    else if(a==='anftype'){anfRead();ANF.type=anTypeMeta(b.dataset.v)[0];modal.innerHTML=annivFormHTML()}
+    else if(a==='anfrepeat'){anfRead();ANF.repeat=b.dataset.v==='once'?'once':'yearly';modal.innerHTML=annivFormHTML()}
+    else if(a==='anflead'){anfRead();ANF.leadDays=anLead(b.dataset.v);modal.innerHTML=annivFormHTML()}
+    else if(a==='anfok'){annivFormSave()}
+  }catch(err){try{toast('기념일 처리 중 문제가 생겼어요')}catch(_){} }
+});
+document.addEventListener('change',function(e){
+  var t=e.target; if(!t||!t.id)return;
+  if(t.id==='anfmon'||t.id==='anfday'||t.id==='anfyear'){try{anfSync()}catch(err){}}
+});
+try{annivSetPaint()}catch(e){}
+
 render();
 }
 </script>
@@ -6641,6 +6980,58 @@ ul.shop li.done .shtx small{text-decoration:none}
 .wxday .wn{flex:none;font-size:13.5px;color:var(--mute);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .wx-src{display:block;margin:16px 0 0;font-size:11px;line-height:1.3;color:var(--mute2);letter-spacing:0}
 .hc-wx{display:block;margin-top:4px;font-size:12.5px;font-weight:600;line-height:1.4;color:var(--greenink);word-break:keep-all}
+</style>
+<style id="anniv-2026-12-17">
+/* ===== 기념일 1단계 B (2026-12-17) — 기존 색 토큰만 씁니다(새 hex 없음) ===== */
+.anwrap{display:grid;gap:8px;margin-top:10px}
+.ancard{width:100%;min-height:52px;margin:0;padding:11px 14px;border:0;border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:var(--float);display:flex;align-items:center;gap:11px;text-align:left;font:inherit;transition:transform var(--t1) var(--ease-out),background-color var(--t2) var(--ease-out),box-shadow var(--t2) var(--ease-out)}
+.ancard:active{transform:scale(.985);transition-duration:var(--t1)}
+.ancard.hol{box-shadow:none;border:1px solid var(--line)}
+.ancard.hol:active{transform:none}
+.ancard .anem{flex:none;width:26px;font-size:22px;line-height:1;text-align:center}
+.ancard .ant{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ancard .anr{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 7px;min-width:0}
+.ancard .anr b{font-size:14.5px;font-weight:700;letter-spacing:-.02em;color:var(--ink);word-break:keep-all}
+.ancard .an-s{font-size:12.5px;color:var(--mute);line-height:1.35;word-break:keep-all}
+.ancard>svg{flex:none;color:var(--mute2)}
+.ancard.today{background:var(--greenbg);box-shadow:none}
+.ancard.today .anr b,.ancard.today .an-s,.ancard.today>svg{color:var(--greenink)}
+.anrail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:4px -20px 0;padding:4px 20px 8px;scroll-padding:0 20px;scrollbar-width:none;overscroll-behavior-x:contain}
+.anrail::-webkit-scrollbar{display:none}
+.anrail .mini{scroll-snap-align:start}
+.anlist{display:grid;gap:8px;margin:2px 0 10px}
+.anrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--soft)}
+.anrowt{flex:1;min-width:0}
+.anrowt b{display:block;font-size:14.5px;font-weight:700;line-height:1.35;color:var(--ink);word-break:keep-all}
+.anrowt .anum{font-size:12px;font-weight:600;color:var(--greenink);margin-left:4px;white-space:nowrap}
+.anrowt small{display:block;margin-top:2px;font-size:12px;line-height:1.4;color:var(--mute);word-break:keep-all}
+.anbtns{flex:none;display:flex;gap:4px}
+.anbtns button{min-height:38px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap}
+.anaddbtn{width:100%;min-height:44px;border-radius:12px;border:1px dashed var(--line);background:var(--surface);color:var(--greenink);font:inherit;font-size:14px;font-weight:700}
+.anfh{margin:14px 0 6px;font-size:13px;font-weight:700;color:var(--ink2)}
+.anfh small{font-weight:400;color:var(--mute);font-size:12px;margin-left:4px}
+.anf{margin-top:10px}
+.anfdate{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px}
+.anfdate .lfl{min-width:0}
+.anfdate select{min-height:48px;padding:0 8px;border:1px solid transparent;border-radius:12px;background:var(--soft);color:var(--ink);font:inherit;font-size:15px;font-weight:500;width:100%}
+.anfdate select:focus{outline:none;border-color:var(--green)}
+.anf-leap{margin-top:6px}
+.anf-leap[data-on="1"]{color:var(--greenink);font-weight:600}
+.ancands{display:grid;gap:8px;margin-top:8px}
+.ancand{display:flex;gap:6px;align-items:stretch}
+.ancmain{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;text-align:left}
+.ancmain .rth{width:52px;height:52px}
+.antx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.antx b{font-size:14.5px;font-weight:700;line-height:1.35;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.antx small{font-size:12px;line-height:1.35;color:var(--mute)}
+.ancbuy{flex:none;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:var(--greenfill);color:var(--surface);font:inherit;font-size:13px;font-weight:700;white-space:nowrap}
+.anmemo{margin-top:6px}
+@media (max-width:430px){
+ .anrail{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:20px;scroll-padding:0 20px}
+}
+@media (prefers-reduced-motion:reduce){
+ .ancard,.anaddbtn,.anbtns button,.ancmain,.ancbuy{transition:opacity var(--t1) linear!important}
+}
 </style>
 <script>
 /* ===== 피클: 중간 우선순위 효과 7개 — 붙이는 쪽 JS (2026-12-16) ===== */
