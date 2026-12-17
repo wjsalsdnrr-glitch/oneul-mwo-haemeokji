@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-17-1324';
+  const POLL_MS = 15000, BUILD = '2026-12-17-1328';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -7391,7 +7391,7 @@ ul.shop li.done .sh-links{display:none}
 .ux-shake{animation:uxShake .38s cubic-bezier(.36,.07,.19,.97) both}
 @keyframes uxShake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
 /* 10. 더블 탭 하트 */
-.ux-heartpop{position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;pointer-events:none;color:var(--greenfill);filter:drop-shadow(0 6px 18px rgba(120,60,30,.25));animation:uxHeartPop .7s var(--spring-playful) both;z-index:4}
+.ux-heartpop{position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;pointer-events:none;color:var(--greenfill);animation:uxHeartPop .7s var(--spring-playful) both;z-index:4}
 .ux-heartpop svg{width:100%;height:100%;fill:currentColor;stroke:var(--surface);stroke-width:1.4}
 @keyframes uxHeartPop{0%{opacity:0;transform:scale(.3)}45%{opacity:1;transform:scale(1.18)}70%{transform:scale(.96)}100%{opacity:0;transform:scale(1.05)}}
 /* 12. 촉각 피드백 · 탭 아이콘 팝 */
@@ -7660,7 +7660,7 @@ document.addEventListener('keydown',function(e){
 /* ---- 10. 더블 탭 하트 ---- */
 (function(){
   var lastTap=0,lastEl=null;
-  var DBWIN=/[?&]uxdbl=1(?:&|$)/.test(location.search)?3000:360;
+  var DBWIN=360;try{var dm=location.search.match(/[?&]uxdbl=(\d+)/);if(dm)DBWIN=Math.min(15000,Math.max(360,+dm[1]||360));}catch(e){}
   function heartBurst(hero){
     window.__uxHeartPops=(window.__uxHeartPops||0)+1;
     var h=hero.querySelector('.ux-heartpop');if(h)h.remove();
