@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-17-0932';
+  const POLL_MS = 15000, BUILD = '2026-12-17-1038';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -4906,7 +4906,6 @@ function shopHTML(){const total=st.shop.length,done=st.shop.filter(x=>x.done).le
   const items=st.shop.map((x,k)=>({x,k,g:sCatOf(shopName(x.n))}));
   const shUrl=(n)=>{const q=encodeURIComponent(shopName(n)||n);return[
     ['컬리','https://www.kurly.com/search?sword='+q],
-    ['네이버','https://search.shopping.naver.com/search/all?query='+q],
     ['쓱','https://www.ssg.com/search.ssg?target=all&query='+q],
     ['쿠팡','https://www.coupang.com/np/search?q='+q],
     ['에브리데이','https://emile.emarteveryday.co.kr/search/SearchResult?searchWord='+q]
