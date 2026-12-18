@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-18-1009';
+  const POLL_MS = 15000, BUILD = '2026-12-18-1013';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -3941,6 +3941,8 @@ let Q2_CAT=0;
 function qAccSave(){try{localStorage.setItem('qAccOpen',JSON.stringify([...QACC_OPEN]))}catch(e){}}
 function renderQuick(){
   const box=document.getElementById('quick');if(!box)return;
+  const prevNav=box.querySelector('.q2nav'),prevMain=box.querySelector('.q2main');
+  const prevNavTop=prevNav?prevNav.scrollTop:0,prevMainTop=prevMain?prevMain.scrollTop:0;
   const qi=document.getElementById('qsearch');const q=N(qi?qi.value:'').toLowerCase();
   const onlyCho=q&&/^[ㄱ-ㅎ]+$/.test(q);
   const own=new Set(st.pantry.map(p=>canon(p.n)));
@@ -3973,7 +3975,7 @@ function renderQuick(){
     const subs=[...new Set(cur.ls.map(it=>it.sub||''))];
     const right=subs.map(sn=>{const gl=cur.ls.filter(it=>(it.sub||'')===sn);return (sn?`<p class="qsub">${esc(sn)} <small>${gl.length}</small></p>`:'')+`<div class="quick">${gl.map(btn).join('')}</div>`}).join('');
     body=`<div class="q2col" role="region" aria-label="재료 2단 선택">
-      <div class="q2nav" role="tablist" aria-label="재료 대분류">${groups.map(g=>g.ls.length||g.sel.length?`<button type="button" role="tab" aria-selected="${g.idx===cur.idx}" class="${g.idx===cur.idx?'on':''}" data-act="q2cat" data-c="${g.idx}"><span>${esc(g.name)}</span>${g.sel.length?`<b class="acc-badge">${g.sel.length}</b>`:''}</button>`:'').join('')}</div>
+      <div class="q2nav" data-cat="${Q2_CAT}" role="tablist" aria-label="재료 대분류">${groups.map(g=>g.ls.length||g.sel.length?`<button type="button" role="tab" aria-selected="${g.idx===cur.idx}" class="${g.idx===cur.idx?'on':''}" data-act="q2cat" data-c="${g.idx}"><span>${esc(g.name)}</span>${g.sel.length?`<b class="acc-badge">${g.sel.length}</b>`:''}</button>`:'').join('')}</div>
       <div class="q2main" id="q2main">${right||'<p class="hint">항목이 없어요.</p>'}</div>
     </div>`;
   }else{
@@ -3988,7 +3990,11 @@ function renderQuick(){
     }).join('')}</div>`;
   }
   const y=window.scrollY;
+  const _sameCat=(prevNav&&prevNav.dataset.cat===String(Q2_CAT));
   box.innerHTML=sumBar+(q&&!shown?'<p class="hint qnone">목록에 없는 재료예요.</p>':'')+add+body;
+  const nn=box.querySelector(".q2nav"),nm=box.querySelector(".q2main");
+  if(nn)nn.scrollTop=prevNavTop;
+  if(nm)nm.scrollTop=_sameCat?prevMainTop:0;
   if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y);
   const qc=document.getElementById('qcnt');if(qc)qc.textContent=q?`${shown}개 찾음`:`${total.toLocaleString()}종`;
 }
@@ -5649,7 +5655,7 @@ document.addEventListener('click',e=>{
   else if(act==='favm'){FAVMODE=FAVMODE?0:1;render();}
   else if(act==='rmode'){const m=b.dataset.m;RMODE=m;SF.have=m==='now'?'now':m==='few'?'few':'all';if(tab!=='recipes')goTab('recipes',{top:true});else{render();const s=document.querySelector('#view .rmodes');if(s&&s.getBoundingClientRect().top<60)window.scrollTo({top:Math.max(0,window.scrollY+s.getBoundingClientRect().top-70),behavior:'auto'})}}
   else if(act==='fseg'){FSEG=b.dataset.v;closeRows();render()}
-  else if(act==='fcat'){FCAT=b.dataset.c;closeRows();render()}
+  else if(act==='fcat'){const fc=b.closest('.cui.fcat');const sl=fc?fc.scrollLeft:0;FCAT=b.dataset.c;closeRows();render();requestAnimationFrame(()=>{const fc2=document.querySelector('.cui.fcat');if(fc2)fc2.scrollLeft=sl;});}
   else if(act==='fmode'){if(FMODE!==b.dataset.v){FMODE=b.dataset.v;if(FMODE==='cal'){FSELMODE=0;FSEL.clear();closeRows()}render()}}
   else if(act==='fcmon'){const [y,m]=FC.ym.split('-').map(Number),d=new Date(y,m-1+(+b.dataset.v),1),ym=iso(d).slice(0,7);FC.ym=ym;FC.sel=ym===TODAY.slice(0,7)?TODAY:ym+'-01';render()}
   else if(act==='fcday'){FC.sel=b.dataset.d;render()}
@@ -7222,7 +7228,7 @@ render();
 /* 1. 패럴랙스 — 상세 히어로 사진이 ±40px 움직일 여유 */
 .rp-hero img{height:calc(100% + 96px);margin-top:-48px;will-change:transform}
 /* 4. 스티키 — 냉장고 분류 칩 줄, 장보기 진행 줄 (배경은 반투명+blur) */
-.cui.fcat{position:sticky;top:calc(var(--navh) + var(--st) + 52px);z-index:4;margin:0 0 2px;padding:6px 0;background:rgba(251,246,239,.9);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
+.cui.fcat{position:relative;top:auto;z-index:2;margin:2px 0 6px;padding:4px 0;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;scroll-snap-type:none;-webkit-overflow-scrolling:touch}
 body[data-tab=shop] .shop-progress{position:sticky;top:calc(var(--navh) + var(--st) + 4px);z-index:4;box-shadow:0 4px 16px rgba(120,60,30,.07)}
 /* 5. 가로 스크롤 스냅 (세로 스크롤에는 쓰지 않음) */
 .rings,.facts,.thumbs,.rp-gal,.psort{scroll-snap-type:x mandatory;scroll-padding:0 16px}
@@ -8579,11 +8585,13 @@ label.tog input[type=checkbox]:checked::after{transform:translateX(18px)}
 
 /* 2단 구조 (재료 선택 전용, 360px 이상) */
 .q2col{display:grid;grid-template-columns:126px minmax(0,1fr);gap:8px;margin-top:8px;height:min(360px,54vh);border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
-.q2nav{background:var(--bg);border-right:1px solid var(--line);overflow-y:auto;padding:6px;display:flex;flex-direction:column;gap:3px}
-.q2nav button{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;min-height:44px;padding:6px 8px;border:0;border-radius:10px;background:transparent;color:var(--mute);font-size:12.5px;font-weight:600;text-align:left;cursor:pointer;line-height:1.25}
+.q2nav{background:var(--bg);border-right:1px solid var(--line);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px;display:flex;flex-direction:column;gap:3px}
+.q2nav button{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;min-height:44px;padding:6px 8px;border:0;border-radius:10px;background:transparent;color:var(--mute);font-size:12.5px;transition:background .2s var(--ease),color .2s var(--ease),box-shadow .2s var(--ease),transform .14s var(--ease);font-weight:600;text-align:left;cursor:pointer;line-height:1.25}
 .q2nav button.on{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .q2nav button span{word-break:keep-all}
-.q2main{overflow-y:auto;padding:10px 12px}
+@keyframes q2In{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+.q2main{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:10px 12px}
+.q2main>*{animation:q2In .2s var(--ease) both}
 .q2main .qsub{margin:8px 0 6px;font-size:12px;font-weight:700;color:var(--mute)}
 .q2main .qsub:first-child{margin-top:0}
 .q2main .quick{padding:0 0 8px}
