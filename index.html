@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-18-1140';
+  const POLL_MS = 15000, BUILD = '2026-12-18-1158';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -9006,6 +9006,20 @@ nav.bottom{
 <style id="ux-recipe-fit-css">
 .ck-time-btn{display:inline-flex;align-items:center;gap:3px;padding:1px 8px;margin:0 2px;border-radius:999px;border:1px solid rgba(180,71,47,.32);background:rgba(180,71,47,.1);color:#9E2E1B;font:inherit;font-size:.92em;font-weight:700;cursor:pointer;vertical-align:baseline}
 .ck-time-btn:active{transform:scale(.95)}
+
+/* 모션 사전 42 보강 (Ease Out · Overshoot · Wipe · Flip · Wiggle · Follow Through) */
+@keyframes uxWipeIn{from{transform:scaleX(0);transform-origin:left center}to{transform:scaleX(1);transform-origin:left center}}
+@keyframes uxOvershoot{0%{opacity:0;transform:scale(.82)}65%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+@keyframes uxWiggle{0%,100%{transform:rotate(0deg)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes uxFlipPop{0%{transform:perspective(200px) rotateY(-80deg) scale(.9)}100%{transform:perspective(200px) rotateY(0deg) scale(1)}}
+@keyframes uxPulseRing{0%{box-shadow:0 0 0 0 rgba(200,90,50,.32)}70%{box-shadow:0 0 0 7px rgba(200,90,50,0)}100%{box-shadow:0 0 0 0 rgba(200,90,50,0)}}
+.fresh i,.shop-progress-bar i{animation:uxWipeIn .55s cubic-bezier(.22,1,.36,1) both}
+.chip.new,.acc-chip,.qdone.pop{animation:uxOvershoot .38s cubic-bezier(.34,1.56,.64,1) both}
+.ring.d0 .ring-d,.ring.d1 .ring-d{animation:uxPulseRing 2.2s ease-out infinite}
+.dicebtn:hover .di,.dicebtn:active .di,.hshuf:active{animation:uxWiggle .36s cubic-bezier(.36,.07,.19,.97)}
+.ux-vbtn:active{animation:uxFlipPop .28s cubic-bezier(.22,1,.36,1)}
+.hcard,.rrow,.card,.mini{transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s cubic-bezier(.22,1,.36,1),opacity .22s ease-out}
+@media(prefers-reduced-motion:reduce){.fresh i,.shop-progress-bar i,.chip.new,.acc-chip,.qdone.pop,.ring.d0 .ring-d,.ring.d1 .ring-d,.dicebtn:hover .di,.ux-vbtn:active{animation:none!important}}
 </style>
 <script id="ux-recipe-fit-js">
 (function(){
