@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-18-1002';
+  const POLL_MS = 15000, BUILD = '2026-12-18-1009';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -1680,8 +1680,8 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
 .chathead h2{margin:0;font-size:18px}
 .chat-badge{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#E6F0FF;color:#2457A7}
 .chathead .hint{margin:3px 0 0}
-.bbg-av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle at 32% 28%,#FFF9F3,#F6E2D3);box-shadow:inset 0 0 0 1px rgba(180,92,62,.2);flex:none;overflow:hidden}
-.bbg-av svg,.bbg-av img{display:block;width:100%;height:100%;object-fit:cover}
+.bbg-av{position:relative;display:inline-block;border-radius:50%;background:radial-gradient(circle at 32% 28%,#FFF9F3,#F6E2D3);box-shadow:inset 0 0 0 1px rgba(180,92,62,.2);flex:0 0 auto;overflow:hidden}
+.bbg-av svg,.bbg-av img{position:absolute;inset:0;display:block;width:100%!important;height:100%!important;max-width:none!important;object-fit:contain!important;object-position:center!important;margin:0!important;padding:0!important}
 .bbg-av.live{animation:bbgFloat 3.2s ease-in-out infinite}
 @keyframes bbgFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 .cmsg.ai{gap:8px;align-items:flex-start}
