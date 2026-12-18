@@ -39,7 +39,7 @@ body.embed #esc{display:block}
 <div id="esc"></div>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbxmSOqbGJCWJN9dpSdFT-JcBHV7-MsfwP1hOK5q-anr9zDdLcRj4Kv2Q6XIJUQISDgx/exec';
-const BUILD = 'photo-2026-12-14-1200';
+const BUILD = 'photo-2026-12-18-1350';
 const EMB = new URLSearchParams(location.search).get('embed') === '1';
 if (EMB) { document.body.classList.add('embed'); }
 if (EMB) {
@@ -47,9 +47,39 @@ if (EMB) {
   document.getElementById('esc').innerHTML = '<a href="photo.html?' + q.toString() + '" target="_blank" rel="noopener">사진 페이지만 따로 열기</a>';
 }
 if (new URLSearchParams(location.search).get('dark') === '1') { document.body.classList.add('dark'); }
+const FKEY_STORAGE = 'omh_family_key_v1';
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function askKey(reason) {
+  const list = document.getElementById('list');
+  list.innerHTML = `<div class="row" style="flex-direction:column;align-items:stretch;gap:10px">
+    <div class="nm">${esc(reason || '가족 열쇠를 입력해 주세요')}</div>
+    <input id="fkIn" type="password" placeholder="가족 열쇠" style="padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px">
+    <button id="fkBtn" type="button" class="lb" style="border:0;cursor:pointer">확인</button>
+  </div>`;
+  document.getElementById('fkBtn').onclick = () => {
+    const v = String(document.getElementById('fkIn').value || '').trim();
+    if (!v) return;
+    try { localStorage.setItem(FKEY_STORAGE, v); } catch (e) {}
+    load();
+  };
+}
 function run(fn, ...args) {
-  const u = API + '?api=1&fn=' + encodeURIComponent(fn) + '&args=' + encodeURIComponent(JSON.stringify(args));
-  return fetch(u).then(r => r.json()).then(j => { if (!j || !j.ok) throw new Error((j && j.error) || 'fail'); return j.data; });
+  let key = '';
+  try { key = localStorage.getItem(FKEY_STORAGE) || ''; } catch (e) {}
+  return fetch(API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ fn, args, key })
+  }).then(r => r.json()).then(j => {
+    if (!j || !j.ok) {
+      if (j && j.error === 'auth') {
+        try { localStorage.removeItem(FKEY_STORAGE); } catch (e) {}
+        askKey('가족 열쇠가 필요하거나 맞지 않아요');
+      }
+      throw new Error((j && j.error) || 'fail');
+    }
+    return j.data;
+  });
 }
 const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const msg = (t, bad) => { const m = document.getElementById('msg'); m.textContent = t || ''; m.className = bad ? 'err' : ''; };
@@ -123,8 +153,8 @@ async function load() {
 function render() {
   const list = document.getElementById('list');
   if (!MEALS.length) { list.innerHTML = '<div class="row"><span class="nm">오늘 기록이 없어요</span></div>'; return; }
-  list.innerHTML = MEALS.map(m => `<div class="row"><span class="nm">${m.r}${m.ph ? ' <span class="st">· 사진 있음</span>' : ''}</span>
-    <label class="lb">사진 고르기<input type="file" accept="image/*" data-id="${m.id}"></label></div>`).join('');
+  list.innerHTML = MEALS.map(m => `<div class="row"><span class="nm">${esc(m.r)}${m.ph ? ' <span class="st">· 사진 있음</span>' : ''}</span>
+    <label class="lb">사진 고르기<input type="file" accept="image/*" data-id="${esc(m.id)}"></label></div>`).join('');
 }
 document.addEventListener('change', async e => {
   const t = e.target;

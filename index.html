@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-18-1348';
+  const POLL_MS = 15000, BUILD = '2026-12-18-1350';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -13,16 +13,27 @@
     return o;
   };
   const API_URL = 'https://script.google.com/macros/s/AKfycbxmSOqbGJCWJN9dpSdFT-JcBHV7-MsfwP1hOK5q-anr9zDdLcRj4Kv2Q6XIJUQISDgx/exec';
+  const FKEY_STORAGE = 'omh_family_key_v1';
+  const getFKey = () => { try { return localStorage.getItem(FKEY_STORAGE) || ''; } catch (e) { return ''; } };
   const run = (fn, ...args) => {
-    if (window.google && google.script && google.script.run) return new Promise((ok, no) => {
-      google.script.run.withSuccessHandler(ok).withFailureHandler(e => no(normErr(e)))[fn](...args);
+    const key = getFKey();
+    return fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn, args, key })
+    }).then(r => r.json()).then(j => {
+      if (!j || !j.ok) {
+        if (j && j.error === 'auth') {
+          try { localStorage.removeItem(FKEY_STORAGE); } catch (e) {}
+          try { if (window.__needFamilyKey) window.__needFamilyKey(); } catch (e) {}
+        }
+        throw normErr(j && j.error);
+      }
+      return j.data;
     });
-    const u = API_URL + '?api=1&fn=' + encodeURIComponent(fn) + '&args=' + encodeURIComponent(JSON.stringify(args));
-    const req = (u.length > 1800 || fn === 'difyAsk')
-      ? fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) })
-      : fetch(u);
-    return req.then(r => r.json()).then(j => { if (!j || !j.ok) throw normErr(j && j.error); return j.data; });
   };
+  window.__apiUrl = API_URL;
+  window.__fkeyStorage = FKEY_STORAGE;
   window.__pkRun = run;
   window.BUILD = BUILD; /* 피클 2026-12-17: 두 번째 스크립트의 setSync()·dbg가 BUILD를 읽을 수 있게 전역으로 노출 */
   const clone = o => (o === undefined ? undefined : JSON.parse(JSON.stringify(o)));
@@ -9081,11 +9092,11 @@ body.intro-only > *:not(#intro):not(#pinGate){display:none!important}
 </script>
 
 
-<div id="pinGate" aria-modal="true" role="dialog" aria-label="가족 암호 입력">
+<div id="pinGate" aria-modal="true" role="dialog" aria-label="가족 인증">
   <div class="pg-card">
     <div class="pg-pig"><img src="pig-face.png" width="256" height="256" alt=""></div>
     <h2 class="pg-t">오늘 뭐 해먹지</h2>
-    <p class="pg-s">가족만 볼 수 있게 잠겨 있어요.<br>암호 4자리를 입력해 주세요.</p>
+    <p id="pgSub" class="pg-s">가족만 볼 수 있게 잠겨 있어요.<br>암호 4자리를 입력해 주세요.</p>
     <input id="pgIn" class="pg-in" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="••••" aria-label="가족 암호">
     <div id="pgErr" class="pg-err"></div>
     <button id="pgBtn" class="pg-btn" type="button">열기</button>
@@ -9096,20 +9107,93 @@ body.intro-only > *:not(#intro):not(#pinGate){display:none!important}
   document.body.classList.add("pin-locked");
   try{localStorage.removeItem("omh_pin_ok_v1");}catch(e){}
   const H="5631e5efadc1db19f6b2453cc6a2d6b76a81682d8c8594680343794a2558a91e";
+  const FK_K=window.__fkeyStorage||"omh_family_key_v1";
   const g=document.getElementById("pinGate");
+  const sub=document.getElementById("pgSub");
   const inp=document.getElementById("pgIn");
   const err=document.getElementById("pgErr");
   const btn=document.getElementById("pgBtn");
   if(!g||!inp||!btn)return;
+  let mode="pin", busy=false, unlockedOnce=false;
+
+  function setMode(m){
+    mode=m;
+    err.textContent="";
+    inp.value="";
+    inp.readOnly=false;
+    if(m==="key"){
+      sub.innerHTML="이 휴대폰에서 처음 여는 중이에요.<br><b>가족 열쇠</b>를 한 번만 입력해 주세요.";
+      inp.inputMode="text";
+      inp.maxLength=120;
+      inp.placeholder="가족 열쇠 입력";
+      inp.style.fontSize="16px";
+      inp.style.letterSpacing="1px";
+      btn.textContent="열쇠 확인";
+    }else{
+      sub.innerHTML="가족만 볼 수 있게 잠겨 있어요.<br>암호 4자리를 입력해 주세요.";
+      inp.inputMode="numeric";
+      inp.maxLength=12;
+      inp.placeholder="••••";
+      inp.style.fontSize="24px";
+      inp.style.letterSpacing="8px";
+      btn.textContent="열기";
+    }
+    setTimeout(()=>{try{inp.focus();}catch(e){}},100);
+  }
+
+  function hasKey(){
+    try{return !!(localStorage.getItem(FK_K)||"").trim();}catch(e){return false;}
+  }
+
+  window.__needFamilyKey=function(){
+    if(!document.getElementById("pinGate")){
+      location.reload();
+      return;
+    }
+    setMode("key");
+  };
+
+  if(!hasKey()) setMode("key");
+  else setMode("pin");
+
   async function sha(v){
     const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v));
     return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
   }
-  let busy=false;
+
   async function check(){
     if(busy)return;
     const v=String(inp.value||"").trim();
     if(!v)return;
+    if(mode==="key"){
+      busy=true;
+      btn.textContent="확인 중…";
+      err.textContent="";
+      try{
+        const res=await fetch(window.__apiUrl,{
+          method:"POST",
+          headers:{"Content-Type":"text/plain;charset=utf-8"},
+          body:JSON.stringify({fn:"difyStatus",args:[],key:v})
+        });
+        const j=await res.json();
+        if(!j||!j.ok){
+          err.textContent=(j&&j.error==="auth")?"가족 열쇠가 맞지 않아요":"연결 확인에 실패했어요";
+          inp.classList.remove("err");void inp.offsetWidth;inp.classList.add("err");
+          btn.textContent="열쇠 확인";
+          busy=false;
+          inp.select();
+          return;
+        }
+        try{localStorage.setItem(FK_K,v);}catch(e){}
+        busy=false;
+        setMode("pin");
+      }catch(e){
+        err.textContent="서버 연결을 확인해 주세요";
+        btn.textContent="열쇠 확인";
+        busy=false;
+      }
+      return;
+    }
     const h=await sha(v);
     if(h===H){
       busy=true;
@@ -9141,8 +9225,7 @@ body.intro-only > *:not(#intro):not(#pinGate){display:none!important}
   }
   btn.addEventListener("click",check);
   inp.addEventListener("keydown",e=>{if(e.key==="Enter")check();});
-  inp.addEventListener("input",()=>{err.textContent="";if(inp.value.trim().length===4)check();});
-  setTimeout(()=>{try{inp.focus();}catch(e){}},120);
+  inp.addEventListener("input",()=>{err.textContent="";if(mode==="pin"&&inp.value.trim().length===4)check();});
 })();
 </script>
 </body></html>
