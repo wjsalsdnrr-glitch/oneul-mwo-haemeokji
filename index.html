@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-18-1020';
+  const POLL_MS = 15000, BUILD = '2026-12-18-1118';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -5949,7 +5949,7 @@ function cvSheetMerge(x,fromNetwork){
   const name=cvTitle(x.title).slice(0,60);if(!name)return null;
   const lk=lkeyOf(x.link||'');
   let ex=lk?rowByLink(lk):null;
-  if(!ex){const k=cvKey(name);ex=rowByName(k);if(ex&&(+x.likes||0)<=(+ex.lk||0))return null}
+  if(!ex){const k=cvKey(name);ex=rowByName(k);if(ex&&!ex._gone&&(+x.likes||0)<=(+ex.lk||0))return null} /* 시트에서 사라진 옛 링크(_gone) 행은 좋아요가 더 많아도 새 행으로 교체한다 — 닭볶음탕처럼 교체 후 좋아요가 낮아지면 통째로 사라지는 문제 방지 */
   if(!ex)return cvAdd(x,fromNetwork);
   ex.n=name;ex.rawn=String(x.title||ex.rawn||'');ex.lnk=String(x.link||ex.lnk||'');
   ex.lk=+x.likes||ex.lk||0;ex.hot=String(x.author||x.ch||x.source||'').indexOf('핫한')>=0?1:0;
