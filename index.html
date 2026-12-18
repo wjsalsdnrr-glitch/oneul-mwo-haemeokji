@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-18-1350';
+  const POLL_MS = 15000, BUILD = '2026-12-18-1402';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -17,6 +17,10 @@
   const getFKey = () => { try { return localStorage.getItem(FKEY_STORAGE) || ''; } catch (e) { return ''; } };
   const run = (fn, ...args) => {
     const key = getFKey();
+    if (!key) {
+      try { if (window.__needFamilyKey) window.__needFamilyKey(); } catch (e) {}
+      return Promise.reject(normErr('auth'));
+    }
     return fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -24,8 +28,10 @@
     }).then(r => r.json()).then(j => {
       if (!j || !j.ok) {
         if (j && j.error === 'auth') {
-          try { localStorage.removeItem(FKEY_STORAGE); } catch (e) {}
-          try { if (window.__needFamilyKey) window.__needFamilyKey(); } catch (e) {}
+          if (getFKey() === key) {
+            try { localStorage.removeItem(FKEY_STORAGE); } catch (e) {}
+            try { if (window.__needFamilyKey) window.__needFamilyKey(); } catch (e) {}
+          }
         }
         throw normErr(j && j.error);
       }
@@ -9150,6 +9156,7 @@ body.intro-only > *:not(#intro):not(#pinGate){display:none!important}
       location.reload();
       return;
     }
+    if(mode==="key")return;
     setMode("key");
   };
 
@@ -9185,8 +9192,8 @@ body.intro-only > *:not(#intro):not(#pinGate){display:none!important}
           return;
         }
         try{localStorage.setItem(FK_K,v);}catch(e){}
-        busy=false;
-        setMode("pin");
+        location.reload();
+        return;
       }catch(e){
         err.textContent="서버 연결을 확인해 주세요";
         btn.textContent="열쇠 확인";
