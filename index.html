@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-18-1118';
+  const POLL_MS = 15000, BUILD = '2026-12-18-1140';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -3811,7 +3811,12 @@ const homeNorm=o=>{const r=Object.assign({},HOMEDEF);if(o&&typeof o==='object')H
 let HOMES=homeNorm(null);
 try{HOMES=homeNorm(JSON.parse(localStorage.getItem('homeSet')||'null'))}catch(e){}
 function setHome(o){HOMES=homeNorm(o);try{localStorage.setItem('homeSet',JSON.stringify(HOMES))}catch(e){}}
-const PSORTD=[['match','재료 많은 순'],['time','빠른 순'],['rate','별점 순']],PSORTDEF='match';
+let RAND_SEED=Math.floor(Math.random()*1e9)+1;
+const randKey=id=>(Math.imul((Number(id)||0)^RAND_SEED,2654435761)>>>0);
+let HSORT=(()=>{try{return localStorage.getItem('hsort')||'rand'}catch(e){return 'rand'}})();
+function setHSort(v){HSORT=['rand','match','time','likes'].includes(v)?v:'rand';try{localStorage.setItem('hsort',HSORT)}catch(e){}}
+let FDET_OPEN=false;
+const PSORTD=[['rand','🎲 랜덤 순'],['match','재료 많은 순'],['time','빠른 순'],['rate','별점 순'],['likes','인기 순']],PSORTDEF='rand';
 let PSORT=PSORTDEF;
 try{const s=localStorage.getItem('psort');if(PSORTD.some(([v])=>v===s))PSORT=s}catch(e){}
 function setPSort(v){PSORT=PSORTD.some(([x])=>x===v)?v:PSORTDEF;SF.sort=PSORT;try{localStorage.setItem('psort',PSORT)}catch(e){}}
@@ -4044,9 +4049,11 @@ function sResults(){const A=allScored();const terms=SQ.trim().split(/\s+/).map(t
   if(terms.length)L=L.map(o=>{const ix=rix(o.r);let s=0;for(const t of terms){const v=termScoreSyn(ix,t);if(!v)return null;s+=v}return Object.assign({},o,{sc:s})}).filter(Boolean);
   const byC=L;let L2=L.filter(okCT);
   const RT=new Map();const rt=n=>{if(!RT.has(n))RT.set(n,rate(n));return RT.get(n)};
-  const cmp={match:(x,y)=>(terms.length?(y.sc-x.sc):0)||mp(y)-mp(x)||(y.a.use.length-x.a.use.length)||x.r.t-y.r.t,
+  const cmp={rand:(x,y)=>(terms.length?(y.sc-x.sc):0)||(randKey(x.r.id)-randKey(y.r.id)),
+    match:(x,y)=>(terms.length?(y.sc-x.sc):0)||mp(y)-mp(x)||(y.a.use.length-x.a.use.length)||x.r.t-y.r.t,
     time:(x,y)=>x.r.t-y.r.t||mp(y)-mp(x),
-    rate:(x,y)=>rt(y.r.n).avg-rt(x.r.n).avg||rt(y.r.n).c-rt(x.r.n).c||mp(y)-mp(x)}[SF.sort];
+    rate:(x,y)=>rt(y.r.n).avg-rt(x.r.n).avg||rt(y.r.n).c-rt(x.r.n).c||mp(y)-mp(x),
+    likes:(x,y)=>(+y.r.lk||0)-(+x.r.lk||0)||mp(y)-mp(x)}[SF.sort]||((x,y)=>randKey(x.r.id)-randKey(y.r.id));
   if(SF.pre&&PRE[SF.pre]&&SF.sort==='match'&&!terms.length)L2.sort(PRE[SF.pre].s);else L2.sort(cmp);
   return{all:A,byC,list:L2,terms}}
 function mini(o){const {r,a}=o;const ph=PHOTOS.find(x=>x.r===r.n);const m=Math.round(mp(o)*100);
@@ -4059,12 +4066,12 @@ function sresHTML(){
     const pan=st.pantry.map(p=>({p,d:left(p).d})).sort((x,y)=>x.d-y.d);const seen=new Set(),chips=[];
     for(const {p} of pan){const k=canon(p.n);if(seen.has(k)||BASIC_ALL.has(k)||catOf(p.n)===10||catOf(p.n)===11)continue;seen.add(k);chips.push(p.n);if(chips.length>=12)break}
     const rec=st.recentQ||[];
-    const shelves=Object.entries(PRE).map(([k,P])=>{const its=S.all.filter(P.f).sort(P.s);return its.length?`<section class="shelf"><div class="shh"><h3>${P.t} <small>${its.length}</small></h3>${its.length>4?`<button class="lnk" data-act="sf" data-k="pre" data-v="${k}">전체 보기</button>`:''}</div><div class="srail">${its.slice(0,10).map(mini).join('')}</div></section>`:''}).join('');
+    const shelves=Object.entries(PRE).map(([k,P])=>{const its=S.all.filter(P.f).sort(SF.sort==='rand'?(x,y)=>randKey(x.r.id)-randKey(y.r.id):SF.sort==='likes'?(x,y)=>(+y.r.lk||0)-(+x.r.lk||0):SF.sort==='time'?(x,y)=>x.r.t-y.r.t:P.s);return its.length?`<section class="shelf"><div class="shh"><h3>${P.t} <small>${its.length}</small></h3>${its.length>4?`<button class="lnk" data-act="sf" data-k="pre" data-v="${k}">전체 보기</button>`:''}</div><div class="srail">${its.slice(0,10).map(mini).join('')}</div></section>`:''}).join('');
     const fsum=(st.cuisine!=='전체'?st.cuisine:'요리 종류')+' · '+(st.dtype!=='전체'?st.dtype:'음식 형태');
     const filtBody=cuiRow(S.all)+(chips.length?`<div class="ssec"><p class="sqh">보유 재료로 찾기</p><div class="schips">${chips.map(n=>`<button data-act="sqset" data-q="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`:'')
       +(rec.length?`<div class="ssec"><p class="sqh">최근 찾은 것 <button class="lnk" data-act="rqclr">지우기</button></p><div class="schips">${rec.map(q=>`<button data-act="sqset" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`:'')
       ;
-    return `<details class="fdet"${(st.cuisine!=='전체'||st.dtype!=='전체')?' open':''}><summary>필터<small>${esc(fsum)}</small></summary>`+filtBody+`</details>`+shelves+`<p class="hint" style="margin-top:18px">레시피 ${S.all.length}개 중에서 찾아요${(st.exclude||[]).length?` · 빼고 싶은 재료가 들어간 ${R.filter(r=>!r.tmp&&!r.hidden).length-S.all.length}개는 숨겼어요`:''}.</p>`;
+    return `<details class="fdet"${(FDET_OPEN||st.cuisine!=='전체'||st.dtype!=='전체')?' open':''} ontoggle="FDET_OPEN=this.open"><summary>필터<small>${esc(fsum)}</small></summary>`+filtBody+`</details>`+shelves+`<p class="hint" style="margin-top:18px">레시피 ${S.all.length}개 중에서 찾아요${(st.exclude||[]).length?` · 빼고 싶은 재료가 들어간 ${R.filter(r=>!r.tmp&&!r.hidden).length-S.all.length}개는 숨겼어요`:''}.</p>`;
   }
   const pre=SF.pre&&PRE[SF.pre]?`<span class="exc pre">${PRE[SF.pre].t}<button data-act="sf" data-k="pre" data-v="" aria-label="${PRE[SF.pre].t} 해제">×</button></span>`:'';
   return cuiRow(S.byC)+`<p class="scount" aria-live="polite">${pre}<b>${S.list.length}</b>개 레시피${S.terms.length?` · “${esc(SQ.trim())}”`:''}</p>`
@@ -4473,11 +4480,17 @@ function matchPct(o){const t=o.r.need.length+o.r.base.length||1;return Math.roun
 const shopName=n=>String(n).replace(/\s*\d+(\.\d+)?\s*(개|알|마리|모|캔|봉지|봉|팩|공기)$/,'').trim();
 const SHOPG=CATS.map(c=>c[0]);const SHOPO=[0,1,2,3,4,5,6,7,8,9,13,10,11,12,14];
 let PICK=0;
+function homeSortList(arr){
+  const list=arr.slice();
+  if(HSORT==='match')return list.sort((a,b)=>mp(b)-mp(a)||a.r.t-b.r.t);
+  if(HSORT==='time')return list.sort((a,b)=>a.r.t-b.r.t||mp(b)-mp(a));
+  if(HSORT==='likes')return list.sort((a,b)=>(+b.r.lk||0)-(+a.r.lk||0)||mp(b)-mp(a));
+  return list.sort((a,b)=>randKey(a.r.id)-randKey(b.r.id));
+}
 function pickList(L){const pool=(L.now.length?L.now:L.almost).slice();const wk=7*864e5;
   const lastA=n=>{let v=0;(st.meals||[]).forEach(m=>{if(m.r===n&&(m.at||0)>v)v=m.at||0});return v};
   const fresh=pool.filter(o=>{const la=lastA(o.r.n);return !la||Date.now()-la>wk});const base=fresh.length?fresh:pool;
-  const sc=o=>{const rt=rate(o.r.n);const la=lastA(o.r.n);const gap=la?Math.min(90,(Date.now()-la)/864e5):120;return gap+(o.r.s.includes(NOW_M)?4:0)+(rt.c?rt.avg:0)+(isFav(o.r.n)?6:0)-(o.a.short&&o.a.short.length?2:0)+wxBoost(o)+annivBoost(o.r)};
-  return base.map(o=>[sc(o),o]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]).slice(0,8)}
+  return homeSortList(base).slice(0,8)}
 const lastAte=n=>{const m=(st.meals||[]).filter(x=>x.r===n).sort((a,b)=>(b.at||0)-(a.at||0))[0];if(!m)return '';const d=new Date(m.at);return `${d.getMonth()+1}/${d.getDate()}`};
 function startEat_old(r){
   hs();const used=new Set(),rows=[];
@@ -4975,9 +4988,11 @@ document.addEventListener('click',async e=>{
   else if(act==='sclear'){SQ='';render();const i=document.getElementById('sq');if(i)i.focus()}
   else if(act==='fsclear'){FQ='';render();const i=document.getElementById('fq');if(i)i.focus()}
   else if(act==='rsortdd'){RSORT_DD=!RSORT_DD;render();return}
-  else if(act==='rsortpick'){RSORT_DD=false;setPSort(b.dataset.v);render();return}
+  else if(act==='rsortpick'){RSORT_DD=false;if(b.dataset.v==='rand')RAND_SEED=Math.floor(Math.random()*1e9)+1;setPSort(b.dataset.v);render();return}
+  else if(act==='hsort'){if(b.dataset.v==='rand')RAND_SEED=Math.floor(Math.random()*1e9)+1;setHSort(b.dataset.v);render();return}
+  else if(act==='hshuffle'){RAND_SEED=Math.floor(Math.random()*1e9)+1;setHSort('rand');render();return}
   else if(act==='shophide'){SHOPHIDE=!!b.checked;render();return}
-  else if(act==='rfacc'){const k=b.dataset.k;RF_OPEN[k]=!RF_OPEN[k];rfSave();render();return}
+  else if(act==='rfacc'){FDET_OPEN=true;const k=b.dataset.k;RF_OPEN[k]=!RF_OPEN[k];rfSave();render();return}
   else if(act==='rview'){RVIEW=RVIEW==='list'?'grid':'list';try{localStorage.setItem('rview',RVIEW)}catch(e){}render();return}
   else if(act==='qacc'){const c=String(b.dataset.c);if(QACC_OPEN.has(c))QACC_OPEN.delete(c);else QACC_OPEN.add(c);qAccSave();renderQuick();return}
   else if(act==='q2cat'){Q2_CAT=+b.dataset.c||0;renderQuick();const m=document.getElementById('q2main');if(m)m.scrollTop=0;return}
@@ -5246,14 +5261,15 @@ function homeHTML(L0){
   h+=wxCardHTML();
   h+=annivHomeHTML();
   h+=annivRailHTML();
+  const hSortBar=`<div class="hsort" role="group" aria-label="홈 추천 정렬">${[['rand','🎲 랜덤'],['match','재료 많은 순'],['time','빠른 순'],['likes','인기 순']].map(([v,l])=>`<button type="button" data-act="hsort" data-v="${v}" aria-pressed="${HSORT===v}">${l}</button>`).join('')}<button type="button" class="hshuf" data-act="hshuffle" aria-label="추천 다시 섞기">🔀 다시 섞기</button></div>`;
   const pl=pickList(L0).slice(0,6);
-  if(pl.length&&H.pick)h+=`<section class="hsec" aria-labelledby="h-pick"><div class="hh"><h2 id="h-pick">오늘 저녁, 이거 어때요</h2><span class="hs-sub">${L0.now.length?'안 해본 요리 먼저':'재료 조금만 더 있으면'}</span></div><div class="hcar" id="hcar">${pl.map(hcard).join('')}</div>${pl.length>1?`<div class="dots" id="hdots" aria-hidden="true">${pl.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`:''}</section>`;
+  if(pl.length&&H.pick)h+=`<section class="hsec" aria-labelledby="h-pick"><div class="hh"><h2 id="h-pick">오늘 저녁, 이거 어때요</h2><span class="hs-sub">${HSORT==='rand'?'열 때마다 랜덤 추천':(L0.now.length?'안 해본 요리 먼저':'재료 조금만 더 있으면')}</span></div>${hSortBar}<div class="hcar" id="hcar">${pl.map(hcard).join('')}</div>${pl.length>1?`<div class="dots" id="hdots" aria-hidden="true">${pl.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`:''}</section>`;
   const P2=st.pantry.map(p=>({p,d:left(p).d})),soon=P2.filter(o=>o.d>=0&&o.d<=IMMD()).sort((a,b)=>a.d-b.d),over=P2.filter(o=>o.d<0).length;
   if(H.soon&&(soon.length||over))h+=`<section class="hsec" aria-labelledby="h-soon"><div class="hh"><h2 id="h-soon">곧 기한이 끝나요</h2><button class="hlink" data-act="tab" data-t="fridge">냉장고${IC.chev16}</button></div>${over?`<p class="hnote">기한이 지난 재료도 ${over}개 있어요. <button data-act="fjump" data-g="over">정리하기</button></p>`:''}${soon.length?`<div class="rings">${soon.slice(0,14).map(ringBtn).join('')}</div>`:''}</section>`;
   if(H.ns)h+=nsHTML();
-  const nowL=L0.now.filter(o=>!pl.includes(o)).slice(0,4);
+  const nowL=homeSortList(L0.now.filter(o=>!pl.includes(o))).slice(0,4);
   if(H.now)h+=`<section class="hsec" aria-labelledby="h-now"><div class="hh"><h2 id="h-now">바로 만들 수 있어요 <span class="cnt num" data-cnt="${L0.now.length}">${L0.now.length}</span></h2></div>${L0.now.length?`<div class="rlist">${nowL.map(rrow).join('')}${L0.now.length>nowL.length?`<button class="rmore" data-act="rmode" data-m="now">바로 가능한 ${L0.now.length}개 모두 보기</button>`:''}</div>`:'<p class="empty">재료가 다 갖춰진 요리가 아직 없어요. 냉장고에 재료를 넣어 보세요.</p>'}</section>`;
-  const alm=L0.almost.filter(o=>!pl.includes(o)).slice(0,4);
+  const alm=homeSortList(L0.almost.filter(o=>!pl.includes(o))).slice(0,4);
   if(alm.length&&H.alm)h+=`<section class="hsec" aria-labelledby="h-alm"><div class="hh"><h2 id="h-alm">한두 개만 더 있으면</h2></div><div class="rlist">${alm.map(rrow).join('')}<button class="rmore" data-act="rmode" data-m="few">${L0.almost.length}개 모두 보기</button></div></section>`;
   return h+(H.ai?aiBox():'');
 }
@@ -5391,9 +5407,9 @@ function recipesHTML(L0){const nR=R.filter(r=>!r.tmp&&!r.hidden).length;const HO
   <div class="rbar">
     ${(HOTN||FAV.size)?`<div class="hotrow">${HOTN?`<button data-act="hot" aria-pressed="${HOTMODE?'true':'false'}">🔥 Hot <span class="num">${HOTN}</span></button>`:''}${FAV.size?`<button class="fav" data-act="favm" aria-pressed="${FAVMODE?'true':'false'}">♥ 찜 <span class="num">${FAV.size}</span></button>`:''}</div>`:'<div></div>'}
     <div class="rbar-r"><button type="button" class="ux-vbtn" data-act="rview" aria-label="보기 전환" title="${RVIEW==='list'?'그리드 보기':'리스트 보기'}">${RVIEW==='list'?'▦':'☰'}</button><div class="ux-dd${RSORT_DD?' open':''}" id="rsortdd">
-      <button type="button" class="ux-dd-btn" data-act="rsortdd" aria-expanded="${RSORT_DD?'true':'false'}"><span>${({match:'재료 많은 순',time:'빠른 순',rate:'별점 순'})[SF.sort]||'재료 많은 순'}</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button type="button" class="ux-dd-btn" data-act="rsortdd" aria-expanded="${RSORT_DD?'true':'false'}"><span>${({rand:'🎲 랜덤 순',match:'재료 많은 순',time:'빠른 순',rate:'별점 순',likes:'인기 순'})[SF.sort]||'🎲 랜덤 순'}</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       <div class="ux-dd-menu" role="menu">
-        ${[['match','재료 많은 순'],['time','빠른 순'],['rate','별점 순']].map(([v,l])=>`<button type="button" role="menuitem" class="ux-dd-item${SF.sort===v?' on':''}" data-act="rsortpick" data-v="${v}"><span>${l}</span>${SF.sort===v?'<span class="ux-dd-chk" aria-hidden="true">✓</span>':''}</button>`).join('')}
+        ${[['rand','🎲 랜덤 순'],['match','재료 많은 순'],['time','빠른 순'],['rate','별점 순'],['likes','인기 순']].map(([v,l])=>`<button type="button" role="menuitem" class="ux-dd-item${SF.sort===v?' on':''}" data-act="rsortpick" data-v="${v}"><span>${l}</span>${SF.sort===v?'<span class="ux-dd-chk" aria-hidden="true">✓</span>':''}</button>`).join('')}
       </div>
     </div></div>
   </div>
@@ -8409,6 +8425,11 @@ label.tog input[type=checkbox]:checked::after{transform:translateX(18px)}
 .ux-dd-item:hover,.ux-dd-item.on{background:var(--soft,#F5EFE6)}
 .ux-dd-item.on{font-weight:700;color:var(--terra,#C85A32)}
 .ux-dd-chk{font-size:13px;font-weight:700}
+.hsort{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hsort::-webkit-scrollbar{display:none}
+.hsort button{flex:none;min-height:32px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--mute);font-size:12.5px;font-weight:600;white-space:nowrap;transition:all .18s var(--ease)}
+.hsort button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hsort button.hshuf{background:var(--soft);color:var(--ink);border-color:transparent}
 
 /* 8. 서치바 포커스 확장·냉장고 서치바 */
 .fsbox{margin:12px 0 2px}
