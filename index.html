@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-18-1325';
+  const POLL_MS = 15000, BUILD = '2026-12-18-1335';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -272,8 +272,8 @@
 html.nointro #intro{display:none}
 #intro .intro-in{position:relative;z-index:1;text-align:center;padding:0 24px}
 #intro .intro-hi{margin:0;font-family:Gaegu,"Jua","Comic Sans MS",cursive;font-size:clamp(44px,12vw,60px);font-weight:400;letter-spacing:0;line-height:1.1;min-height:1.1em;color:var(--ink);opacity:0;animation:introIn 1.6s cubic-bezier(.22,.8,.26,1) .55s forwards}
-#intro .intro-pig{position:relative;width:clamp(120px,34vw,160px);height:calc(clamp(120px,34vw,160px) * 397 / 360);aspect-ratio:360/397;contain:layout style;display:block;margin:0 auto 10px;opacity:0;animation:introPig 1s cubic-bezier(.22,.8,.26,1) .35s forwards,introFloat 3.6s ease-in-out 1.2s infinite alternate}
-#intro .intro-pig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+#intro .intro-pig{position:relative;width:clamp(120px,34vw,160px);aspect-ratio:360/397;height:auto;display:block;margin:0 auto 10px;opacity:0;animation:introPig .85s cubic-bezier(.22,1,.36,1) .15s forwards,introFloat 3.6s ease-in-out 1.05s infinite alternate;will-change:transform,opacity}
+#intro .intro-pig img{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:360/397;object-fit:contain;display:block}
 /* 두 그림(팔 내린/든)은 크롭 박스는 같지만 서로 다른 팔을 그리고 배경이 투명해,
    겹치면 팔이 두 개로 보인다. 크로스페이드 없이 한 장씩 딱 끊어 보여 준다(0/1만, easing 없음). */
 #intro .intro-pig .ip-a{animation:ipDown 1.8s linear .9s 1 both}
@@ -289,8 +289,8 @@ html.nointro #intro{display:none}
 @keyframes introLine{to{width:40px}}
 @keyframes introFade{to{opacity:1}}
 @keyframes introGlow{to{opacity:1;transform:scale(1.06)}}
-#intro.out{opacity:0;transform:scale(1.03);transition:opacity .7s var(--out),transform .7s var(--out);pointer-events:none}
-@keyframes introHome{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#intro.out{opacity:0;transform:scale(1.015);transition:opacity .75s cubic-bezier(.22,1,.36,1),transform .75s cubic-bezier(.22,1,.36,1);pointer-events:none}
+@keyframes introHome{from{opacity:.85;transform:translateY(6px)}to{opacity:1;transform:none}}
 html.intro-home #view{animation:introHome .7s cubic-bezier(.22,1,.36,1) both}
 @media(prefers-reduced-motion:reduce){
  #intro .intro-pig,#intro .intro-hi,#intro .intro-line,#intro .intro-sub,#intro::before{animation:none;opacity:1}
@@ -8931,9 +8931,7 @@ input,select,textarea{accent-color:var(--green,#B4472F)}
 @keyframes xmBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(2deg)}}
 @keyframes xmSway{0%,100%{transform:rotate(0deg)}50%{transform:rotate(2deg)}}
 @keyframes xmTw{0%,100%{opacity:.95;transform:scale(1)}50%{opacity:.45;transform:scale(.76)}}
-#intro .intro-pig .ip-a,#intro .intro-pig .ip-b{
-  transition:opacity .14s ease;
-}
+/* ip-a / ip-b clean frame swap */
 
 /* 카드·입력칸·버튼 곡률과 그림자 부드럽게 */
 .card,.shop-group,.shop-progress,.rc,.fr-card,.ux-acc,.fgroup{
@@ -9024,8 +9022,8 @@ nav.bottom{
 
 /* 가족용 암호 잠금 화면 */
 body.pin-locked > *:not(#pinGate){display:none!important}
-#pinGate{position:fixed;inset:0;z-index:99999;background:var(--bg,#FFF8F1);display:flex;align-items:center;justify-content:center;padding:24px;transition:opacity .32s cubic-bezier(.22,1,.36,1),visibility .32s}
-#pinGate.hide{opacity:0;visibility:hidden;pointer-events:none}
+#pinGate{position:fixed;inset:0;z-index:99999;background:var(--bg,#FFF8F1);display:flex;align-items:center;justify-content:center;padding:24px;transition:opacity .48s cubic-bezier(.22,1,.36,1),transform .48s cubic-bezier(.22,1,.36,1),visibility .48s}
+#pinGate.hide{opacity:0;transform:scale(.98);visibility:hidden;pointer-events:none}
 .pg-card{width:100%;max-width:340px;background:var(--card,#fff);border-radius:26px;padding:30px 24px 26px;box-shadow:0 18px 48px rgba(120,62,36,.12),0 0 0 1px rgba(180,92,62,.1);text-align:center}
 .pg-pig{width:68px;height:68px;border-radius:50%;margin:0 auto 14px;background:radial-gradient(circle at 32% 28%,#FFF9F3,#F6E2D3);box-shadow:inset 0 0 0 1px rgba(180,92,62,.2);overflow:hidden;-webkit-mask-image:-webkit-radial-gradient(white,black)}
 .pg-pig img{width:100%;height:100%;object-fit:contain;display:block}
@@ -9084,7 +9082,7 @@ body.pin-locked > *:not(#pinGate){display:none!important}
 
 <div id="pinGate" aria-modal="true" role="dialog" aria-label="가족 암호 입력">
   <div class="pg-card">
-    <div class="pg-pig"><img src="pig-face.png" alt=""></div>
+    <div class="pg-pig"><img src="pig-face.png" width="256" height="256" alt=""></div>
     <h2 class="pg-t">오늘 뭐 해먹지</h2>
     <p class="pg-s">가족만 볼 수 있게 잠겨 있어요.<br>암호 4자리를 입력해 주세요.</p>
     <input id="pgIn" class="pg-in" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="••••" aria-label="가족 암호">
@@ -9115,10 +9113,19 @@ body.pin-locked > *:not(#pinGate){display:none!important}
     if(h===H){
       busy=true;
       err.textContent="";
+      try{
+        const imgs=Array.from(document.querySelectorAll("#intro .intro-pig img"));
+        await Promise.race([
+          Promise.all(imgs.map(im=>im.decode?im.decode().catch(()=>{}):Promise.resolve())),
+          new Promise(r=>setTimeout(r,250))
+        ]);
+      }catch(e){}
       document.body.classList.remove("pin-locked");
       try{if(window.__startIntro)window.__startIntro();}catch(e){}
-      g.classList.add("hide");
-      setTimeout(()=>g.remove(),340);
+      requestAnimationFrame(()=>{
+        g.classList.add("hide");
+        setTimeout(()=>g.remove(),520);
+      });
     }else{
       err.textContent="암호가 맞지 않아요";
       inp.classList.remove("err");void inp.offsetWidth;inp.classList.add("err");
