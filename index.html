@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-18-1320';
+  const POLL_MS = 15000, BUILD = '2026-12-18-1325';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -1795,7 +1795,7 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
  #intro .wx-flash{display:none!important}
 }
 </style></head>
-<body>
+<body><script>document.body.classList.add("pin-locked")</script>
 <div id="intro" aria-hidden="true"><div class="wx-in" id="introWx" aria-hidden="true"></div><div class="intro-in"><span class="intro-pig" aria-hidden="true"><img class="ip-a" src="intro-pig.png" width="360" height="397" alt="" decoding="async"><img class="ip-b" src="intro-pig-wave.png" width="360" height="397" alt="" decoding="async"><svg class="ip-santa" id="introSanta" viewBox="0 0 120 80" aria-hidden="true"><defs><linearGradient id="shRed" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E85A4F"/><stop offset="65%" stop-color="#C93B32"/><stop offset="100%" stop-color="#9E251E"/></linearGradient><linearGradient id="shFur" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#F2EAE1"/></linearGradient><filter id="shShadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#5E2318" flood-opacity="0.22"/></filter></defs><g filter="url(#shShadow)"><path d="M22 52 C26 22, 54 6, 86 18 C96 22, 102 32, 98 40 C92 34, 82 32, 74 36 C70 42, 74 48, 80 52 Z" fill="url(#shRed)"/><circle cx="101" cy="36" r="10.5" fill="url(#shFur)"/><rect x="16" y="45" width="70" height="17" rx="8.5" fill="url(#shFur)"/></g></svg><div class="ip-xmas" id="introXmas" aria-hidden="true">
 <svg class="xm-tree" viewBox="0 0 90 115" xmlns="http://www.w3.org/2000/svg">
   <defs>
@@ -7380,7 +7380,7 @@ window.__startIntro=function(){if(window.__introStarted)return;window.__introSta
   };
   setTimeout(closeIntro, maxWait);
 };
-if(!document.body.classList.contains('pin-locked'))window.__startIntro();
+/* intro starts on PIN unlock */
 /* ===== 피클: 스크롤 리빌·컨페티·미세 모션 (2026-12-16) ===== */
 (function(){
 'use strict';
