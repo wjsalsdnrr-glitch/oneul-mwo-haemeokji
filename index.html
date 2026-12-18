@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-18-0842';
+  const POLL_MS = 15000, BUILD = '2026-12-18-0922';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -6777,7 +6777,7 @@ function chatLoad(){try{const o=JSON.parse(localStorage.getItem(CHAT_LSK)||'null
 function bbgAvatarHTML(sz,live){
   return `<span class="bbg-av${live?' live':''}" style="width:${sz}px;height:${sz}px" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10.5 9.5C10.5 8.1 11.6 7 13 7C14.4 7 15.5 8.1 15.5 9.5V14.5H24.5V9.5C24.5 8.1 25.6 7 27 7C28.4 7 29.5 8.1 29.5 9.5V28.5C29.5 31 27.5 33 25 33H15C12.5 33 10.5 31 10.5 28.5V9.5Z" fill="#3B82F6"/><rect x="14.5" y="18.5" width="11" height="10" rx="2.5" fill="#93C5FD" opacity=".55"/><circle cx="16.4" cy="21.5" r="1.5" fill="#172554"/><circle cx="23.6" cy="21.5" r="1.5" fill="#172554"/><path d="M18.1 25.2C18.9 26.2 21.1 26.2 21.9 25.2" stroke="#172554" stroke-width="1.5" stroke-linecap="round"/></svg></span>`;
 }
-function chatCtaHTML(){return `<button class="chatcta" type="button" data-act="chatopen"><span class="chatcta-av">${bbgAvatarHTML(34,true)}</span><span class="chatcta-t"><b>뽀글이에게 레시피 물어보기</b><small>냉장고 재료·4,166개 레시피 보고 바로 같이 골라드려요</small></span><span class="chatcta-go" aria-hidden="true">›</span></button>`}
+function chatCtaHTML(){return `<button class="chatcta" type="button" data-act="chatopen"><span class="chatcta-av">${bbgAvatarHTML(34,true)}</span><span class="chatcta-t"><b>궁금해!</b><small>냉장고 재료·4,166개 레시피 보고 바로 같이 골라드려요</small></span><span class="chatcta-go" aria-hidden="true">›</span></button>`}
 function chatOpen(){
   if(!CHAT)CHAT=chatLoad()||{msgs:[],conv:'',busy:false,err:'',input:''};
   openSheet();chatView();chatScroll();
