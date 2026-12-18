@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-18-0943';
+  const POLL_MS = 15000, BUILD = '2026-12-18-1002';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -272,8 +272,8 @@
 html.nointro #intro{display:none}
 #intro .intro-in{position:relative;z-index:1;text-align:center;padding:0 24px}
 #intro .intro-hi{margin:0;font-family:Gaegu,"Jua","Comic Sans MS",cursive;font-size:clamp(44px,12vw,60px);font-weight:400;letter-spacing:0;line-height:1.1;min-height:1.1em;color:var(--ink);opacity:0;animation:introIn 1.6s cubic-bezier(.22,.8,.26,1) .55s forwards}
-#intro .intro-pig{position:relative;width:clamp(120px,34vw,160px);aspect-ratio:360/397;display:block;margin:0 auto 10px;opacity:0;animation:introPig 1s cubic-bezier(.22,.8,.26,1) .35s forwards,introFloat 3.6s ease-in-out 1.2s infinite alternate}
-#intro .intro-pig img{position:absolute;inset:0;width:100%;height:100%;display:block}
+#intro .intro-pig{position:relative;width:clamp(120px,34vw,160px);height:calc(clamp(120px,34vw,160px) * 397 / 360);aspect-ratio:360/397;contain:layout style;display:block;margin:0 auto 10px;opacity:0;animation:introPig 1s cubic-bezier(.22,.8,.26,1) .35s forwards,introFloat 3.6s ease-in-out 1.2s infinite alternate}
+#intro .intro-pig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 /* 두 그림(팔 내린/든)은 크롭 박스는 같지만 서로 다른 팔을 그리고 배경이 투명해,
    겹치면 팔이 두 개로 보인다. 크로스페이드 없이 한 장씩 딱 끊어 보여 준다(0/1만, easing 없음). */
 #intro .intro-pig .ip-a{animation:ipDown 1.8s linear .9s 1 both}
@@ -317,7 +317,7 @@ ul.shop li .sh-links a:active{transform:scale(.96)}
 </style>
 <script>try{if(sessionStorage.getItem('intro-v1'))document.documentElement.classList.add('nointro');else sessionStorage.setItem('intro-v1','1')}catch(e){}</script>
 <title>오늘 뭐 해먹지</title>
-<link rel="preload" as="image" href="intro-pig.png"><link rel="preload" as="image" href="intro-pig-wave.png">
+<link rel="preload" as="image" href="intro-pig.png"><link rel="preload" as="image" href="intro-pig-wave.png"><link rel="preload" as="image" href="pig-face.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -1680,8 +1680,8 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
 .chathead h2{margin:0;font-size:18px}
 .chat-badge{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#E6F0FF;color:#2457A7}
 .chathead .hint{margin:3px 0 0}
-.bbg-av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle at 32% 28%,#EAF3FF,#CBE0FF);box-shadow:inset 0 0 0 1px rgba(47,128,237,.18);flex:none;overflow:hidden}
-.bbg-av svg{display:block;width:100%;height:100%}
+.bbg-av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle at 32% 28%,#FFF9F3,#F6E2D3);box-shadow:inset 0 0 0 1px rgba(180,92,62,.2);flex:none;overflow:hidden}
+.bbg-av svg,.bbg-av img{display:block;width:100%;height:100%;object-fit:cover}
 .bbg-av.live{animation:bbgFloat 3.2s ease-in-out infinite}
 @keyframes bbgFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 .cmsg.ai{gap:8px;align-items:flex-start}
@@ -1796,7 +1796,7 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
 }
 </style></head>
 <body>
-<div id="intro" aria-hidden="true"><div class="wx-in" id="introWx" aria-hidden="true"></div><div class="intro-in"><span class="intro-pig" aria-hidden="true"><img class="ip-a" src="intro-pig.png" alt="" decoding="async"><img class="ip-b" src="intro-pig-wave.png" alt="" decoding="async"><svg class="ip-santa" id="introSanta" viewBox="0 0 120 80" aria-hidden="true"><defs><linearGradient id="shRed" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E85A4F"/><stop offset="65%" stop-color="#C93B32"/><stop offset="100%" stop-color="#9E251E"/></linearGradient><linearGradient id="shFur" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#F2EAE1"/></linearGradient><filter id="shShadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#5E2318" flood-opacity="0.22"/></filter></defs><g filter="url(#shShadow)"><path d="M22 52 C26 22, 54 6, 86 18 C96 22, 102 32, 98 40 C92 34, 82 32, 74 36 C70 42, 74 48, 80 52 Z" fill="url(#shRed)"/><circle cx="101" cy="36" r="10.5" fill="url(#shFur)"/><rect x="16" y="45" width="70" height="17" rx="8.5" fill="url(#shFur)"/></g></svg><div class="ip-xmas" id="introXmas" aria-hidden="true">
+<div id="intro" aria-hidden="true"><div class="wx-in" id="introWx" aria-hidden="true"></div><div class="intro-in"><span class="intro-pig" aria-hidden="true"><img class="ip-a" src="intro-pig.png" width="360" height="397" alt="" decoding="async"><img class="ip-b" src="intro-pig-wave.png" width="360" height="397" alt="" decoding="async"><svg class="ip-santa" id="introSanta" viewBox="0 0 120 80" aria-hidden="true"><defs><linearGradient id="shRed" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#E85A4F"/><stop offset="65%" stop-color="#C93B32"/><stop offset="100%" stop-color="#9E251E"/></linearGradient><linearGradient id="shFur" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#F2EAE1"/></linearGradient><filter id="shShadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#5E2318" flood-opacity="0.22"/></filter></defs><g filter="url(#shShadow)"><path d="M22 52 C26 22, 54 6, 86 18 C96 22, 102 32, 98 40 C92 34, 82 32, 74 36 C70 42, 74 48, 80 52 Z" fill="url(#shRed)"/><circle cx="101" cy="36" r="10.5" fill="url(#shFur)"/><rect x="16" y="45" width="70" height="17" rx="8.5" fill="url(#shFur)"/></g></svg><div class="ip-xmas" id="introXmas" aria-hidden="true">
 <svg class="xm-tree" viewBox="0 0 90 115" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="xmG1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#3F8E5B"/><stop offset="100%" stop-color="#225B37"/></linearGradient>
@@ -6776,7 +6776,7 @@ const CHAT_LSK='chat-v1';
 function chatSave(){try{if(CHAT)localStorage.setItem(CHAT_LSK,JSON.stringify({msgs:(CHAT.msgs||[]).slice(-24).map(m=>({role:m.role,text:m.text})),conv:CHAT.conv||''}))}catch(e){}}
 function chatLoad(){try{const o=JSON.parse(localStorage.getItem(CHAT_LSK)||'null');if(o&&Array.isArray(o.msgs))return {msgs:o.msgs,conv:String(o.conv||''),busy:false,err:'',input:''}}catch(e){}return null}
 function bbgAvatarHTML(sz,live){
-  return `<span class="bbg-av${live?' live':''}" style="width:${sz}px;height:${sz}px" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10.5 9.5C10.5 8.1 11.6 7 13 7C14.4 7 15.5 8.1 15.5 9.5V14.5H24.5V9.5C24.5 8.1 25.6 7 27 7C28.4 7 29.5 8.1 29.5 9.5V28.5C29.5 31 27.5 33 25 33H15C12.5 33 10.5 31 10.5 28.5V9.5Z" fill="#3B82F6"/><rect x="14.5" y="18.5" width="11" height="10" rx="2.5" fill="#93C5FD" opacity=".55"/><circle cx="16.4" cy="21.5" r="1.5" fill="#172554"/><circle cx="23.6" cy="21.5" r="1.5" fill="#172554"/><path d="M18.1 25.2C18.9 26.2 21.1 26.2 21.9 25.2" stroke="#172554" stroke-width="1.5" stroke-linecap="round"/></svg></span>`;
+  return `<span class="bbg-av${live?' live':''}" style="width:${sz}px;height:${sz}px" aria-hidden="true"><img src="pig-face.png" width="${sz}" height="${sz}" alt="" decoding="async"></span>`;
 }
 function chatCtaHTML(){return `<button class="chatcta" type="button" data-act="chatopen"><span class="chatcta-av">${bbgAvatarHTML(34,true)}</span><span class="chatcta-t"><b>궁금해!</b><small>냉장고 재료·4,166개 레시피 보고 바로 같이 골라드려요</small></span><span class="chatcta-go" aria-hidden="true">›</span></button>`}
 function chatOpen(){
