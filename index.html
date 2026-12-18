@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-18-1016';
+  const POLL_MS = 15000, BUILD = '2026-12-18-1020';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -1680,9 +1680,9 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
 .chathead h2{margin:0;font-size:18px}
 .chat-badge{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#E6F0FF;color:#2457A7}
 .chathead .hint{margin:3px 0 0}
-.bbg-av{position:relative;display:inline-block;border-radius:50%;background:radial-gradient(circle at 32% 28%,#FFF9F3,#F6E2D3);box-shadow:inset 0 0 0 1px rgba(180,92,62,.2);flex:0 0 auto;overflow:hidden}
+.bbg-av{position:relative;display:inline-block;border-radius:50%;background:radial-gradient(circle at 32% 28%,#FFF9F3,#F6E2D3);box-shadow:inset 0 0 0 1px rgba(180,92,62,.2);flex:0 0 auto;overflow:hidden;-webkit-mask-image:-webkit-radial-gradient(white,black)}
 .bbg-av svg,.bbg-av img{position:absolute;inset:0;display:block;width:100%!important;height:100%!important;max-width:none!important;object-fit:contain!important;object-position:center!important;margin:0!important;padding:0!important}
-.bbg-av.live{animation:bbgFloat 3.2s ease-in-out infinite}
+.chatcta-av,.chathead-av{display:inline-flex;animation:bbgFloat 3.2s ease-in-out infinite}
 @keyframes bbgFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 .cmsg.ai{gap:8px;align-items:flex-start}
 .cmsg-col{display:flex;flex-direction:column;align-items:flex-start;max-width:86%;min-width:0}
@@ -6850,7 +6850,7 @@ function chatMsgHTML(m,i,all){
   const raw=(m.role==='ai'&&m.typing)?m.text.slice(0,m.shown||0):m.text;
   const cur=(m.role==='ai'&&m.typing)?'<span class="chat-cur" aria-hidden="true"></span>':'';
   if(m.role==='ai'){
-    return `<div class="cmsg ai${isNew}" data-ci="${i}">${bbgAvatarHTML(28,false)}<div class="cmsg-col"><span class="cmsg-name">뽀글이</span><div class="cb">${chatFmt(raw)}${cur}</div></div></div>`;
+    return `<div class="cmsg ai${isNew}" data-ci="${i}">${bbgAvatarHTML(28,false)}<div class="cmsg-col"><span class="cmsg-name">따지</span><div class="cb">${chatFmt(raw)}${cur}</div></div></div>`;
   }
   return `<div class="cmsg ${cls}${isNew}" data-ci="${i}"><div class="cb">${chatFmt(raw)}${cur}</div></div>`;
 }
@@ -6889,11 +6889,11 @@ function chatView(){
   const msgs=CHAT.msgs||[];
   const nRec=(typeof allRec==='function'?allRec().length:(typeof R!=='undefined'?R.length:4166));
   const sug=['오늘 저녁 뭐 먹지?','임박한 재료부터 써먹고 싶어','더 맛있게 먹는 꿀팁 알려줘','대체 재료 알려줘'];
-  let h=`<div class="chathead"><span class="chathead-av">${bbgAvatarHTML(42,true)}</span><div class="chathead-info"><div class="chathead-top"><h2>뽀글이</h2><span class="chat-badge">레시피 비서</span></div><p class="hint">냉장고 ${st.pantry.length}개 재료 · 레시피 ${nRec.toLocaleString()}개 같이 보고 있어요</p></div></div>`;
-  h+=`<div class="chatlog" id="chatlog">${msgs.length?msgs.map(chatMsgHTML).join(''):`<div class="cmsg ai">${bbgAvatarHTML(28,false)}<div class="cmsg-col"><span class="cmsg-name">뽀글이</span><div class="cb">안녕하세요! 저 <strong>뽀글이</strong>예요 ㅎㅎ\n오늘 뭐 해먹을지, 냉장고 재료로 뭘 만들지 편하게 물어보세요!</div></div></div><div class="chatempty"><p>이런 것도 바로 물어보실 수 있어요</p><div class="chatsp">${sug.map(x=>`<button type="button" data-act="chatsug" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`}${CHAT.busy?`<div class="cmsg ai is-new">${bbgAvatarHTML(28,false)}<div class="cmsg-col"><span class="cmsg-name">뽀글이</span><div class="cb cwait ux-chat-skel" aria-label="뽀글이가 답을 찾고 있어요"><span class="cwait-lbl">레시피북 찾아보는 중...</span><span class="ux-skel" style="width:72%;height:12px"></span><span class="ux-skel" style="width:92%;height:12px"></span><span class="ux-skel" style="width:56%;height:12px"></span></div></div></div>`:''}${CHAT.err?`<p class="miss" style="margin:6px 0">${esc(CHAT.err)}</p>`:''}</div>`;
+  let h=`<div class="chathead"><span class="chathead-av">${bbgAvatarHTML(42,true)}</span><div class="chathead-info"><div class="chathead-top"><h2>따지</h2><span class="chat-badge">레시피 비서</span></div><p class="hint">냉장고 ${st.pantry.length}개 재료 · 레시피 ${nRec.toLocaleString()}개 같이 보고 있어요</p></div></div>`;
+  h+=`<div class="chatlog" id="chatlog">${msgs.length?msgs.map(chatMsgHTML).join(''):`<div class="cmsg ai">${bbgAvatarHTML(28,false)}<div class="cmsg-col"><span class="cmsg-name">따지</span><div class="cb">안녕하세요! 저 <strong>따지</strong>예요 ㅎㅎ\n오늘 뭐 해먹을지, 냉장고 재료로 뭘 만들지 편하게 물어보세요!</div></div></div><div class="chatempty"><p>이런 것도 바로 물어보실 수 있어요</p><div class="chatsp">${sug.map(x=>`<button type="button" data-act="chatsug" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`}${CHAT.busy?`<div class="cmsg ai is-new">${bbgAvatarHTML(28,false)}<div class="cmsg-col"><span class="cmsg-name">따지</span><div class="cb cwait ux-chat-skel" aria-label="따지가 답을 찾고 있어요"><span class="cwait-lbl">레시피북 찾아보는 중...</span><span class="ux-skel" style="width:72%;height:12px"></span><span class="ux-skel" style="width:92%;height:12px"></span><span class="ux-skel" style="width:56%;height:12px"></span></div></div></div>`:''}${CHAT.err?`<p class="miss" style="margin:6px 0">${esc(CHAT.err)}</p>`:''}</div>`;
   const qchips=['🍲 따끈한 국물','🍳 볶음·구이','🌶️ 매콤하게','🥣 담백·깔끔','⚡ 15분 뚝딱','🧂 더 맛있게 먹는 팁','📖 자세한 레시피'];
   h+=`<div class="chatquick" aria-label="빠른 취향 선택">${qchips.map(x=>`<button type="button" data-act="chatsug" data-q="${esc(x)}" ${CHAT.busy?'disabled':''}>${esc(x)}</button>`).join('')}</div>`;
-  h+=`<form class="chatf" id="chatf" autocomplete="off"><input id="chati" type="text" maxlength="400" placeholder="뽀글이에게 물어보기..." enterkeyhint="send" ${CHAT.busy?'disabled':''}><button class="pri" type="submit" ${CHAT.busy?'disabled':''}>보내기</button></form>`;
+  h+=`<form class="chatf" id="chatf" autocomplete="off"><input id="chati" type="text" maxlength="400" placeholder="따지에게 물어보기..." enterkeyhint="send" ${CHAT.busy?'disabled':''}><button class="pri" type="submit" ${CHAT.busy?'disabled':''}>보내기</button></form>`;
   h+=`<div class="sheetbar"><button type="button" data-act="chatnew" ${CHAT.busy?'disabled':''}>새 대화</button><button type="button" data-act="close">닫기</button></div>`;
   modal.innerHTML=h;
 }
@@ -6912,9 +6912,9 @@ async function chatSend(text){
   const bookSec=book?`[앱 레시피북 검색 결과]\n${book}`:`[앱 레시피북 검색 결과] 보유 레시피 ${nRec}개 중 직접 일치하는 레시피 없음`;
   const payload={query:q,inputs:{}};
   if(!CHAT.conv){
-    payload.query=`[정체성과 말투] 당신은 사용자의 전담 AI 비서 '뽀글이'입니다. 주토피아의 주디 홉스처럼 밝고, 당차고, 능동적이며, 친근하고 재치 있는 비서 존댓말(~해요, ~했어요, 가끔 ㅎㅎ)로 대화하세요. "무엇을 도와드릴까요", "도움이 되셨길 바랍니다" 같은 딱딱한 AI/콜센터 말투는 절대 쓰지 마세요. 한글 오타(예: 굼보쌈→굴보쌈)는 지적하지 말고 문맥으로 바로 알아듣고 답하세요.\n[데이터·근거 원칙 — 매우 중요]\n1) [앱 레시피북 검색 결과]에 해당 요리가 있으면 그 레시피의 실제 제목·조리시간·주재료·양념·순서를 근거로 정확히 답하세요. 레시피북에 없는 재료나 단계를 있는 것처럼 지어내지 마세요.\n2) 앱 레시피북에 없는 요리나 곁들임 궁합·보관법·조리 팁을 답할 때는 "우리 앱 레시피북엔 따로 없지만, 실제 조리 기준으로는~"처럼 출처를 분명히 구분하고, 검증된 표준 조리 데이터(정확한 계량 비율·불 세기·조리 시간·중심/적정 온도·조리과학 원리)에 기반해 답하세요. 확인되지 않은 수치나 사실은 절대 지어내지 말고 모르면 모른다고 말하세요.\n[대화 방식] 핵심부터 경쾌하고 보기 좋게(4~7줄 안팎, **강조** 활용) 답하세요. 메뉴를 고를 땐 한 번에 다 쏟지 말고 취향(국물·볶음·매콤·담백·시간)을 1~2개 짧게 물어 좁혀 가세요.\n[냉장고 ${nP}개] ${fridge}\n[기구] ${tools}${meta?'\n[상황] '+meta:''}\n${bookSec}\n\n[질문] ${q}`;
+    payload.query=`[정체성과 말투] 당신은 사용자의 전담 AI 비서 '따지'입니다. 주토피아의 주디 홉스처럼 밝고, 당차고, 능동적이며, 친근하고 재치 있는 비서 존댓말(~해요, ~했어요, 가끔 ㅎㅎ)로 대화하세요. "무엇을 도와드릴까요", "도움이 되셨길 바랍니다" 같은 딱딱한 AI/콜센터 말투는 절대 쓰지 마세요. 한글 오타(예: 굼보쌈→굴보쌈)는 지적하지 말고 문맥으로 바로 알아듣고 답하세요.\n[데이터·근거 원칙 — 매우 중요]\n1) [앱 레시피북 검색 결과]에 해당 요리가 있으면 그 레시피의 실제 제목·조리시간·주재료·양념·순서를 근거로 정확히 답하세요. 레시피북에 없는 재료나 단계를 있는 것처럼 지어내지 마세요.\n2) 앱 레시피북에 없는 요리나 곁들임 궁합·보관법·조리 팁을 답할 때는 "우리 앱 레시피북엔 따로 없지만, 실제 조리 기준으로는~"처럼 출처를 분명히 구분하고, 검증된 표준 조리 데이터(정확한 계량 비율·불 세기·조리 시간·중심/적정 온도·조리과학 원리)에 기반해 답하세요. 확인되지 않은 수치나 사실은 절대 지어내지 말고 모르면 모른다고 말하세요.\n[대화 방식] 핵심부터 경쾌하고 보기 좋게(4~7줄 안팎, **강조** 활용) 답하세요. 메뉴를 고를 땐 한 번에 다 쏟지 말고 취향(국물·볶음·매콤·담백·시간)을 1~2개 짧게 물어 좁혀 가세요.\n[냉장고 ${nP}개] ${fridge}\n[기구] ${tools}${meta?'\n[상황] '+meta:''}\n${bookSec}\n\n[질문] ${q}`;
   }else{
-    payload.query=`[안내: 뽀글이 말투 유지. 레시피북에 있으면 실제 데이터 그대로, 없으면 "앱 레시피북엔 없지만 조리 기준으로는~"으로 구분해 검증된 계량·온도·시간·조리과학 근거로만 답하고 지어내지 말 것]\n${bookSec}\n[질문] ${q}`;
+    payload.query=`[안내: 따지 말투 유지. 레시피북에 있으면 실제 데이터 그대로, 없으면 "앱 레시피북엔 없지만 조리 기준으로는~"으로 구분해 검증된 계량·온도·시간·조리과학 근거로만 답하고 지어내지 말 것]\n${bookSec}\n[질문] ${q}`;
   }
   if(CHAT.conv)payload.conversation_id=CHAT.conv;
   await chatAskRun(payload);
