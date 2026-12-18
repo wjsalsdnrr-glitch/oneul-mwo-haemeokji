@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-18-1300';
+  const POLL_MS = 15000, BUILD = '2026-12-18-1315';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -7294,7 +7294,7 @@ html.pg .rcpill{bottom:calc(104px + var(--sb))}
 </style>
 <script>
 /* ===== 피클: 인트로 등장/퇴장 (2026-12-16) ===== */
-(function(){
+window.__startIntro=function(){if(window.__introStarted)return;window.__introStarted=1;
   var el=document.getElementById('intro');if(!el)return;
   var root=document.documentElement;
   if(root.classList.contains('nointro')){try{el.remove()}catch(e){};return}
@@ -7379,7 +7379,8 @@ html.pg .rcpill{bottom:calc(104px + var(--sb))}
     setTimeout(closeIntro, wait);
   };
   setTimeout(closeIntro, maxWait);
-})();
+};
+if(!document.body.classList.contains('pin-locked'))window.__startIntro();
 /* ===== 피클: 스크롤 리빌·컨페티·미세 모션 (2026-12-16) ===== */
 (function(){
 'use strict';
@@ -9022,6 +9023,7 @@ nav.bottom{
 @media(prefers-reduced-motion:reduce){.fresh i,.shop-progress-bar i,.chip.new,.acc-chip,.qdone.pop,.ring.d0 .ring-d,.ring.d1 .ring-d,.dicebtn:hover .di,.ux-vbtn:active{animation:none!important}}
 
 /* 가족용 암호 잠금 화면 */
+body.pin-locked > *:not(#pinGate){display:none!important}
 #pinGate{position:fixed;inset:0;z-index:99999;background:var(--bg,#FFF8F1);display:flex;align-items:center;justify-content:center;padding:24px;transition:opacity .32s cubic-bezier(.22,1,.36,1),visibility .32s}
 #pinGate.hide{opacity:0;visibility:hidden;pointer-events:none}
 .pg-card{width:100%;max-width:340px;background:var(--card,#fff);border-radius:26px;padding:30px 24px 26px;box-shadow:0 18px 48px rgba(120,62,36,.12),0 0 0 1px rgba(180,92,62,.1);text-align:center}
@@ -9080,7 +9082,7 @@ nav.bottom{
 </script>
 
 
-<div id="pinGate" hidden aria-modal="true" role="dialog" aria-label="가족 암호 입력">
+<div id="pinGate" aria-modal="true" role="dialog" aria-label="가족 암호 입력">
   <div class="pg-card">
     <div class="pg-pig"><img src="pig-face.png" alt=""></div>
     <h2 class="pg-t">오늘 뭐 해먹지</h2>
@@ -9092,26 +9094,29 @@ nav.bottom{
 </div>
 <script>
 (()=>{
+  document.body.classList.add("pin-locked");
+  try{localStorage.removeItem("omh_pin_ok_v1");}catch(e){}
   const H="5631e5efadc1db19f6b2453cc6a2d6b76a81682d8c8594680343794a2558a91e";
-  const K="omh_pin_ok_v1";
   const g=document.getElementById("pinGate");
   const inp=document.getElementById("pgIn");
   const err=document.getElementById("pgErr");
   const btn=document.getElementById("pgBtn");
   if(!g||!inp||!btn)return;
-  try{if(localStorage.getItem(K)===H){g.remove();return;}}catch(e){}
-  g.hidden=false;
   async function sha(v){
     const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v));
     return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
   }
+  let busy=false;
   async function check(){
+    if(busy)return;
     const v=String(inp.value||"").trim();
     if(!v)return;
     const h=await sha(v);
     if(h===H){
-      try{localStorage.setItem(K,H);}catch(e){}
+      busy=true;
       err.textContent="";
+      document.body.classList.remove("pin-locked");
+      try{if(window.__startIntro)window.__startIntro();}catch(e){}
       g.classList.add("hide");
       setTimeout(()=>g.remove(),340);
     }else{
