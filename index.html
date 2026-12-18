@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-18-1340';
+  const POLL_MS = 15000, BUILD = '2026-12-18-1348';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -285,7 +285,7 @@ html.nointro #intro{display:none}
 #intro .intro-line{display:block;width:0;height:2px;margin:16px auto 0;border-radius:2px;background:var(--greenfill);animation:introLine .9s cubic-bezier(.22,.8,.26,1) 1.5s forwards}
 #intro .intro-sub{margin:14px 0 0;font-size:13px;letter-spacing:.02em;color:var(--mute);opacity:0;animation:introFade .8s ease 1.9s forwards}
 #intro::before{content:"";position:absolute;left:50%;top:50%;width:min(78vw,520px);height:min(78vw,520px);margin:calc(min(78vw,520px) / -2) 0 0 calc(min(78vw,520px) / -2);border-radius:50%;background:radial-gradient(circle,rgba(194,83,58,.12),rgba(194,83,58,0) 62%);opacity:0;animation:introGlow 3.4s ease-out .2s forwards;pointer-events:none}
-@keyframes introIn{from{opacity:0;filter:blur(24px)}to{opacity:1;filter:blur(0)}}
+@keyframes introIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes introLine{to{width:40px}}
 @keyframes introFade{to{opacity:1}}
 @keyframes introGlow{to{opacity:1;transform:scale(1.06)}}
@@ -9022,6 +9022,7 @@ nav.bottom{
 
 /* 가족용 암호 잠금 화면 */
 body.pin-locked > *:not(#pinGate){display:none!important}
+body.intro-only > *:not(#intro):not(#pinGate){display:none!important}
 #pinGate{position:fixed;inset:0;z-index:99999;background:var(--bg,#FFF8F1);display:flex;align-items:center;justify-content:center;padding:24px;transition:opacity .48s cubic-bezier(.22,1,.36,1),transform .48s cubic-bezier(.22,1,.36,1),visibility .48s}
 #pinGate.hide{opacity:0;transform:scale(.98);visibility:hidden;pointer-events:none}
 .pg-card{width:100%;max-width:340px;background:var(--card,#fff);border-radius:26px;padding:30px 24px 26px;box-shadow:0 18px 48px rgba(120,62,36,.12),0 0 0 1px rgba(180,92,62,.1);text-align:center}
@@ -9122,11 +9123,15 @@ body.pin-locked > *:not(#pinGate){display:none!important}
           new Promise(r=>setTimeout(r,250))
         ]);
       }catch(e){}
+      document.body.classList.add("intro-only");
       document.body.classList.remove("pin-locked");
       try{if(window.__startIntro)window.__startIntro();}catch(e){}
       requestAnimationFrame(()=>{
         g.classList.add("hide");
-        setTimeout(()=>g.remove(),520);
+        setTimeout(()=>{
+          try{g.remove();}catch(e){}
+          requestAnimationFrame(()=>document.body.classList.remove("intro-only"));
+        },520);
       });
     }else{
       err.textContent="암호가 맞지 않아요";
