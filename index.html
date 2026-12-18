@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-18-0922';
+  const POLL_MS = 15000, BUILD = '2026-12-18-0943';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -5410,7 +5410,8 @@ function shopHTML(){const total=st.shop.length,done=st.shop.filter(x=>x.done).le
     ['컬리','https://www.kurly.com/search?sword='+q,''],
     ['쓱','https://m.ssg.com/applink/?url='+encodeURIComponent(ssgWeb),''],
     ['쿠팡','https://www.coupang.com/np/search?q='+q,'coupang://search?keyword='+q+'&q='+q],
-    ['에브리데이',emWeb,'emile://open?moveUrl='+encodeURIComponent(emWeb)]
+    ['에브리데이',emWeb,'emile://open?moveUrl='+encodeURIComponent(emWeb)],
+    ['롯데마트','https://lottemartzetta.com/products/search?q='+q,'']
   ];if(g==='수산물')arr.push(['인어교주',TP_URL,'']);return arr};
   const li=({x,k,g})=>`<li class="${x.done?'done':''}${x.done&&TICK.id===x.id&&Date.now()-TICK.t<900?' just':''}"><div class="sh-top"><label><input type="checkbox" data-act="tick" data-k="${k}" ${x.done?'checked':''}><span class="shtx"><span class="shn">${esc(x.n)}${x.alt?` · ${esc(x.alt)}`:""}</span>${x.src?`<small>${esc(x.src)}</small>`:""}</span></label><button data-act="del" data-k="${k}" aria-label="${esc(x.n)} 삭제">삭제</button></div>${x.done?'':`<div class="sh-links">${shUrl(x.n,g).map(([lb,u,app])=>app?`<a href="${u}" data-app="${esc(app)}" rel="noopener noreferrer">${lb}</a>`:`<a href="${u}" target="_blank" rel="noopener noreferrer">${lb}</a>`).join('')}</div>`}</li>`;
   return `<div class="lt-b"><h1 class="lt">장보기 <span class="ltc num">${total-done}개</span></h1></div><form class="add" id="shopf"><input id="shopi" placeholder="장볼 재료 직접 추가" autocomplete="off" enterkeyhint="done" aria-label="장볼 재료"><button>추가</button></form>
