@@ -1,6 +1,6 @@
 {
-  "name": "오늘 뭐 해먹지",
-  "short_name": "뭐 해먹지",
+  "name": "꼬르륵",
+  "short_name": "꼬르륵",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
