@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-19-0855';
+  const POLL_MS = 15000, BUILD = '2026-12-19-1300';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -1322,7 +1322,7 @@ body.diceon{overflow:hidden}
 .toast.undo.on{transform:none;pointer-events:auto}
 .toast span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .toast .tundo{flex:none;min-height:44px;height:44px;padding:0 12px;border:0;border-radius:12px;background:transparent;color:#E5A98F;font-size:14.5px;font-weight:700}
-.toast .tbar{position:absolute;left:0;bottom:0;height:3px;background:#E5A98F;animation:tbar 4.2s linear forwards}
+.toast .tbar{position:absolute;left:0;bottom:0;height:3px;background:#E5A98F;animation:tbar 2.1s linear forwards}
 @keyframes tbar{from{width:100%}to{width:0}}
 html.pg .toast{bottom:calc(100px + var(--sb))}
 
@@ -3926,7 +3926,33 @@ function ingBase(n){const K=ingK();
   for(const sf of ING_SUF)if(n.endsWith(sf)&&K.has(n.slice(0,-sf.length)))n=n.slice(0,-sf.length);
   return ING_EX[n]||n}
 function baseOf(n){n=String(n||'').replace(/\s+/g,'');return n in ING_C?ING_C[n]:(ING_C[n]=ingBase(n))}
-const CNM=new Map();const canon=s=>{let v=CNM.get(s);if(v!==undefined)return v;const n=N(s);v=N(ALIAS[n]||baseOf(n));if(CNM.size>3e4)CNM.clear();CNM.set(s,v);return v};
+const CNM=new Map();const canon=s=>{let v=CNM.get(s);if(v!==undefined)return v;const n=phRep(N(s));v=N(ALIAS[n]||baseOf(n));if(CNM.size>3e4)CNM.clear();CNM.set(s,v);return v};
+/* 철자만 다른 같은 재료(라오깐마·라오간마·라오건마)는 한 재료로 본다. 4글자 이상 이름에서 쌍자음·ㅏ/ㅓ·ㅐ/ㅔ 차이만 같게 친다 */
+const PHK=new Map(),KN=new Set();let PHS=0,PHT=0;
+const PHL={1:0,4:3,8:7,10:9,13:12};
+function phKey(s){let o='',c=0;for(const ch of s){const k=ch.charCodeAt(0)-44032;if(k>=0&&k<11172){c++;let L=(k/588)|0,V=((k%588)/28)|0,T=k%28;L=PHL[L]??L;V=V===1?5:V===3?7:V===4?0:V;T=T===2?1:T===20?19:T;o+=L+','+V+','+T+';'}else o+=ch}return c>=4?o:null}
+function phSeed(){if(PHS||PHT++>40)return;try{const add=x=>{x=N(x);if(!x)return;KN.add(x);const k=phKey(x);if(k!==null&&!PHK.has(k))PHK.set(k,x)};
+  Object.keys(ALIAS).forEach(k=>{add(k);add(ALIAS[k])});CATS.forEach(([,a])=>a.forEach(add));
+  R.forEach(r=>{(r.need||[]).forEach(add);(r.base||[]).forEach(add);const d=DETAIL[r.n];if(d&&d.a)d.a.forEach(a=>add(a[0]))});PHS=1}catch(e){}}
+function phRep(v){const k=phKey(v);if(k===null)return v;phSeed();let r=PHK.get(k);if(r===undefined){PHK.set(k,v);r=v}return r}
+/* 넣을 때: 철자가 다르면 레시피에 있는 이름으로, 앞에 상표가 붙으면("샘광 999 와사비") 재료 이름만 남기고 상표는 제품 이름으로 */
+function fitName(x,pn){x=String(x||'').trim();pn=String(pn||'').trim();if(!x)return{n:x,pn};phSeed();const n=N(x),r=phRep(n);
+  if(r!==n)return{n:r,pn};
+  const tk=x.split(/\s+/);if(tk.length>=2){const last=tk[tk.length-1],kl=canon(last);
+    const isV=KN.has(N(last))||KN.has(kl)||st.pantry.some(p=>canon(p.n)===kl);
+    const selfV=KN.has(n)||KN.has(canon(x));
+    if(isV&&!selfV&&tk.slice(0,-1).every(t=>!ingWords().some(w=>w.length>=2&&t.includes(w))))return{n:last,pn:pn||x}}
+  return{n:x,pn}}
+/* 이미 냉장고에 같은 재료가 두 줄 이상이면 한 줄로 합친다(양은 더하고 기한은 빠른 쪽) */
+let DUPD=false;
+function dupMerge(){if(DUPD||!canWrite||st.sample)return;DUPD=true;const g=new Map();st.pantry.forEach(it=>{if(!it.n)return;const k=canon(it.n)+'|'+(it.loc||'');(g.get(k)||g.set(k,[]).get(k)).push(it)});
+  const G=[...g.values()].filter(a=>a.length>1);if(!G.length)return;const un=[];let n=0;
+  G.forEach(a=>{a.sort((x,y)=>(x.at||0)-(y.at||0));const keep=a[0],rest=a.slice(1),pt={q:a.reduce((s,x)=>s+(+x.q||1),0)},ex=a.map(x=>x.exp).filter(Boolean).sort();
+    if(ex.length)pt.exp=ex[0];if(!keep.pn){const p=a.find(x=>x.pn);if(p)pt.pn=p.pn}if(!keep.unit){const u=a.find(x=>x.unit);if(u)pt.unit=u.unit}
+    const old={q:keep.q,exp:keep.exp||'',pn:keep.pn||'',unit:keep.unit||''},back=rest.map(x=>Object.assign({},x));
+    P.upd(keep,pt);rest.forEach(x=>P.del(x));un.push(()=>{P.upd(keep,old);back.forEach(x=>P.add(x))});n+=rest.length});
+  render();toast(`같은 재료 ${n}개를 한 줄로 합쳤어요`,()=>{un.forEach(f=>f());render()})}
+
 const gens=s=>{const out=[canon(s)];let g=out[0];let i=0;while(GEN[g]&&i++<4){g=GEN[g];out.push(g)}return out};
 ingFixAll();R.forEach(r=>{const q=new Set(r.need.map(x=>canon(x)));const m=[];for(let i=1;i<=12;i++)if((SEASON[i]||[]).some(x=>q.has(canon(x))))m.push(i);r.s=m.length&&m.length<=6?m:[]});
 const catOf=x=>{const ks=gens(x);if(ks.some(k=>['돼지고기','소고기','닭고기'].includes(k)))return 3;const i=CATS.findIndex(c=>c[1].some(y=>canon(y)===ks[0]));return i<0?9:i};
@@ -4357,16 +4383,17 @@ function render(){WI_N=0;const RK=rowsKeep();
   document.getElementById('foot').textContent=`레시피 ${fm?fm[0]:R.filter(r=>!r.tmp&&!r.hidden).length}개 · `+(DB?'냉장고와 장보기는 가족과 함께 보고 고쳐요.':'재료와 장보기 목록은 지금 쓰는 브라우저에만 저장돼요.');}
   save();
 }
-const toast=(m,undo,ask)=>{const t=document.getElementById('toast');t.innerHTML=`<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>${esc(m)}</span>${undo?'<button class="tundo" type="button">되돌리기</button><i class="tbar" aria-hidden="true"></i>':''}${undo&&ask?`<div class="task"><span>${esc(ask.q)}</span><button class="taskb" type="button">담기</button></div>`:''}`;t.classList.toggle('undo',!!undo);t.classList.toggle('ask',!!(undo&&ask));if(undo&&ask)t.querySelector('.taskb').onclick=()=>{clearTimeout(toast.h);t.classList.remove('on');ask.f()};t.classList.add('on');clearTimeout(toast.h);if(undo){t.querySelector('.tundo').onclick=()=>{clearTimeout(toast.h);t.classList.remove('on');undo()}}toast.h=setTimeout(()=>t.classList.remove('on'),undo?ask?7000:4200:2000)};
+const toast=(m,undo,ask)=>{const t=document.getElementById('toast');t.innerHTML=`<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>${esc(m)}</span>${undo?'<button class="tundo" type="button">되돌리기</button><i class="tbar" aria-hidden="true"></i>':''}${undo&&ask?`<div class="task"><span>${esc(ask.q)}</span><button class="taskb" type="button">담기</button></div>`:''}`;t.classList.toggle('undo',!!undo);t.classList.toggle('ask',!!(undo&&ask));if(undo&&ask)t.querySelector('.taskb').onclick=()=>{clearTimeout(toast.h);t.classList.remove('on');ask.f()};t.classList.add('on');clearTimeout(toast.h);if(undo){t.querySelector('.tundo').onclick=()=>{clearTimeout(toast.h);t.classList.remove('on');undo()}}toast.h=setTimeout(()=>t.classList.remove('on'),undo?ask?3500:2100:2000)};
 let addLoc='자동';
-function addPantry(arr,o={}){let c=0;arr.map(s=>String(s).trim()).filter(Boolean).forEach(x=>{
+function addPantry(arr,o={}){let c=0;arr.map(s=>String(s).trim()).filter(Boolean).forEach(x0=>{
+  const ft=fitName(x0,o.pn),x=ft.n;
   const loc=o.loc&&o.loc!=='자동'?o.loc:defLoc(x);
-  const pn=String(o.pn||'').trim().slice(0,40);
+  const pn=String(ft.pn||'').trim().slice(0,40);
   const price=(o.price!==undefined&&o.price!==null&&isFinite(+o.price)&&+o.price>=0)?Math.round(+o.price):undefined;
   const unit=unitFix(o.unit,pn),lp=price!==undefined&&+o.lp>price?Math.round(+o.lp):undefined;
-  const f=st.pantry.find(y=>canon(y.n)===canon(x)&&y.loc===loc&&N(y.pn||'')===N(pn));
+  const f=st.pantry.find(y=>canon(y.n)===canon(x)&&y.loc===loc);
   if(!f){const it=Object.assign(mk(x,o.exp,o.q,loc,pn,o.add),{src:o.src||'',ok:true});if(price!==undefined)it.price=price;if(lp)it.lp=lp;if(unit)it.unit=unit;P.add(it);c++}
-  else{const pt={};if(o.q)pt.q=f.q+o.q;if(o.exp){pt.exp=f.exp&&!f.auto&&f.exp<o.exp?f.exp:o.exp;pt.auto=false;if(o.src)pt.src=o.src;pt.ok=true}if(price!==undefined){pt.price=price;pt.lp=lp}if(unit)pt.unit=unit;if(o.add&&(!f.add||o.add>f.add))pt.add=o.add;if(Object.keys(pt).length)P.upd(f,pt)}
+  else{const pt={};if(o.q)pt.q=f.q+o.q;if(o.exp){pt.exp=f.exp&&!f.auto&&f.exp<o.exp?f.exp:o.exp;pt.auto=false;if(o.src)pt.src=o.src;pt.ok=true}if(price!==undefined){pt.price=price;pt.lp=lp}if(unit)pt.unit=unit;if(pn&&!f.pn)pt.pn=pn;if(o.add&&(!f.add||o.add>f.add))pt.add=o.add;if(Object.keys(pt).length)P.upd(f,pt)}
  });if(st.sample&&c)st.sample=false;return c}
 /* 장보기 한 줄: 같은 재료는 양을 합치고, 단위가 다르면 · 로 병기, 출처(레시피)는 아래 작은 라벨 */
 const SHOPU='개|알|마리|모|캔|봉지|봉|팩|공기|큰술|작은술|컵|장|쪽|줄|대|인분|조각|g|kg|ml|L';
@@ -4523,10 +4550,12 @@ async function askRcptJSON(prompt,blobs){
     return res;
   }
   const out={kind:'',date:'',store:'',total:null,cut:0,other:0,cutoff:false,skipped:0,skippedItems:[],items:[]},seenT=new Set();
-  for(let i=0,step=1;i<list.length;i+=4,step++){
-    if(PH){PH.prog={cur:step,tot};phView();}
-    const part=list.slice(i,i+4);
-    const v=await askRcptOne(prompt,part);
+  const parts=[];for(let i=0;i<list.length;i+=4)parts.push(list.slice(i,i+4));
+  const got=new Array(parts.length);let nx=0,fin=0,err=null;
+  await Promise.all([0,1,2].map(async()=>{while(nx<parts.length){const j=nx++;try{got[j]=await askRcptOne(prompt,parts[j])}catch(e){if(!err)err=e}fin++;if(PH){PH.prog={cur:Math.min(fin+1,tot),tot};phView()}}}));
+  if(err&&!got.some(Boolean))throw err;if(err)out.cutoff=true;
+  for(let j=0;j<parts.length;j++){
+    const v=got[j];
     if(!v||typeof v!=='object')continue;
     if(!out.kind&&v.kind)out.kind=v.kind;
     if(!out.date&&v.date)out.date=v.date;
@@ -4873,6 +4902,7 @@ function applyEat_old(){
 }
 function closeR(fromPop){const wasOn=ov.classList.contains('on')&&!ov.classList.contains('closing');if(wasOn&&fromPop!==true)lyDrop('sheet');if(LADD&&LADD.purl)URL.revokeObjectURL(LADD.purl);LADD=null;LOGV=null;SI=null;FEDIT=null;if(LK){LK.urls.forEach(u=>URL.revokeObjectURL(u));LK=null}FK=null;if(ov.classList.contains('on')&&!reduce()){ov.classList.add('closing');clearTimeout(closeT);closeT=setTimeout(()=>{ov.classList.remove('on','closing');unlock()},320)}else{ov.classList.remove('on');unlock()}if(document.getElementById('rp').hidden)openId=null;if(PH){PH.urls.forEach(u=>URL.revokeObjectURL(u));PH=null}}
  
+async function shrinkAll(fs,w){const o=new Array(fs.length);let nx=0;await Promise.all([0,1,2,3].map(async()=>{while(nx<fs.length){const j=nx++;o[j]=await shrink(fs[j],w)}}));return o}
 const shrink=(f,mx=1400)=>new Promise((res,rej)=>{const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{const k=Math.min(1,mx/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('img')),'image/jpeg',.85)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u});
 async function askJSON(prompt,blobs){
   const o={images:blobs,modelTier:'default'};
@@ -5215,8 +5245,8 @@ async function onReceipt(files){
   files=[...files].slice(0,20);if(!files.length||(!SAMPLE&&!dfOn('rcpt')))return;
   PH={mode:'rc',kind:'receipt',blobs:[],urls:[],items:[],skippedItems:[],skipped:0,store:'',date:TODAY,dateNote:'',exp:'',dup:null,loading:true};openSheet();phView();
   try{
-    const w=files.length>6?1200:(files.length>3?1600:2000);
-    for(const f of files){const b=await shrink(f,w);PH.blobs.push(b);PH.urls.push(URL.createObjectURL(b))}
+    const w=files.length>12?1000:files.length>6?1200:(files.length>3?1600:2000);
+    {const bs=await shrinkAll(files,w);if(!PH)return;bs.forEach(b=>{PH.blobs.push(b);PH.urls.push(URL.createObjectURL(b))})}
     phView();
     const v=await askRcptJSON(RPROMPT(),PH.blobs);
     if(!PH)return;
@@ -5247,8 +5277,8 @@ async function onPhotos(files){
   files=[...files].slice(0,20);if(!files.length||(!SAMPLE&&!dfOn('rcpt')))return;
   PH={blobs:[],urls:[],items:[],loading:true};openSheet();phView();
   try{
-    const w=files.length>6?1200:(files.length>3?1600:2000);
-    for(const f of files){const b=await shrink(f,w);PH.blobs.push(b);PH.urls.push(URL.createObjectURL(b))}
+    const w=files.length>12?1000:files.length>6?1200:(files.length>3?1600:2000);
+    {const bs=await shrinkAll(files,w);if(!PH)return;bs.forEach(b=>{PH.blobs.push(b);PH.urls.push(URL.createObjectURL(b))})}
     phView();
     const v=await askRcptJSON(PROMPT(),PH.blobs);
     if(!PH)return;
@@ -5442,7 +5472,7 @@ async function initDB(){
     st.pantry=s.docs.map(d=>{const o=Object.assign(mk(''),d.data(),{id:d.id});const rn=PANTRY_ALIAS[o.n];if(rn)o.n=rn;return o}).sort((a,b)=>(a.at||0)-(b.at||0));
     if(!s.metadata.fromCache&&canWrite)st.pantry.forEach(it=>{if(it.auto&&!FILLED.has(it.id)){FILLED.add(it.id);P.upd(it,{exp:'',auto:false})}});
     if(!s.metadata.fromCache){done();if(firstP){firstP=false;if(s.empty&&!wasSample&&!st.migrated&&canWrite&&localP.length){localP.forEach(it=>P.add(Object.assign({},it)));toast('이 기기의 보유 재료를 가족 공유로 옮겼어요')}st.migrated=true}}
-    render();
+    render();if(!s.metadata.fromCache)setTimeout(dupMerge,1200);
   },err);
   db.collection('shop').onSnapshot(s=>{
     st.shop=s.docs.map(d=>Object.assign({n:'',done:false},d.data(),{id:d.id})).sort((a,b)=>(a.at||0)-(b.at||0));
@@ -9430,11 +9460,11 @@ input,select,textarea{accent-color:var(--green,#B4472F)}
       var bar=document.createElement('div');
       bar.className='ux-date-presets';
       bar.setAttribute('data-for',inp.id||inp.dataset.k||'exp');
-      [[3,'+3일'],[7,'+1주'],[14,'+2주'],[30,'+1달']].forEach(function(pair){
+      [[3,'+3일'],[7,'+1주'],[14,'+2주'],[30,'+1달'],[0,'기한 없음']].forEach(function(pair){
         var b=document.createElement('button');
         b.type='button';b.textContent=pair[1];
         b.onclick=function(){
-          inp.value=addDaysStr(pair[0]);
+          inp.value=pair[0]?addDaysStr(pair[0]):'';
           inp.dispatchEvent(new Event('change',{bubbles:true}));
         };
         bar.appendChild(b);
@@ -9463,7 +9493,7 @@ input,select,textarea{accent-color:var(--green,#B4472F)}
   if(navigator.share){
     var origCopy=navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText.bind(navigator.clipboard):null;
     document.addEventListener('click',function(e){
-      var btn=e.target.closest('[data-act="share"],[data-act="rcopy"]');
+      var btn=e.target.closest('[data-act="rcopy"]');
       if(!btn)return;
       var title=document.querySelector('#msheet h2,#msheet h1');
       if(btn.dataset.act==='share'&&title){
@@ -10058,7 +10088,7 @@ body[data-tab=fridge] .fgrp>h2{top:calc(var(--navh) + var(--st) + 63px)}
 .toast .task{flex:1 0 100%;display:flex;align-items:center;gap:8px;margin:0;padding-top:4px;border-top:1px solid rgba(255,255,255,.16);font-size:14px}
 .toast .task span{font-weight:500}
 .toast .task button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:11px;background:#fff;color:var(--greenink);font-size:14.5px;font-weight:700}
-.toast.ask .tbar{animation-duration:7s}
+.toast.ask .tbar{animation-duration:3.5s}
 /* 장보기 줄: 이름과 양을 나눈다 */
 .shtx .shq{margin-left:6px;font-weight:700;color:var(--greenink);white-space:nowrap}
 li.done .shq{color:inherit}
