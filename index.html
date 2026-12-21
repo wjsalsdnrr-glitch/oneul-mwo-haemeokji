@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-22-1830';
+  const POLL_MS = 15000, BUILD = '2026-12-22-2000';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -2059,8 +2059,8 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
     <details class="manual mdet" id="mdet" open><summary class="mh">직접 입력 <small>이름·개수·보관·유통기한</small></summary>
     <form id="addf" class="mform" autocomplete="off">
       <label class="f">재료 이름<input id="addi" list="known" placeholder="예: 삼겹살, 왕교자 만두, 우유" enterkeyhint="next" required></label>
-      <label class="f">제품명 <span>선택</span><input id="addp" placeholder="예: 비비고 왕교자, 서울우유" enterkeyhint="next"></label>
-      <label class="f">용량 <span>선택 · 레시피와 같은 단위로 보여요</span><input id="addu" maxlength="16" autocomplete="off" placeholder="예: 1kg, 500ml, 30개" enterkeyhint="done"></label>
+      <label class="f"><span class="fh">제품명 <small>선택</small></span><input id="addp" placeholder="예: 비비고 왕교자, 서울우유" enterkeyhint="next"></label>
+      <label class="f"><span class="fh">용량 <small>선택 · 레시피와 같은 단위로 보여요</small></span><input id="addu" maxlength="16" autocomplete="off" placeholder="예: 1kg, 500ml, 30개" enterkeyhint="done"></label>
       <div class="f2"><div class="fl"><span>개수</span><div class="step"><button type="button" id="addm" aria-label="개수 줄이기">−</button><b id="addqv">1개</b><button type="button" id="addpl" aria-label="개수 늘리기">+</button></div></div>
       <div class="fl"><span>보관</span><div class="seg" id="addloc" role="group" aria-label="보관 방법"><button type="button" data-l="자동" aria-pressed="true">자동</button><button type="button" data-l="냉장" aria-pressed="false">냉장</button><button type="button" data-l="냉동" aria-pressed="false">냉동</button><button type="button" data-l="실온" aria-pressed="false">실온</button></div></div></div>
       <div class="f2"><label class="f">산 날<input type="date" id="adda"></label><label class="f">유통기한<input type="date" id="adde"></label></div>
@@ -5037,6 +5037,13 @@ function heatHTML(E){
  const s=days?`최근 12주 동안 <b>${days}일</b> 집밥을 해 먹었어요.`:'최근 12주 집밥 기록이 아직 없어요.';
  return `<section class="heat st" style="--d:4" aria-label="최근 12주 요리 횟수"><div class="hmg" role="img" aria-label="${s.replace(/<[^>]+>/g,'')}">${cols.join('')}</div><p class="hmt">${s}<span class="hml" aria-hidden="true">적게<i class="hm l0"></i><i class="hm l1"></i><i class="hm l2"></i><i class="hm l3"></i>많이</span></p></section>`;
 }
+let STAMPN=-1,LDENS=(()=>{try{return localStorage.getItem('omh_ldens')==='5'?5:3}catch(e){return 3}})();
+function stampHTML(E){
+ const ds=new Set(E.filter(e=>e.kind==='meal'&&e.d.startsWith(LOG.ym)).map(e=>e.d)),n=ds.size,N=10,key=LOG.ym+':'+n,isNew=STAMPN!==key&&n>0;STAMPN=key;
+ const sl=[];for(let i=0;i<N;i++)sl.push(i<n?`<span class="stp on${isNew&&i===Math.min(n,N)-1?' new':''}"><img src="pig-face.png" alt=""></span>`:'<span class="stp"></span>');
+ const mo=+LOG.ym.slice(5),t=n>=N?`${mo}월 스탬프를 다 모았어요${n>N?` (+${n-N}일)`:''}`:n?`${mo}월 스탬프 <b>${n}</b>/${N} · ${N-n}일 더 해 먹으면 한 판이에요`:`${mo}월 첫 스탬프를 기다리고 있어요`;
+ return `<section class="stamp st" style="--d:5" aria-label="${mo}월 스탬프 카드"><div class="stg" role="img" aria-label="${n}일 요리, 스탬프 ${Math.min(n,N)}개">${sl.join('')}</div><p class="hmt">${t}</p></section>`;
+}
 function calHTML(E){
  const byD={};E.forEach(e=>(byD[e.d]||(byD[e.d]=[])).push(e));
  const [y,mo]=LOG.ym.split('-').map(Number),pad=new Date(y,mo-1,1).getDay(),nd=new Date(y,mo,0).getDate();
@@ -5052,13 +5059,14 @@ function calHTML(E){
  return `${mem}<section class="lcal st" style="--d:3" aria-label="${y}년 ${mo}월 달력"><div class="lmh"><h3>${y}년 ${mo}월</h3>${LOG.ym!==cur||LOG.sel!==TODAY?'<button class="ltoday" data-act="ltoday">오늘</button>':''}<button data-act="lmon" data-v="-1" aria-label="지난달">${CHL}</button><button data-act="lmon" data-v="1" aria-label="다음 달"${LOG.ym>=cur?' disabled':''}>${CHR}</button></div><div class="lwd" aria-hidden="true">${WD.map(w=>`<span>${w}</span>`).join('')}</div><div class="lgrid">${cells.join('')}</div></section>
  <p class="lsum st" style="--d:4">${sum}</p>
  ${heatHTML(E)}
+ ${stampHTML(E)}
  <section class="ldet st" style="--d:5" id="ldet"><h3>${sm}월 ${sd}일 ${WD[new Date(sy,sm-1,sd).getDay()]}요일${LOG.sel===TODAY?' <span>오늘</span>':''}</h3>${sel.map(entHTML).join('')||`<p class="lnone">${fut?'아직 오지 않은 날이에요.':'이날은 기록이 없어요.'}</p>`}${fut?'':`<button class="ladd" data-act="ladd">${sel.length?'이날 먹은 것 더 기록하기':'이날 먹은 것 기록하기'}</button>`}</section>`;
 }
 function albumHTML(E){
  const L=E.filter(e=>e.phs.length).flatMap(e=>e.phs.map(a=>({e,a}))).reverse();
  if(!L.length)return `<p class="empty st" style="--d:2">아직 남긴 사진이 없어요. '다 먹었어요'를 누를 때 사진을 함께 남기면 여기에 모여요.</p>`;
  const G={};L.forEach(o=>(G[o.e.d.slice(0,7)]||(G[o.e.d.slice(0,7)]=[])).push(o));
- return Object.keys(G).sort().reverse().map((k,i)=>{const [y,m]=k.split('-').map(Number);return `<section class="lalb st" style="--d:${Math.min(i+2,8)}"><h3>${y}년 ${m}월 <span>${G[k].length}장</span></h3><div class="lpics">${G[k].map(o=>{const [,mm,dd]=o.e.d.split('-').map(Number);return `<button data-act="lview" data-id="${esc(o.e.id)}" data-a="${esc(o.a)}" data-from="album" aria-label="${esc(o.e.r)}, ${mm}월 ${dd}일"><img src="${blob(o.a,1)}" alt="" loading="lazy"></button>`}).join('')}</div></section>`}).join('');
+ return `<div class="ldens st" style="--d:1" role="group" aria-label="사진 크기"><button data-act="ldens" data-v="3" aria-pressed="${LDENS===3}">크게</button><button data-act="ldens" data-v="5" aria-pressed="${LDENS===5}">촘촘히</button></div>`+Object.keys(G).sort().reverse().map((k,i)=>{const [y,m]=k.split('-').map(Number);return `<section class="lalb st" style="--d:${Math.min(i+2,8)}"><h3>${y}년 ${m}월 <span>${G[k].length}장</span></h3><div class="lpics${LDENS===5?' d5':''}">${G[k].map(o=>{const [,mm,dd]=o.e.d.split('-').map(Number);return `<button data-act="lview" data-id="${esc(o.e.id)}" data-a="${esc(o.a)}" data-from="album" aria-label="${esc(o.e.r)}, ${mm}월 ${dd}일"><img src="${blob(o.a,1)}" alt="" loading="lazy"></button>`}).join('')}</div></section>`}).join('');
 }
 function renderLog(v,fresh){
  if(fresh||!v.querySelector(':scope > .lseg')){v.innerHTML=`<div class="lt-b"><div><h1 class="lt">식탁 기록</h1><p class="lt-sub2">먹은 요리와 사진이 날짜별로 쌓여요.</p></div></div>${segHTML('log')}<div id="logbody"></div>`;renderLog.html=''}
@@ -5573,6 +5581,7 @@ document.addEventListener('click',async e=>{
   {const a=document.activeElement;if(a&&a.id==='sq'&&(act==='sqset'||b.closest('.rbar,.rmodes')))a.blur()}
   if(act==='psheet'){if(window.openPS)window.openPS(b.dataset.m);return}
   if(act==='rm'){const it=st.pantry[k];const go=()=>{if(it)P.del(it);st.sample=false;render()};const ch=b.closest('.chip');if(ch&&!reduce()){ch.style.maxWidth=ch.offsetWidth+'px';ch.classList.add('out');b.disabled=true;setTimeout(go,250)}else go()}
+  else if(act==='ldens'){const v=+b.dataset.v===5?5:3;if(v!==LDENS){LDENS=v;try{localStorage.setItem('omh_ldens',String(v))}catch(e){}renderLog.html='';LANIM={t:'mode'};render()}}
   else if(act==='addq'){try{flyChipTo(b,b.dataset.n)}catch(e){}JUST.add(canon(b.dataset.n));LASTQ={k:canon(b.dataset.n),t:Date.now()};addPantry([b.dataset.n]);toast(`${b.dataset.n} 넣었어요`);render()}
   else if(act==='tab'){goTab(b.dataset.t)}
   else if(act==='sf'){const k=b.dataset.k;let v=b.dataset.v;if(k==='t')v=+v;if(k==='sort'){setPSort(v);render();return}SF[k]=(SF[k]===v&&k!=='sort'&&k!=='t'&&k!=='have')?'':v;if(k==='pre'&&v){window.scrollTo({top:0,behavior:reduce()?'auto':'smooth'})}render()}
@@ -10500,5 +10509,26 @@ button,.pri,.chip,.srow button,.photo,.alt,.sbar,.mini{transition:transform .14s
 ul.shop li.done.just .shtx{animation:shfd .28s var(--out) both}
 @keyframes shfd{from{opacity:1}to{opacity:.55}}
 @media(prefers-reduced-motion:reduce){.scanl{animation:none;top:50%}.rows.land .pr{animation:rfd .2s both!important}.wxcard.wxin .wxem,.wxcard.wxin .wxbar i{animation:rfd .2s both}}
+</style>
+<style id="stamp-20261222">
+.stamp{margin:12px 6px 0;padding:14px 14px 12px;background:var(--surface);border:1px solid var(--line);border-radius:18px}
+.stg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.stp{aspect-ratio:1;border-radius:50%;border:1.5px dashed var(--line);display:grid;place-items:center;overflow:hidden}
+.stp.on{border:0;background:var(--greenbg)}.stp.on img{width:72%;height:72%;object-fit:contain;display:block;transform:rotate(-8deg)}
+.stp.new{animation:stpop .4s cubic-bezier(.34,1.56,.64,1) .2s both}
+@keyframes stpop{from{opacity:0;transform:scale(1.7) rotate(-14deg)}to{opacity:1;transform:none}}
+.ldens{display:flex;gap:6px;justify-content:flex-end;margin:12px 4px 0}
+.ldens button{min-height:0;height:32px;padding:0 12px;border:0;border-radius:16px;background:var(--soft);color:var(--mute);font-size:13px;font-weight:600}
+.ldens button[aria-pressed=true]{background:var(--ink);color:#fff}
+.lpics.d5{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.lpics.d5 button{border-radius:7px}
+@media(prefers-reduced-motion:reduce){.stp.new{animation:none}}
+</style>
+<style id="fixdate-20261222">
+.manual .f2:has(>.ux-date-presets){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:end}
+.manual .f2:has(>.ux-date-presets)>.f{display:flex;flex-direction:column;gap:6px;white-space:nowrap;min-width:0;flex:none}
+.manual .f2:has(>.ux-date-presets) .f input[type=date]{height:46px;width:100%;box-sizing:border-box}
+.manual .f2>.ux-date-presets{grid-column:1/-1;margin-top:0;gap:6px;flex-wrap:wrap;align-items:center}
+.manual .f2>.ux-date-presets button{flex:0 0 auto;height:34px;min-height:0;padding:0 12px;white-space:nowrap}
+.manual .f>.fh{display:block;padding:0;margin:0;font-size:inherit;font-weight:inherit;color:inherit}.manual .f2 .f input[type=date]{font-size:15px;padding-left:12px;padding-right:10px}@media(max-width:360px){.manual .f2 .f input[type=date]{font-size:13.5px;padding-left:10px;padding-right:6px}}.manual .f>.fh small{margin-left:6px;font-size:12.5px;font-weight:400;color:var(--mute2)}
 </style>
 </body></html>
