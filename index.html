@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-22-1430';
+  const POLL_MS = 15000, BUILD = '2026-12-22-1630';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -5028,6 +5028,15 @@ function entHTML(e){
  const acts=(r?`<button data-act="open" data-i="${r.id}">레시피 보기</button>`:'')+(e.kind==='meal'&&canPh()?`<button class='lup' data-act='psheet' data-m='${esc(e.id)}'>${main?'사진 추가':'사진 남기기'}</button>`:'')+(!DB||canWrite?`<button class="ldel" data-act="ldel" data-id="${esc(e.id)}">지우기</button>`:'');
  return `<article class="lent">${media}<div class="lbody"><div class="lt"><h4>${esc(e.r)}</h4><span>${e.kind==='photo'?'사진':slotOf(e.at)}</span></div>${starsH(e.star)}${e.memo?`<p class="lmemo">${esc(e.memo)}</p>`:''}<div class="lact">${acts}</div></div></article>`;
 }
+function heatHTML(E){
+ const cnt={};E.forEach(e=>{if(e.kind==='meal')cnt[e.d]=(cnt[e.d]||0)+1});
+ const t=new Date();t.setHours(12,0,0,0);const end=new Date(t);end.setDate(end.getDate()+(6-t.getDay()));
+ const W=12,cols=[];let tot=0,days=0;
+ for(let w=0;w<W;w++){const col=[];for(let r=0;r<7;r++){const d=new Date(end);d.setDate(end.getDate()-((W-1-w)*7+(6-r)));const k=iso(d),n=cnt[k]||0,fut=k>TODAY;if(!fut&&n){tot+=n;days++}
+  const lv=fut?'f':n>=3?3:n;col.push(`<i class="hm l${lv}" title="${k} ${n}번"></i>`)}cols.push(`<div class="hmc">${col.join('')}</div>`)}
+ const s=days?`최근 12주 동안 <b>${days}일</b> 집밥을 해 먹었어요.`:'최근 12주 집밥 기록이 아직 없어요.';
+ return `<section class="heat st" style="--d:4" aria-label="최근 12주 요리 횟수"><div class="hmg" role="img" aria-label="${s.replace(/<[^>]+>/g,'')}">${cols.join('')}</div><p class="hmt">${s}<span class="hml" aria-hidden="true">적게<i class="hm l0"></i><i class="hm l1"></i><i class="hm l2"></i><i class="hm l3"></i>많이</span></p></section>`;
+}
 function calHTML(E){
  const byD={};E.forEach(e=>(byD[e.d]||(byD[e.d]=[])).push(e));
  const [y,mo]=LOG.ym.split('-').map(Number),pad=new Date(y,mo-1,1).getDay(),nd=new Date(y,mo,0).getDate();
@@ -5042,6 +5051,7 @@ function calHTML(E){
  if(old.length){const h=[...TODAY].reduce((a,c)=>a+c.charCodeAt(0),0),e=old[h%old.length],[my,mm,md]=e.d.split('-').map(Number);mem=`<button class="lmem st" style="--d:2" data-act="lview" data-id="${esc(e.id)}" data-a="${esc(e.phs[0])}" data-from="mem"><img src="${blob(e.phs[0])}" alt="" loading="lazy"><span><small>이날 기억나요?</small><b>${esc(e.r)}</b><span>${my}년 ${mm}월 ${md}일${e.memo?' · '+esc(e.memo):''}</span></span>${CHR}</button>`}
  return `${mem}<section class="lcal st" style="--d:3" aria-label="${y}년 ${mo}월 달력"><div class="lmh"><h3>${y}년 ${mo}월</h3>${LOG.ym!==cur||LOG.sel!==TODAY?'<button class="ltoday" data-act="ltoday">오늘</button>':''}<button data-act="lmon" data-v="-1" aria-label="지난달">${CHL}</button><button data-act="lmon" data-v="1" aria-label="다음 달"${LOG.ym>=cur?' disabled':''}>${CHR}</button></div><div class="lwd" aria-hidden="true">${WD.map(w=>`<span>${w}</span>`).join('')}</div><div class="lgrid">${cells.join('')}</div></section>
  <p class="lsum st" style="--d:4">${sum}</p>
+ ${heatHTML(E)}
  <section class="ldet st" style="--d:5" id="ldet"><h3>${sm}월 ${sd}일 ${WD[new Date(sy,sm-1,sd).getDay()]}요일${LOG.sel===TODAY?' <span>오늘</span>':''}</h3>${sel.map(entHTML).join('')||`<p class="lnone">${fut?'아직 오지 않은 날이에요.':'이날은 기록이 없어요.'}</p>`}${fut?'':`<button class="ladd" data-act="ladd">${sel.length?'이날 먹은 것 더 기록하기':'이날 먹은 것 기록하기'}</button>`}</section>`;
 }
 function albumHTML(E){
@@ -10453,5 +10463,13 @@ button,.pri,.chip,.srow button,.photo,.alt,.sbar,.mini{transition:transform .14s
 .toast:not(.on){transition-timing-function:var(--out)}
 .num,.num *,time,[class*="count"],.ltc,.tdl,.mmss{font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){button,.pri,.chip,.photo,.alt,.sbar,.mini,.press,.hcard,.rrow,.card,.ring,.spill,.ftile,.fat{transition:opacity .2s linear,background-color .2s linear}}
+</style>
+<style id="heat-20261222">
+.heat{margin:12px 6px 0;padding:14px 14px 12px;background:var(--surface);border:1px solid var(--line);border-radius:18px}
+.hmg{display:flex;gap:4px;justify-content:space-between}.hmc{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.hm{display:block;aspect-ratio:1;border-radius:5px;background:var(--soft)}
+.hm.l1{background:rgba(194,83,58,.32)}.hm.l2{background:rgba(194,83,58,.6)}.hm.l3{background:rgba(194,83,58,.92)}.hm.lf{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.hmt{margin:10px 0 0;color:var(--mute);font-size:13px;line-height:1.5;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}.hmt b{color:var(--ink)}
+.hml{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--mute2)}.hml .hm{width:11px;height:11px;border-radius:3px;aspect-ratio:auto}
 </style>
 </body></html>
