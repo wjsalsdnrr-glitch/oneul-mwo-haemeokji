@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-22-1630';
+  const POLL_MS = 15000, BUILD = '2026-12-22-1830';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -5151,13 +5151,13 @@ JSON만 답해: {"items":[{"name":"","product":"","count":1,"loc":"냉장","exp"
 function phView(){
   if(!PH)return;
   if(PH.mode==='rc'){phViewRc();return}
-  if(PH.loading){const pr=PH.prog&&PH.prog.tot>1?PH.prog:null;const pct=pr?Math.min(100,Math.round(pr.cur/pr.tot*100)):0;modal.innerHTML=`<div class="loading"><div class="spin"></div><div class="ux-dots" aria-hidden="true"><i></i><i></i><i></i></div><p>사진 속 재료를 읽는 중이에요…<br><span class="hint">${pr?`${pr.cur} / ${pr.tot} 묶음 인식 중 (${pct}%)`:`사진 ${PH.blobs.length}장`}</span></p>${pr?`<div class="ux-progbar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>`:''}${aiSkel(3)}</div>`;return}
+  if(PH.loading){const pr=PH.prog&&PH.prog.tot>1?PH.prog:null;const pct=pr?Math.min(100,Math.round(pr.cur/pr.tot*100)):0;modal.innerHTML=`<div class="loading">${PH.urls&&PH.urls[0]?`<div class="scanbox"><img src="${PH.urls[0]}" alt=""><i class="scanl"></i></div>`:'<div class="spin"></div>'}<div class="ux-dots" aria-hidden="true"><i></i><i></i><i></i></div><p>사진 속 재료를 읽는 중이에요…<br><span class="hint">${pr?`${pr.cur} / ${pr.tot} 묶음 인식 중 (${pct}%)`:`사진 ${PH.blobs.length}장`}</span></p>${pr?`<div class="ux-progbar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>`:''}${aiSkel(3)}</div>`;return}
   if(PH.err){modal.innerHTML=`<h2>사진을 읽지 못했어요</h2><p class="lead">${esc(PH.err)}</p><div class="sheetbar"><button data-act="close">닫기</button></div>`;return}
   const un=PH.items.filter(it=>it.exp&&!it.auto&&!it.ok).length;
   const cnt=PH.items.filter(it=>N(it.n)).length;
   modal.innerHTML=`<h2>사진에서 찾은 재료</h2><p class="lead" style="margin:4px 0 10px">이름·개수·보관 방법을 확인해 주세요. 포장에서 읽은 유통기한은 사진과 비교해 "맞아요"를 눌러야 넣을 수 있어요.</p>`+`
    <div class="thumbs">${PH.urls.map(u=>`<img src="${u}" alt="올린 사진">`).join('')}</div>
-   <div class="rows">${PH.items.map((it,k)=>row(it,k,'ph')).join('')||'<p class="empty">찾은 재료가 없어요. 직접 추가해 주세요.</p>'}</div>
+   <div class="rows${PH.landed?'':(PH.landed=1,' land')}">${PH.items.map((it,k)=>row(it,k,'ph')).join('')||'<p class="empty">찾은 재료가 없어요. 직접 추가해 주세요.</p>'}</div>
    <button class="ghostadd" data-act="phadd">+ 직접 추가</button>
    <div class="sheetbar"><button class="pri" data-act="phsave" ${un||!cnt?'disabled':''}>${un?`유통기한 ${un}개 확인이 필요해요`:cnt?`보유 재료에 ${cnt}개 추가`:'추가할 재료가 없어요'}</button><button data-act="close">취소</button></div>`;
 }
@@ -5246,7 +5246,7 @@ function rcRow(it,k){
 function phViewRc(){
   if(!PH)return;
   const isOrd=PH.kind==='order';
-  if(PH.loading){const pr=PH.prog&&PH.prog.tot>1?PH.prog:null;const pct=pr?Math.min(100,Math.round(pr.cur/pr.tot*100)):0;modal.innerHTML=`<div class="loading"><div class="spin"></div><div class="ux-dots" aria-hidden="true"><i></i><i></i><i></i></div><p>영수증·주문내역에서 산 재료를 읽는 중이에요…<br><span class="hint">${pr?`${pr.cur} / ${pr.tot} 묶음 인식 중 (${pct}%)`:`사진 ${PH.blobs.length}장`}</span></p>${pr?`<div class="ux-progbar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>`:''}${aiSkel(3)}</div>`;return}
+  if(PH.loading){const pr=PH.prog&&PH.prog.tot>1?PH.prog:null;const pct=pr?Math.min(100,Math.round(pr.cur/pr.tot*100)):0;modal.innerHTML=`<div class="loading">${PH.urls&&PH.urls[0]?`<div class="scanbox"><img src="${PH.urls[0]}" alt=""><i class="scanl"></i></div>`:'<div class="spin"></div>'}<div class="ux-dots" aria-hidden="true"><i></i><i></i><i></i></div><p>영수증·주문내역에서 산 재료를 읽는 중이에요…<br><span class="hint">${pr?`${pr.cur} / ${pr.tot} 묶음 인식 중 (${pct}%)`:`사진 ${PH.blobs.length}장`}</span></p>${pr?`<div class="ux-progbar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>`:''}${aiSkel(3)}</div>`;return}
   if(PH.err){modal.innerHTML=`<h2>영수증·주문내역을 읽지 못했어요</h2><p class="lead">${esc(PH.err)}</p><div class="sheetbar"><button data-act="close">닫기</button></div>`;return}
   const items=PH.items||[];
   const title=isOrd?'주문내역에서 찾은 재료':'영수증에서 찾은 재료';
@@ -5573,7 +5573,7 @@ document.addEventListener('click',async e=>{
   {const a=document.activeElement;if(a&&a.id==='sq'&&(act==='sqset'||b.closest('.rbar,.rmodes')))a.blur()}
   if(act==='psheet'){if(window.openPS)window.openPS(b.dataset.m);return}
   if(act==='rm'){const it=st.pantry[k];const go=()=>{if(it)P.del(it);st.sample=false;render()};const ch=b.closest('.chip');if(ch&&!reduce()){ch.style.maxWidth=ch.offsetWidth+'px';ch.classList.add('out');b.disabled=true;setTimeout(go,250)}else go()}
-  else if(act==='addq'){JUST.add(canon(b.dataset.n));LASTQ={k:canon(b.dataset.n),t:Date.now()};addPantry([b.dataset.n]);toast(`${b.dataset.n} 넣었어요`);render()}
+  else if(act==='addq'){try{flyChipTo(b,b.dataset.n)}catch(e){}JUST.add(canon(b.dataset.n));LASTQ={k:canon(b.dataset.n),t:Date.now()};addPantry([b.dataset.n]);toast(`${b.dataset.n} 넣었어요`);render()}
   else if(act==='tab'){goTab(b.dataset.t)}
   else if(act==='sf'){const k=b.dataset.k;let v=b.dataset.v;if(k==='t')v=+v;if(k==='sort'){setPSort(v);render();return}SF[k]=(SF[k]===v&&k!=='sort'&&k!=='t'&&k!=='have')?'':v;if(k==='pre'&&v){window.scrollTo({top:0,behavior:reduce()?'auto':'smooth'})}render()}
   else if(act==='sclear'){SQ='';render();const i=document.getElementById('sq');if(i)i.focus()}
@@ -6019,8 +6019,16 @@ function diceClose(now){if(!DICEOV||DICEOV.hidden)return;const d=DICEOV;DICEN++;
   const fin=()=>{d.hidden=true;d.classList.remove('out')};if(now===1||reduce()){fin();return}
   d.classList.add('out');diceA(diceQ('.dicecard'),[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(16px) scale(.95)'}],{duration:200,easing:'ease-in',fill:'forwards'});
   const a=diceA(d,[{opacity:1},{opacity:0}],{duration:200,fill:'forwards'});const end=()=>{if(d.classList.contains('out')){fin();diceStop()}};if(a)a.onfinish=end;else end()}
+function flyChipTo(el,name){if(reduce())return;const tg=document.querySelector('#tbBtns [data-t="fridge"]');if(!el||!tg||!tg.animate)return;
+  const r=el.getBoundingClientRect(),tr=tg.getBoundingClientRect(),c=document.createElement('span');c.className='flychip';c.textContent=String(name).slice(0,8);c.style.left=(r.left+r.width/2-30)+'px';c.style.top=(r.top+r.height/2-14)+'px';document.body.appendChild(c);
+  const dx=tr.left+tr.width/2-(r.left+r.width/2),dy=tr.top+tr.height/2-(r.top+r.height/2);
+  const a=c.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${dx*.5}px,${dy*.5-40}px) scale(.8)`,opacity:1,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(.2)`,opacity:0}],{duration:360,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
+  a.onfinish=()=>{c.remove();tg.animate([{transform:'scale(1)'},{transform:'scale(1.14)'},{transform:'scale(1)'}],{duration:240,easing:'cubic-bezier(.34,1.56,.64,1)'})}}
+function diceSweep(){if(reduce())return;try{const sg=diceQ('#dstage'),iE=diceQ('#diceimg');if(!sg||!sg.classList.contains('win')||!iE||!iE.animate)return;
+  const r=iE.getBoundingClientRect(),g=iE.cloneNode(true);g.removeAttribute('id');g.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;margin:0;pointer-events:none;z-index:9999';document.body.appendChild(g);
+  const a=g.animate([{transform:'none',opacity:1},{transform:'translateX(-70px) rotate(-9deg)',opacity:0}],{duration:200,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});a.onfinish=()=>g.remove()}catch(e){}}
 function diceRoll(wait=0){
-  diceDom();diceStop();const tk=++DICEN,nE=diceQ('#dicename'),mE=diceQ('#dicemeta'),iE=diceQ('#diceimg'),gE=diceQ('.dicebtns .pri'),sg=diceQ('#dstage'),rl=diceQ('.dreel>div');
+  diceDom();diceSweep();diceStop();const tk=++DICEN,nE=diceQ('#dicename'),mE=diceQ('#dicemeta'),iE=diceQ('#diceimg'),gE=diceQ('.dicebtns .pri'),sg=diceQ('#dstage'),rl=diceQ('.dreel>div');
   const pool=dicePool(DICEMODE,DICETASTE),pick=()=>pool[Math.floor(Math.random()*pool.length)];
   gE.disabled=true;gE.dataset.act='dicego';delete gE.dataset.i;sg.className='dstage';nE.classList.remove('rolling');
   if(!pool.length){DICER=null;sg.classList.add('none');iE.innerHTML='<img src="pig-face.png" alt="">';nE.textContent='후보가 없어요';mE.textContent='범위나 맛을 바꿔 보세요';return}
@@ -7189,12 +7197,13 @@ function wxCardHTML(){
     if(c.ap!=null)sub.push('<span>체감 '+wxNum(c.ap)+'°</span>');
     if(d0.tmax!=null||d0.tmin!=null)sub.push('<span>최고 '+(d0.tmax!=null?wxNum(d0.tmax)+'°':'-')+' 최저 '+(d0.tmin!=null?wxNum(d0.tmin)+'°':'-')+'</span>');
     if(WXD.pop!=null)sub.push('<span>강수 '+wxNum(WXD.pop)+'%</span>');
+    var rb='';if(d0.tmax!=null&&d0.tmin!=null&&c.t!=null&&d0.tmax>d0.tmin){var pc=Math.max(0,Math.min(100,(c.t-d0.tmin)/(d0.tmax-d0.tmin)*100));rb='<span class="wxbar" aria-hidden="true"><i style="--p:'+pc.toFixed(0)+'%"></i></span>'}
     var label=esc(WXLOC.label||'내 지역');
-    return '<button class="wxcard" id="wxcard" type="button" data-act="wxopen" aria-label="'+label+' 날씨, 자세히 보기">'
+    var wxin=window.__wxIn?'':(window.__wxIn=1,' wxin');return '<button class="wxcard'+wxin+'" id="wxcard" type="button" data-act="wxopen" aria-label="'+label+' 날씨, 자세히 보기">'
       +'<span class="wxem" aria-hidden="true">'+w.em+'</span>'
       +'<span class="wxt">'
         +'<span class="wxr"><b>'+label+'</b><span class="wx-t num">'+t+'</span><span class="wx-s">'+esc(w.t)+'</span></span>'
-        +'<span class="wx-sub">'+sub.join('')+'</span>'
+        +'<span class="wx-sub">'+sub.join('')+'</span>'+rb
         +'<span class="wx-src">날씨: Open-Meteo</span>'
       +'</span>'
       +IC.chev16
@@ -10471,5 +10480,25 @@ button,.pri,.chip,.srow button,.photo,.alt,.sbar,.mini{transition:transform .14s
 .hm.l1{background:rgba(194,83,58,.32)}.hm.l2{background:rgba(194,83,58,.6)}.hm.l3{background:rgba(194,83,58,.92)}.hm.lf{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
 .hmt{margin:10px 0 0;color:var(--mute);font-size:13px;line-height:1.5;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}.hmt b{color:var(--ink)}
 .hml{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--mute2)}.hml .hm{width:11px;height:11px;border-radius:3px;aspect-ratio:auto}
+</style>
+<style id="mo2-20261222">
+.scanbox{position:relative;width:132px;height:132px;border-radius:18px;overflow:hidden;background:var(--soft);box-shadow:0 0 0 1px var(--line)}
+.scanbox img{width:100%;height:100%;object-fit:cover;display:block;opacity:.9}
+.scanl{position:absolute;left:0;right:0;top:0;height:3px;background:var(--greenfill);box-shadow:0 0 0 6px rgba(194,83,58,.16);border-radius:3px;animation:scanm 1.4s cubic-bezier(.45,0,.55,1) infinite alternate}
+@keyframes scanm{from{transform:translateY(0)}to{transform:translateY(129px)}}
+.rows.land .pr:nth-child(-n+3){animation:rlnd .28s var(--out) both}
+.rows.land .pr:nth-child(1){animation-delay:0s}.rows.land .pr:nth-child(2){animation-delay:.06s}.rows.land .pr:nth-child(3){animation-delay:.12s}
+.rows.land .pr:nth-child(n+4){animation:rfd .2s var(--out) .2s both}
+@keyframes rlnd{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes rfd{from{opacity:0}to{opacity:1}}
+.wxbar{display:block;position:relative;height:4px;border-radius:4px;background:var(--soft);margin-top:7px;max-width:180px}
+.wxbar i{position:absolute;left:var(--p);top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--greenfill);box-shadow:0 0 0 3px var(--surface)}
+.wxcard.wxin .wxem{animation:wxbob .4s cubic-bezier(.34,1.56,.64,1) both}
+.wxcard.wxin .wxbar i{animation:wxdot .4s var(--out) .1s both}
+@keyframes wxbob{from{opacity:0;transform:translateY(8px) scale(.85)}to{opacity:1;transform:none}}
+@keyframes wxdot{from{left:0}to{left:var(--p)}}
+ul.shop li.done.just .shtx{animation:shfd .28s var(--out) both}
+@keyframes shfd{from{opacity:1}to{opacity:.55}}
+@media(prefers-reduced-motion:reduce){.scanl{animation:none;top:50%}.rows.land .pr{animation:rfd .2s both!important}.wxcard.wxin .wxem,.wxcard.wxin .wxbar i{animation:rfd .2s both}}
 </style>
 </body></html>
