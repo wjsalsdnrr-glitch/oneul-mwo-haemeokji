@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-22-1110';
+  const POLL_MS = 15000, BUILD = '2026-12-23-0800';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -45,9 +45,10 @@
       return j.data;
     });
   };
+  const dbgRun = (...a) => run(...a).catch(() => null);
   window.__apiUrl = API_URL;
   window.__fkeyStorage = FKEY_STORAGE;
-  window.__pkRun = run;
+  window.__pkRun = (fn, ...a) => fn === 'dbg' ? run(fn, ...a).catch(() => null) : run(fn, ...a);
   /* 저장된 열쇠가 아직 맞는지 화면이 다 내려오기 전에 먼저 묻는다. 답은 첫 difyStatus 호출이 그대로 쓴다 */
   window.__keyCheck = getFKey() ? run('difyStatus') : null;
   if (window.__keyCheck) window.__keyCheck.catch(() => {});
@@ -87,18 +88,82 @@
     return () => { map[key] = (map[key] || []).filter(x => x !== s); };
   }
 
+  /* 보낼 것 상자 (2026-12-23): 저장을 보내기 전에 폰에 먼저 적어 두고, 서버가 받았다고 하면 지운다.
+     끊기면 남아 있다가 다시 이어질 때 보낸다. b=내용(null이면 지우기), k=서버에 있어야 할 값들, m=일부만 바꾸기 */
+  const OB_KEY = 'omh_outbox_v1';
+  let OB = {}, obN = 0, obBusy = false, obT = 0;
+  try { OB = JSON.parse(localStorage.getItem(OB_KEY) || '{}') || {}; } catch (e) {}
+  const obIdle = () => Object.keys(OB).filter(p => !pending[p]);
+  const obSave = () => { try { if (Object.keys(OB).length) localStorage.setItem(OB_KEY, JSON.stringify(OB)); else localStorage.removeItem(OB_KEY); } catch (e) {} obPaint(); };
+  function obPill(txt) {
+    if (!document.body) return;
+    let el = document.getElementById('obpill');
+    if (!el) { if (!txt) return; el = document.createElement('div'); el.id = 'obpill'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    if (txt) el.textContent = txt;
+    el.classList.toggle('on', !!txt);
+  }
+  function obPaint() {
+    const n = Object.keys(OB).length;
+    if (!n) { clearTimeout(obT); obT = 0; obPill(''); return; }
+    const show = () => { obT = 0; const k = Object.keys(OB).length; if (k) obPill('저장 대기 ' + k + '개 · 연결되면 저절로 저장돼요'); };
+    const el = document.getElementById('obpill');
+    if (el && el.classList.contains('on')) show(); else if (!obT) obT = setTimeout(show, 2500);
+  }
+  function obLay() { /* 서버에서 막 받은 값 위에, 아직 못 보낸 것을 얹는다. 그사이 가족이 바꾼 것은 덮지 않는다 */
+    let lost = 0;
+    Object.keys(OB).forEach(p => {
+      const e = OB[p], [c, id] = split(p), m = col(c), cur = m.get(id), cs = cur === undefined ? null : JSON.stringify(cur);
+      if (e.m) { e.b = JSON.stringify(Object.assign({}, cur || {}, JSON.parse(e.b))); delete e.m; e.k = [cs]; }
+      if (!pending[p]) {
+        if (cs === e.b) { delete OB[p]; return; }
+        if (e.k && !e.k.includes(cs)) { delete OB[p]; lost++; return; }
+        if (!e.k) e.k = [cs];
+      }
+      if (e.b === null) m.delete(id); else m.set(id, JSON.parse(e.b));
+    });
+    obSave();
+    if (lost) { obPill('가족이 먼저 바꾼 ' + lost + '개는 그대로 뒀어요'); setTimeout(() => { obPill(''); obPaint(); }, 4000); }
+  }
+  function obSend(p) {
+    const e = OB[p]; if (!e) return Promise.resolve();
+    const n = e.n, [c, id] = split(p);
+    pending[p] = (pending[p] || 0) + 1;
+    return (e.b === null ? run('dbDel', c, id) : run('dbSet', c, id, e.b)).then(r => {
+      if (r && r.rev === rev + 1) rev = r.rev;
+      if (OB[p] && OB[p].n === n) { delete OB[p]; obSave(); }
+      return r;
+    }).catch(err => {
+      const msg = String((err && err.message) || ''), net = !(err && err.code), o = OB[p];
+      if (/quota_exceeded|invalid/.test(msg) || (!net && msg !== 'auth' && o && (o.t = (o.t || 0) + 1) > 5)) {
+        if (o && o.n === n) delete OB[p];
+        obSave(); load().catch(() => {}); throw err;
+      }
+      obSave(); throw Object.assign(new Error('queued'), { code: 'queued' });
+    }).finally(() => { if (--pending[p] <= 0) delete pending[p]; });
+  }
+  async function obFlush() {
+    if (obBusy || !loaded) return;
+    obBusy = true;
+    try { for (const p of obIdle()) { try { await obSend(p); } catch (e) { if (e.code === 'queued') break; } } }
+    finally { obBusy = false; }
+  }
+
   async function load() {
     const res = await run('dbLoad');
     rev = res.rev; gen = res.gen;
     Object.values(cache).forEach(m => m.clear());
     res.docs.forEach(x => { try { col(x.c).set(String(x.id), JSON.parse(x.d)); } catch (e) {} });
     loaded = true;
+    obLay();
     emitAll();
+    if (obIdle().length) setTimeout(obFlush, 0);
   }
   function boot() {
     if (booted) return;
     booted = true;
-    const go = () => load().then(startPolling).catch(e => { failAll(e); setTimeout(go, 20000); });
+    const go = () => loaded ? null : load().then(startPolling).catch(e => { failAll(e); setTimeout(go, 20000); });
+    window.addEventListener('online', () => { if (loaded) poll(); else go(); });
+    obPaint();
     go();
   }
   async function poll() {
@@ -106,12 +171,13 @@
     if (polling || !loaded || document.hidden) return;
     polling = true;
     try {
+      if (!obBusy && obIdle().length) { await load(); return; }
       const res = await run('dbChanges', rev, gen);
       if (res.reset) { await load(); return; }
       const touched = new Set();
       res.docs.forEach(x => {
         const p = x.c + '/' + x.id;
-        if (pending[p]) return; 
+        if (pending[p] || OB[p]) return; 
         const m = col(x.c);
         if (x.d == null) m.delete(String(x.id));
         else { try { m.set(String(x.id), JSON.parse(x.d)); } catch (e) { return; } }
@@ -132,24 +198,25 @@
     window.addEventListener('focus', poll);
   }
 
-  function write(c, id, d) { 
-    const p = c + '/' + id;
+  function write(c, id, d, merge) {
+    const p = c + '/' + id, old = OB[p], cur = col(c).get(id);
     let body = null;
     if (d !== undefined) {
-      body = JSON.stringify(d);
+      body = JSON.stringify(merge ? Object.assign({}, loaded ? cur || {} : old && old.b ? JSON.parse(old.b) : {}, d) : d);
       if (body.length > 45000) return Promise.reject(Object.assign(new Error('quota_exceeded'), { code: 'quota_exceeded' }));
     }
-    pending[p] = (pending[p] || 0) + 1;
-    if (d === undefined) col(c).delete(id); else col(c).set(id, JSON.parse(body));
+    const e = { b: body, n: Date.now() + '.' + (++obN), k: old ? (old.k ? old.k.concat([old.b]).slice(-8) : 0) : loaded ? [cur === undefined ? null : JSON.stringify(cur)] : 0 };
+    if (!loaded && merge && d !== undefined && (!old || old.m)) e.m = 1;
+    OB[p] = e; obSave();
+    /* 아직 서버 것을 못 받았으면 적어 두기만 한다. 받은 뒤 합쳐서 보낸다 */
+    if (!loaded) return Promise.resolve({ queued: true });
+    if (body === null) col(c).delete(id); else col(c).set(id, JSON.parse(body));
     later(() => { emitCol(c); emitDoc(p); });
-    const req = d === undefined ? run('dbDel', c, id) : run('dbSet', c, id, body);
-    return req.then(r => { if (r && r.rev === rev + 1) rev = r.rev; })
-      .catch(e => { load().catch(() => {}); throw e; })
-      .finally(() => { if (--pending[p] <= 0) delete pending[p]; });
+    return obSend(p);
   }
   const docRef = (c, id) => ({
     id,
-    set: (d, o) => write(c, id, o && o.merge ? Object.assign({}, col(c).get(id) || {}, d) : d),
+    set: (d, o) => write(c, id, d, !!(o && o.merge)),
     delete: () => write(c, id, undefined),
     get: async () => { if (!loaded) await load(); return docSnap(id, col(c).get(id)); },
     onSnapshot: (cb, err) => sub(docSubs, c + '/' + id, cb, err, () => docSnap(id, col(c).get(id)))
@@ -198,9 +265,9 @@
   async function upPhoto(b) {
     let stage = 'small';
     try {
-      try { run('dbg', 'pick ' + (b && b.size) + ' ' + (b && b.type)); } catch (e) {}
+      try { dbgRun('dbg', 'pick ' + (b && b.size) + ' ' + (b && b.type)); } catch (e) {}
       const blob = await smallJpeg(b, 30000);
-      try { run('dbg', 'small ' + blob.size); } catch (e) {}
+      try { dbgRun('dbg', 'small ' + blob.size); } catch (e) {}
       const b64 = await toB64(blob);
       if (b64.length > 200000) throw normErr('사진이 너무 커요. 다른 사진으로 해 주세요');
       toast('사진 올리는 중… 0%');
@@ -217,7 +284,7 @@
       if (!res || !res.id) throw normErr('사진을 올리지 못했어요');
       return res;
     } catch (err) {
-      try { run('dbg', 'photo ' + stage + ' size=' + (b && b.size) + ' err=' + ((err && err.message) || err) + ' ua=' + String(navigator.userAgent).slice(0, 70)); } catch (e) {}
+      try { dbgRun('dbg', 'photo ' + stage + ' size=' + (b && b.size) + ' err=' + ((err && err.message) || err) + ' ua=' + String(navigator.userAgent).slice(0, 70)); } catch (e) {}
       throw err;
     }
   }
@@ -225,7 +292,7 @@
     upload: async b => HAS_GS ? run('photoUpload', await toB64(b), b.type || 'image/jpeg') : upPhoto(b),
     delete: id => run('photoDelete', String(id))
   };
-  try { setTimeout(function () { try { run('dbg', 'boot 2026-12-14-1155 gs=' + HAS_GS + ' ' + String(navigator.userAgent).slice(0, 90)); } catch (e) {} }, 1200); } catch (e) {}
+  try { setTimeout(function () { try { dbgRun('dbg', 'boot 2026-12-14-1155 gs=' + HAS_GS + ' ' + String(navigator.userAgent).slice(0, 90)); } catch (e) {} }, 1200); } catch (e) {}
   const thumb = (id, s) => s ? 'https:/\/lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w400-rw' : 'https:/\/drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w1400';
   const lh3 = id => 'https:/\/lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w1400';
   window.__img = thumb;
@@ -1356,6 +1423,7 @@ html.pg .toast{bottom:calc(100px + var(--sb))}
 .rp-stats div{text-align:center}.rp-stats div+div{box-shadow:inset 1px 0 0 #EFE4D8}
 .rp-stats b{display:block;font-size:20px;font-weight:700;letter-spacing:-.02em}.rp-stats b.g{color:var(--greenink)}.rp-stats b.w{color:var(--warm)}
 .rp-stats span{font-size:12.5px;color:var(--mute)}
+.rp-stats b.long{font-size:min(19px,4.6vw);letter-spacing:-.04em;white-space:nowrap;line-height:37.2px}
 .rp-body .links{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px}
 .rp-body .links .lk{min-height:40px;padding:0 13px;border-radius:12px;font-size:13.5px;font-weight:600}
 .rp-body .links .lk.yt{background:var(--ink);color:#fff}
@@ -1859,6 +1927,26 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
 .dstage.none .d3{width:100%;height:100%;aspect-ratio:auto}
 @media(max-height:600px){.dstage{height:130px}.d3{width:min(94%,196px)}}
 @media (prefers-reduced-motion:reduce){.d3,.d3 .dglare{transition:none}}
+</style>
+<style id="start-20261223">
+#obpill{position:fixed;left:50%;bottom:calc(92px + var(--sb,0px));transform:translate(-50%,8px);z-index:61;max-width:calc(100vw - 32px);padding:8px 14px;border-radius:999px;background:rgba(74,46,34,.94);color:#fff;font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .28s,transform .28s,visibility 0s .28s}
+#obpill.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .28s,transform .28s}
+.starter{margin:14px 0 18px;padding:20px 16px 12px;border-radius:22px;background:var(--surface);box-shadow:0 6px 22px rgba(120,60,30,.08)}
+.starter h2{margin:0;font-size:21px;font-weight:800;letter-spacing:-.02em}
+.starter p{margin:6px 0 0;font-size:14.5px;line-height:1.5;color:var(--mute);word-break:keep-all}
+.starter h3{margin:18px 0 8px;font-size:14px;font-weight:700;color:var(--ink)}
+.stc{display:flex;flex-wrap:wrap;gap:8px}
+.stc button{min-height:44px;padding:0 15px;border:1.5px solid transparent;border-radius:999px;background:#f6ebdf;color:#4a382c;font-size:15px;font-weight:600;line-height:1;font-family:inherit;white-space:nowrap;transition:background-color .2s,transform .12s}
+.stc button[aria-pressed=true]{background:#c2533a;color:#fff}
+.stc.ex button[aria-pressed=true]{background:#4a382c;color:#fff;text-decoration:line-through}
+.stc button:active,.stgo:active{transform:scale(.96)}
+.starter .stn{font-size:13px}
+.stgo{position:sticky;bottom:calc(96px + var(--sb,0px));z-index:2;display:block;width:100%;min-height:54px;margin:18px 0 0;border:0;border-radius:16px;background:#c2533a;color:#fff;font-size:16.5px;font-weight:700;line-height:1.2;font-family:inherit;transition:background-color .2s,transform .12s}
+.stgo:disabled{background:#eaddd0;color:#6d5a4c}
+.stsk{display:block;width:100%;min-height:44px;margin:4px 0 0;border:0;background:none;color:var(--mute);font-size:14.5px;font-weight:600;line-height:1;font-family:inherit}
+.qrow button{min-height:56px!important;padding:8px 4px;font-size:15px;font-weight:600;line-height:1.2}.qrow button small{display:block;margin-top:4px;font-size:12.5px;font-weight:500;opacity:.85}
+@media (max-width:360px){body .misebar{flex-wrap:wrap}body .misebar .mt{flex:1 1 55%!important;min-width:0}body .misebar button{flex:1 1 100%}}
+@media (prefers-reduced-motion:reduce){#obpill,#obpill.on,.stc button,.stgo{transition:opacity .2s}}
 </style>
 <style id="feat-20261222">.qrow{display:flex;gap:8px;margin:12px 0}.qrow button,.saybtn{flex:1;min-height:44px;border:0;border-radius:14px;background:#f6ebdf;color:#4a382c;font:600 14px/1.2 inherit;font-family:inherit;white-space:nowrap;transition:background-color .2s,transform .12s}.qrow button[aria-pressed=true],.saybtn[aria-pressed=true]{background:#c2533a;color:#fff}.qrow button:active,.saybtn:active{transform:scale(.97)}.saybtn{display:block;width:calc(100% - 40px);margin:12px 20px}.lastmemo{margin:10px 0;padding:10px 12px;border-radius:12px;background:#f9f1e7;font-size:13.5px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}.meas{margin:10px 2px 0;font-size:12px;color:#8a7568;word-break:keep-all}.wqsec ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.wqsec li{display:flex;gap:6px}.wqsec button{min-height:44px;border:0;border-radius:14px;background:#fff;padding:0 14px;font-family:inherit;font-size:15px;font-weight:600}.wqsec li button:first-child{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wqsec .x{font-size:13px;font-weight:500;color:#8a7568}.shopby{margin:10px 0}</style>
 <style id="kind-20261222">.irow .sub .kd{color:#8a5a3c}.irow .sub .kd.r{font-weight:700}.shtx small.shkd{display:block;color:#8a5a3c;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}.pcta [data-act="buy"]{white-space:nowrap}</style>
@@ -3921,6 +4009,52 @@ function dtypeOf(n){const h=' '+String(n||'').replace(/\s+/g,' ')+' ';const t=p=
   if(t(/구이|스테이크|그릴|바베큐|바비큐|BBQ|로스트|오븐|꼬치|야키|야끼|구운|사테|케밥|탄두리|그라탕|그라탱|파피요트|시어링|불고기|떡갈비|함박|미트볼|미트로프|폭립|웰링턴|파이 /))return '구이';
   if(t(/볶음|볶이|이타메|스크램블|오믈렛|주물럭|두루치기|제육|파히타|고추잡채|마파|궁보|라조|깐쇼|소테|팔보채|유산슬|감바스|닭갈비|샹궈/))return '볶음';
   return '반찬'}
+/* 조리 시간: 글에 적힌 시간을 더한다. 범위는 큰 쪽, '또는'은 큰 쪽, 보관 안내는 뺀다 */
+const CV_WAIT=/재우|재워|재운|재움|숙성|절이|절여|절인|절임|굳히|굳혀|굳힌|냉장|냉동|불리|불려|불린|발효/;
+const CV_DUR=/(\d+(?:\.\d+)?)\s*시간(?:\s*(\d+)\s*분(?!의)|\s*(반)(?!나절))?|(\d+(?:\.\d+)?)\s*분(?!의|할|량|말)|(반나절|하룻\s?밤|하루|이틀)|(\d+)\s*일(?=\s*(?:정도\s*|간\s*|동안\s*)?(?:숙성|절|재[우워운]|발효|불[리려린]|담가|담궈|익[혀힌힐]))/g;
+function cvSum(text){
+  let total=0,all=0,big=0; /* all: '전체 조리는 30분 안에'처럼 전체 시간을 밝힌 값 */
+  String(text||'').split(/(?:[!?。\n]|\.(?!\d))+/).forEach(s=>{
+    const wait=CV_WAIT.test(s),L=[];let prev=0;
+    for(const m of s.matchAll(CV_DUR)){
+      const i=m.index,e=i+m[0].length,before=s.slice(prev,i),after=s.slice(e);
+      let v;
+      if(m[1])v=+m[1]*60+(m[2]?+m[2]:m[3]?30:0);else if(m[4])v=+m[4];else if(m[6])v=+m[6]*1440;
+      else{if(!wait||/^(?:에\s|\s*(?:한|두|세)\s*(?:번|끼|컵|알)|\s*(?:지난|묵은)\s*(?:밥|빵|식빵|찬밥))/.test(after))continue;
+        v=m[5]==='반나절'?360:m[5]==='하루'?1440:m[5]==='이틀'?2880:480}
+      /* 50~60분, 30분~1시간: 범위는 큰 쪽 하나 */
+      const range=/^\s*(?:[~∼〜\-–]|에서)\s*$/.test(before);
+      /* 보관·먹는 기한 안내는 조리 시간이 아니다 ('2시간 보관해 굳힌다' 같은 과정은 센다) */
+      if(/^\s*(?:(?:정도|가량|까지|이상|동안|간|은|는|도)\s*)*(?:(?:냉장|냉동|실온)\s*)?(?:보관\s*(?:이\s*)?(?:가능|할\s?수|기간)|(?:안에|이내에?|내에|내로)\s*[^,]{0,8}?(?:먹|드시|드세|소비|섭취)|지났|두고\s*(?:먹|드))/.test(after)||/(?:보관\s*(?:기간은?|기한은?|하면|시에?는?|할 때는?|가능(?:하며|하고)?)|유통기한은?|소비기한은?)\s*(?:약|최대|최장)?\s*(?:\d+\s*[~\-]\s*)?$/.test(before)){prev=e;continue}
+      const last=L[L.length-1];
+      const same=last&&(range||/^\s*(?:(?:이상|정도|가량)\s*)?[(（]\s*(?:약\s*)?$/.test(before)||/^\s*(?:(?:이상|정도|가량)\s*)?(?:또는|혹은|,?\s*(?:가능하면|길게는|최대))/.test(before)||/^\s*(?:정도)?\s*이?나\s/.test(before)||/(?:또는|혹은)/.test(before));
+      if(same)last.v=Math.max(last.v,v);else L.push({v});
+      prev=e;
+    }
+    /* 4시간 넘게 두는 시간은 같은 말을 두 번 적은 경우가 많아 가장 긴 것 하나만 센다 */
+    if(wait)L.forEach(x=>{if(x.v>=240){big=Math.max(big,x.v);x.v=0}});
+    const v=L.reduce((a,x)=>a+x.v,0);if(/(?:전체|총)\s*(?:조리|과정|소요)/.test(s))all=Math.max(all,v);else total+=v;
+  });
+  return Math.round(Math.max(total+big,all));
+}
+/* 분 → '1시간 20분', '1일 2시간' */
+const tLabel=t=>{const m=Math.round(+t||0);if(m<=60)return m+'분';if(m<1380){const h=m<600?Math.floor(m/60):Math.round(m/60),r=m<600?m%60:0;return h+'시간'+(r?' '+r+'분':'')}const H=Math.round(m/60),d=Math.floor(H/24),h=H%24;return h>=21?(d+1)+'일':d+'일'+(h>=4?' '+h+'시간':'')};
+/* 빵·베이킹·서양 디저트 → 양식. 우리 간식·반찬은 그대로 한식 */
+const CV_KR=/호떡|찐빵|약과|떡|붕어빵|호빵|계란빵|국화빵|풀빵|술빵|땅콩빵|꿀빵|막걸리|만주|양갱|찹쌀도넛|꽈배기|약밥|강정|사고$|청$|부각|달고나|돈가스|돈까스|탄두르|아팜|마르타박|도라야|펑리수|류샤|빠통고|룩츕|비빙카|자문|로쿰|김치|된장|고추장|간장|쌈장|불닭|라면|국수|냉면|쫄면|당면|파스타면|김밥|밥(?!솥)|죽$|찌개|전골|계란말이|순대|부침|볶음|조림|무침|[가-힣]전$/;
+const CV_BAKE=/빵(?!가루|빠레|게)|베이글|스콘|머핀|케이크|케익|쿠키|마들렌|휘낭시에|브라우니|타르트|카스테라|카스텔라|슈크림|에클레|마카롱|푸딩|티라미수|판나코타|크루아상|크로와상|바게트|치아바타|포카치아|도넛|도너츠|츄러스|츄로스|브륄레|까눌레|다쿠아즈|와플|팬케이크|크레페|갸또|시폰|브레드|바브카|브리오슈|프레첼|초콜릿|초콜렛|초코|수플레|페스트리|패스트리|블리니|도지마롤|시나몬롤|머랭|크럼블|스모어|러스크|(?:모카|커피|설탕|파인애플)번/;
+const CV_KRING=/카다멈|카다몸|코코넛 ?밀크|간장|된장|고추장|고춧가루|쌈장|참기름|들기름|들깨|액젓|새우젓|다시다|미원|연두|김치|깻잎|청양|대파|쪽파|통깨|참깨|깨소금|^깨$|매실|미림|맛술|청주|굴소스|쯔유|두반장|춘장|피시소스|카레|강황|마살라|떡|^밥$|즉석밥|햇반|찬밥|두부|^김$|라면|당면|어묵|콩나물|고사리|미역|다시마/;
+const CV_WSIGN=[/파스타|스파게티|펜네|링귀니|푸실리|마카로니|리가토니/,/파마산|파르메산|파르미지아노|그라나|페코리노/,/리코타|마스카포네|부라타|페타|브리치즈|까망베르|카망베르|고르곤졸라/,/발사믹|홀그레인|디종/,/바질|오레가노|로즈마리|타임$|^타임|이탈리안 ?시즈닝|허브 ?솔트/,/토마토 ?(?:소스|페이스트|퓨레)|홀 ?토마토/,/화이트 ?와인|레드 ?와인/,/생크림|휘핑/,/올리브/];
+const CV_BAKEING=/박력분|강력분|중력쌀가루|베이킹 ?파우더|드라이 ?이스트|^이스트$|인스턴트 ?이스트|바닐라/;
+function cvWest(n,ings){
+  const t=String(n||'');if(CV_KR.test(t))return false;
+  if(CV_BAKE.test(t))return true;
+  const L=(ings||[]).map(x=>String(Array.isArray(x)?x[0]:x));
+  if(L.some(x=>CV_KRING.test(x)))return false;
+  if(L.some(x=>CV_BAKEING.test(x))&&L.some(x=>/버터|계란|달걀|설탕|초콜|생크림/.test(x)))return true;
+  return CV_WSIGN.filter(re=>L.some(x=>re.test(x))).length>=3;
+}
+/* 내장 레시피: 만드는 법에 적힌 시간이 r.t보다 길면 맞추고, 빵·베이킹은 양식으로 */
+R.forEach(r=>{const d=DETAIL[r.n]||{},m=Math.min(2880,Math.round(cvSum((d.s||[]).join('\n'))/5)*5);if(m>r.t)r.t=m;if(r.c==='한식'&&cvWest(r.n,d.a||r.need.concat(r.base)))r.c='양식'});
 const SEASON={1:['굴','방어','꼬막','시금치','무','귤'],2:['꼬막','굴','달래','시금치','대게'],3:['달래','냉이','쑥','주꾸미','바지락'],4:['주꾸미','두릅','미나리','바지락','딸기'],5:['아스파라거스','완두콩','멍게','마늘종','참외'],6:['감자','매실','오이','전복','애호박'],7:['옥수수','토마토','장어','가지','수박'],8:['전복','복숭아','가지','깻잎','갈치'],9:['전어','대하','꽃게','고구마','배'],10:['대하','꽃게','고등어','버섯','사과'],11:['굴','방어','배추','무','과메기','단감'],12:['굴','방어','꼬막','대게','무','딸기']};
 const NOW_M=new Date().getMonth()+1;
 const KEY='todays-recipe-v1';
@@ -4225,7 +4359,7 @@ let DB=null,canWrite=true,live=false,syncState='local';
 const WQ={};
 const wr=(path,fn)=>{WQ[path]=(WQ[path]||Promise.resolve()).then(fn).catch(fail);return WQ[path]};
 const body=o=>{const b={};['n','pn','exp','add','q','loc','src','ok','at','done','auto','u','alt','price','lp','unit','lv'].forEach(k=>{if(o[k]!==undefined)b[k]=o[k]});return b};
-function fail(e){if(e&&e.code==='invalid_argument'){canWrite=false;syncState='ro';setSync();toast('보기 전용이라 바꿀 수 없어요')}else if(e&&e.code==='quota_exceeded')toast('저장 공간이 가득 찼어요. 안 쓰는 항목을 지워 주세요');else toast('저장하지 못했어요. 잠시 후 다시 시도해 주세요')}
+function fail(e){if(e&&e.code==='queued'){toast('아직 저장 못 했어요. 폰에 적어 뒀다가 다시 연결되면 저장할게요');return}if(e&&e.code==='invalid_argument'){canWrite=false;syncState='ro';setSync();toast('보기 전용이라 바꿀 수 없어요')}else if(e&&e.code==='quota_exceeded')toast('저장 공간이 가득 찼어요. 안 쓰는 항목을 지워 주세요');else toast('저장하지 못했어요. 잠시 후 다시 시도해 주세요')}
 const P={
   add(it){if(!DB){st.pantry.push(it);return}if(!canWrite)return fail({code:'invalid_argument'});st.pantry.push(it);wr('pantry/'+it.id,()=>DB.doc('pantry/'+it.id).set(body(it)))},
   upd(it,patch){Object.assign(it,patch);if(DB){if(!canWrite)return fail({code:'invalid_argument'});wr('pantry/'+it.id,()=>DB.doc('pantry/'+it.id).set(body(it)))}},
@@ -4376,7 +4510,7 @@ function card(o){
   const tags=r.src?`<span class="tag yt">${esc(r.yt.ch)} 링크</span><span class="tag cu">${r.c}</span>`:r.ai?`<span class="tag ai">AI 추천</span><span class="tag cu">${r.c}</span>`:`<span class="tag yt">${esc(chTag(r.yt.ch))} 참고</span><span class="tag cu">${r.c}</span>`+(r.kit?'<span class="tag kit">밀키트</span>':'')+(r.s.includes(NOW_M)?'<span class="tag sea">제철</span>':'');
   const ld=lastDays(r.n);const ate=ld==null?'':`<span class="tag ate">${ld===0?'오늘':ld===1?'어제':ld<7?ld+'일 전':lastAte(r.n)} 먹음</span>`;
   const ph=PHOTOS.find(x=>x.r===r.n);
-  return `<article class="card"><button class="favb${isFav(r.n)?' on':''}" data-act="fav" data-n="${esc(r.n)}" aria-label="${isFav(r.n)?'찜 해제':'찜하기'}" aria-pressed="${isFav(r.n)?'true':'false'}">${HEART}</button>${ph?`<img class="cimg" src="${blob(ph.a)}" alt="${esc(r.n)} 완성 사진" loading="lazy">`:`<div class="cill${WEBIMG[r.n]?' w':''}">${wImg(r,1)}</div>`}<div class="ct"><h3>${esc(r.n)}</h3><span class="time">${(()=>{const rt=rate(r.n);return rt.c?`<span class="rt">★ ${rt.avg.toFixed(1)}</span> · `:''})()}${r.t}분</span></div><div>${tags}${ate}</div>
+  return `<article class="card"><button class="favb${isFav(r.n)?' on':''}" data-act="fav" data-n="${esc(r.n)}" aria-label="${isFav(r.n)?'찜 해제':'찜하기'}" aria-pressed="${isFav(r.n)?'true':'false'}">${HEART}</button>${ph?`<img class="cimg" src="${blob(ph.a)}" alt="${esc(r.n)} 완성 사진" loading="lazy">`:`<div class="cill${WEBIMG[r.n]?' w':''}">${wImg(r,1)}</div>`}<div class="ct"><h3>${esc(r.n)}</h3><span class="time">${(()=>{const rt=rate(r.n);return rt.c?`<span class="rt">★ ${rt.avg.toFixed(1)}</span> · `:''})()}${tLabel(r.t)}</span></div><div>${tags}${ate}</div>
   ${a.use&&a.use.length?`<p class="use">먼저 먹을 재료: ${a.use.map(u=>`${esc(u.n)} ${dlab(u.d)}`).join(', ')}</p>`:''}
   ${r.why?`<p class="why">${esc(r.why)}</p>`:''}
   ${a.miss.length?(()=>{const m=matchPct(o);return `<div class="match" aria-label="재료 ${m}퍼센트 있음"><div class="match-track"><i style="width:${m}%"></i></div><strong>재료 ${m}% 있음</strong></div>`})():''}
@@ -4569,7 +4703,7 @@ function sResults(){const A=allScored();const terms=SQ.trim().split(/\s+/).map(t
   if(SF.pre&&PRE[SF.pre]&&SF.sort==='match'&&!terms.length)L2.sort(PRE[SF.pre].s);else L2.sort(cmp);
   return{all:A,byC,list:L2,terms}}
 function mini(o){const {r,a}=o;const ph=PHOTOS.find(x=>x.r===r.n);const m=Math.round(mp(o)*100);
-  return `<button class="mini" data-act="open" data-i="${r.id}"><span class="mimg">${ph?`<img src="${blob(ph.a,1)}" alt="" loading="lazy">`:wImg(r,0)}<span class="favb mini${isFav(r.n)?' on':''}" data-act="fav" data-n="${esc(r.n)}" role="button" aria-label="찜하기">${HEART}</span></span><b>${esc(r.n)}</b><small>${r.t}분 · ${a.miss.length?`재료 ${m}%`:'<em>바로 가능</em>'}</small></button>`}
+  return `<button class="mini" data-act="open" data-i="${r.id}"><span class="mimg">${ph?`<img src="${blob(ph.a,1)}" alt="" loading="lazy">`:wImg(r,0)}<span class="favb mini${isFav(r.n)?' on':''}" data-act="fav" data-n="${esc(r.n)}" role="button" aria-label="찜하기">${HEART}</span></span><b>${esc(r.n)}</b><small>${tLabel(r.t)} · ${a.miss.length?`재료 ${m}%`:'<em>바로 가능</em>'}</small></button>`}
 function sresHTML(){
   if((RC_LOAD.busy||SHEET_S.k==='wait')&&!RC_LOAD.cache)return skelGridHTML();
   const S=sResults();
@@ -4762,9 +4896,9 @@ function addAIRecipe(x,tmp,docId){
     const ex2=R.find(r=>r.n===name);if(ex2){if(!tmp){ex2.tmp=false;ex2.hidden=false}return ex2}}
   const c=normCui(x.c||x.cuisine);const tq=String(x.ty||x.kind||'').trim();const ty=(DTYPES.find(([k,l])=>k!=='전체'&&(k===tq||l===tq))||[])[0]||dtypeOf(name);
   const t=Math.max(5,Math.min(240,parseInt(x.t||x.time)||20));
-  const need=arr(x.need,12),base=arr(x.base,15);
+  const need=arr(x.need,40),base=arr(x.base,30);
   const raw=Array.isArray(x.a)?x.a:Array.isArray(x.amounts)?x.amounts:[];
-  const a=raw.map(v=>Array.isArray(v)?[String(v[0]??''),String(v[1]??'')]:[String(v&&v.n||''),String(v&&v.v||'')]).filter(v=>v[0]).slice(0,25);
+  const a=raw.map(v=>Array.isArray(v)?[String(v[0]??''),String(v[1]??'')]:[String(v&&v.n||''),String(v&&v.v||'')]).filter(v=>v[0]).slice(0,70);
   need.concat(base).forEach(n=>{const k=canon(n);if(!a.some(([m])=>{const b=String(m).replace(/\(.*?\)/g,'').trim();return canon(b)===k||nsp(b).includes(nsp(n))}))a.push([n,'적당량'])});
   const st2=arr(x.s||x.steps,12).map(v=>v.slice(0,300));
   if(!need.length||!st2.length)return null;
@@ -4792,7 +4926,7 @@ function dfLinkRecipe(v){
   const amounts=ing.map(x=>{
     if(x&&typeof x==='object'){const nm=String(x.name||'').trim();if(!nm)return null;const amt=[x.amount,x.unit].filter(z=>z!==undefined&&z!==null&&String(z).trim()).map(z=>String(z).trim()).join(' ').trim();return [nm.slice(0,30),amt||'적당량']}
     const nm=String(x||'').trim();return nm?[nm.slice(0,30),'적당량']:null;
-  }).filter(Boolean).slice(0,25);
+  }).filter(Boolean).slice(0,70);
   const steps=(Array.isArray(v.steps)?v.steps:[]).map(s=>String(s||'').trim()).filter(Boolean).slice(0,15);
   const name=String(v.title||v.name||'').trim().slice(0,40);
   if(!name||!amounts.length||!steps.length)return null;
@@ -4950,6 +5084,16 @@ let SAY=false;
 const sayStop=()=>{try{speechSynthesis.cancel()}catch(_){}};
 function sayStep(){if(!SAY||!CK)return;try{sayStop();const u=new SpeechSynthesisUtterance(CK.steps[CK.i]);u.lang='ko-KR';speechSynthesis.speak(u)}catch(_){}}
 const sayBtn=()=>('speechSynthesis' in window)?`<button type="button" class="saybtn" data-act="say" aria-pressed="${SAY}">${SAY?'읽어주기 끄기':'단계 읽어주기'}</button>`:'';
+/* 냉장고가 비었을 때 (2026-12-23): 집에 있는 것을 눌러서 한 번에 넣는다 */
+const STARTER=[['채소',['양파','대파','마늘','감자','당근','애호박','버섯','양배추','콩나물','청양고추']],['고기·계란',['계란','돼지고기','소고기','닭고기','베이컨','참치캔']],['그 밖에',['두부','김치','우유','치즈','어묵','만두','밥','라면']]],STX=['계란','우유','새우','꽃게','오징어','땅콩','호두','복숭아','오이','고수'];
+const STP=new Set();let STSKIP=false;try{STSKIP=localStorage.getItem('omh_stskip')==='1'}catch(_){}
+const starterOn=()=>!st.pantry.length&&!STSKIP;
+const stBtn=()=>STP.size?`${STP.size}개 냉장고에 넣기`:'집에 있는 재료를 눌러 주세요';
+function starterHTML(){const chip=(a,n,on)=>`<button type="button" data-act="${a}" data-n="${n}" aria-pressed="${on}">${n}</button>`,ex=new Set((st.exclude||[]).map(canon));
+  return `<section class="starter" aria-labelledby="h-st"><h2 id="h-st">집에 뭐가 있어요?</h2><p>누르기만 하면 만들 수 있는 요리를 찾아 드려요.</p>${STARTER.map(([t,L])=>`<h3>${t}</h3><div class="stc">${L.map(n=>chip('stp',n,STP.has(n))).join('')}</div>`).join('')}
+  <h3>못 먹거나 싫은 재료</h3><div class="stc ex">${STX.map(n=>chip('stx',n,ex.has(canon(n)))).join('')}</div><p class="stn">재료 이름으로 골라 빼요. 알레르기가 있으면 요리 전에 재료를 꼭 다시 확인해 주세요.</p>
+  <button type="button" class="stgo" data-act="stgo"${STP.size?'':' disabled'}>${stBtn()}</button><button type="button" class="stsk" data-act="stskip">나중에 넣을게요</button></section>`}
+const QL=(k,on)=>k==='wq'?(on?'해먹을 것에 담음<small>누르면 빼요</small>':'이번에 해먹기<small>홈에 모아 둬요</small>'):(on?'추천에서 뺐어요<small>누르면 다시 보여요</small>':'2주 추천 빼기<small>잠시 안 보여줘요</small>');
 function wqHTML(){const L=COOKQ.map(n=>R.find(r=>r.n===n&&!r.hidden&&!r.tmp)).filter(Boolean);if(!L.length)return '';
   return `<section class="hsec wqsec" aria-label="이번에 해먹을 것"><div class="hh"><h2>이번에 해먹을 것</h2><span class="hs-sub">${L.length}개</span></div><ul>${L.map(r=>`<li><button type="button" data-act="open" data-i="${r.id}">${esc(r.n)}</button><button type="button" class="x" data-act="wq" data-n="${esc(r.n)}" aria-label="${esc(r.n)} 목록에서 빼기">빼기</button></li>`).join('')}</ul></section>`}
 let FAV=new Set();try{FAV=new Set(JSON.parse(localStorage.getItem('favs')||'[]'))}catch(_){}
@@ -5032,7 +5176,7 @@ function openR_old(r){
   const amt=d?d.a:all.map(x=>[x,'']);
   const mark=nm=>{const b=String(nm).replace(/\(.*?\)/g,'').split(/ 또는 |\+|·/)[0].trim();if(!all.some(x=>canon(x)===canon(b)))return '';if(!has(b))return '<span class="mk n">없음</span>';const sh=a.short.find(s=>canon(s.n)===canon(b));return sh?`<span class="mk s">${sh.more}${sh.u} 더 필요</span>`:'<span class="mk y">✓</span>'};
   const shNote=nm=>{const b=String(nm).replace(/\(.*?\)/g,'').split(/ 또는 |\+|·/)[0].trim();const sh=a.short.find(s=>canon(s.n)===canon(b));return sh?`<p class="sub">${st.serv}인분에 ${fmtN(sh.need)}${sh.u} 필요 · 보유 ${sh.have}${sh.u}</p>`:''};
-  modal.innerHTML=`${gal}<h2>${esc(r.n)}</h2><p class="meta">${r.src?`<span class="ytm">직접 추가한 ${esc(r.yt.ch)} 레시피</span>`:r.ai?'<span class="ytm">AI가 보유 재료로 만든 레시피</span>':`<span class="ytm">참고 채널 · ${esc(r.yt.ch)}</span>`}<span>${r.c}</span>${r.ty?`<span>${DTL[r.ty]}</span>`:''}<span>${r.t}분</span>${(()=>{const rt=rate(r.n);return rt.c?`<span class="ate">★ ${rt.avg.toFixed(1)} · ${rt.n}번 먹음</span>`:''})()}${lastAte(r.n)?`<span class="ate">마지막으로 먹은 날 ${lastAte(r.n)}</span>`:''}${r.kit?'<span>밀키트 활용</span>':''}${r.s.length?`<span>제철 ${r.s.join('·')}월</span>`:''}</p>${links}
+  modal.innerHTML=`${gal}<h2>${esc(r.n)}</h2><p class="meta">${r.src?`<span class="ytm">직접 추가한 ${esc(r.yt.ch)} 레시피</span>`:r.ai?'<span class="ytm">AI가 보유 재료로 만든 레시피</span>':`<span class="ytm">참고 채널 · ${esc(r.yt.ch)}</span>`}<span>${r.c}</span>${r.ty?`<span>${DTL[r.ty]}</span>`:''}<span>${tLabel(r.t)}</span>${(()=>{const rt=rate(r.n);return rt.c?`<span class="ate">★ ${rt.avg.toFixed(1)} · ${rt.n}번 먹음</span>`:''})()}${lastAte(r.n)?`<span class="ate">마지막으로 먹은 날 ${lastAte(r.n)}</span>`:''}${r.kit?'<span>밀키트 활용</span>':''}${r.s.length?`<span>제철 ${r.s.join('·')}월</span>`:''}</p>${links}
   <div class="servrow"><h3>재료</h3><div class="step"><button data-act="serv" data-d="-1" aria-label="인분 줄이기">−</button><b>${st.serv}인분</b><button data-act="serv" data-d="1" aria-label="인분 늘리기">+</button></div></div>
   <div class="amt">${amt.map(([n,v])=>{const mk=mark(n);let sb=mk.includes('없음')?subOf(n):'';const coin=/멸치육수/.test(n)&&haveSet.has('멸치육수')?'멸치':/사골/.test(n)&&haveSet.has('사골육수')?'사골':'';if(coin)sb=`집에 있는 ${coin} 코인육수로: 물 500ml에 1알 (진하게는 2알)`;return `<div class="ar"><span class="an">${esc(n)}</span><b>${esc(scaleAmt(v,st.serv/2))}</b>${mk}${(k=>k?`<p class="sub">${k.r?'레시피':'보통'}: ${esc(k.t)}</p>`:'')(ingKind(n,v,d?d.s.join(' ')+' '+(d.t||''):'',r.n))}${sb?`<p class="sub">대체: ${esc(sb)}</p>`:''}${shNote(n)}</div>`}).join('')}</div>
   ${st.serv!==2?`<p class="hint" style="margin-top:8px">만드는 법에 적힌 양념 분량과 시간은 2인분 기준이에요. ${st.serv>2?'양이 늘면 끓이는 시간을 조금 늘려 주세요.':''}</p>`:''}
@@ -5410,7 +5554,7 @@ function siView(){
    ${d.tips.length?`<h3>쓰는 팁</h3><ul class="sitip">${d.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
    ${d.subs.length?`<h3>없을 때 대신</h3><ul class="sitip">${d.subs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
    ${d.shelf?`<p class="hint" style="margin-top:12px">보관 · ${esc(d.loc)} · ${esc(d.shelf)}</p>`:''}
-   ${rs.length?`<h3>우리 레시피북에서 쓰는 요리</h3><div class="sirec">${rs.map(r=>`<button data-act="open" data-i="${r.id}"><b>${esc(r.n)}</b><small>${r.c} · ${r.t}분</small></button>`).join('')}</div>`:''}
+   ${rs.length?`<h3>우리 레시피북에서 쓰는 요리</h3><div class="sirec">${rs.map(r=>`<button data-act="open" data-i="${r.id}"><b>${esc(r.n)}</b><small>${r.c} · ${tLabel(r.t)}</small></button>`).join('')}</div>`:''}
    <p class="hint" style="margin-top:12px">AI가 알려준 정보라 제품마다 다를 수 있어요.</p>
    <div class="sheetbar"><button class="pri" data-act="siadd" ${own?'disabled':''}>${own?'보유 재료에 있어요':'보유 재료에 추가'}</button><button data-act="siai">AI 레시피 찾기</button><button data-act="sinew">다른 양념</button><button data-act="close">닫기</button></div>`;
 }
@@ -5917,11 +6061,11 @@ function rwhy(o){const {a}=o;
   if(a.short&&a.short.length)return{t:`개수 부족: ${a.short.map(s=>shortTxt(s)).join(', ')}`,c:'m'};
   return{t:'재료 다 있어요',c:'g'}}
 function rrow(o){const {r}=o;const ph=PHOTOS.find(x=>x.r===r.n);const rt=rate(r.n);const w=rwhy(o);
-  return `<button class="rrow" data-act="open" data-i="${r.id}"><span class="rth ${tint(r)}">${ph?`<img src="${blob(ph.a,1)}" alt="" loading="lazy">`:wImg(r,0)}</span><span class="rtx"><b>${esc(r.n)}</b><span class="rme"><span class="num">${r.t}분</span><i></i><span>${esc(r.c)}</span>${rt.c?`<i></i><span class="rt">★ ${rt.avg.toFixed(1)}</span>`:''}${r.ai?'<i></i><span>AI</span>':''}</span><span class="rwhy ${w.c}">${esc(w.t)}</span></span><span class="favb row${isFav(r.n)?' on':''}" data-act="fav" data-n="${esc(r.n)}" role="button" aria-label="찜하기">${HEART}</span>${IC.chev18}</button>`}
+  return `<button class="rrow" data-act="open" data-i="${r.id}"><span class="rth ${tint(r)}">${ph?`<img src="${blob(ph.a,1)}" alt="" loading="lazy">`:wImg(r,0)}</span><span class="rtx"><b>${esc(r.n)}</b><span class="rme"><span class="num">${tLabel(r.t)}</span><i></i><span>${esc(r.c)}</span>${rt.c?`<i></i><span class="rt">★ ${rt.avg.toFixed(1)}</span>`:''}${r.ai?'<i></i><span>AI</span>':''}</span><span class="rwhy ${w.c}">${esc(w.t)}</span></span><span class="favb row${isFav(r.n)?' on':''}" data-act="fav" data-n="${esc(r.n)}" role="button" aria-label="찜하기">${HEART}</span>${IC.chev18}</button>`}
 function hcard(o,i){const {r,a}=o;const ph=PHOTOS.find(x=>x.r===r.n);const w=why(o);const desc=DETAIL[r.n]&&r.steps&&r.steps[0]?r.steps[0]:'';
-  return `<button class="hcard" data-act="open" data-i="${r.id}"><span class="hc-img t${i%3}">${ph?`<img src="${blob(ph.a)}" alt="" loading="lazy">`:wImg(r,1)}${w?`<span class="rchip ${w.c}"><i></i>${esc(w.t)}</span>`:''}<span class="favb mini${isFav(r.n)?' on':''}" data-act="fav" data-n="${esc(r.n)}" role="button" aria-label="찜하기">${HEART}</span></span><span class="hc-b"><b>${esc(r.n)}</b>${wxWhyTag(r)}${desc?`<span class="hc-d">${esc(desc)}</span>`:''}<span class="chips3"><span class="mc">${IC.clock}<span class="num">${r.t}분</span></span><span class="mc">${esc(r.c)}</span>${a.miss.length?`<span class="mc w">${a.miss.length}개 더 필요</span>`:a.short&&a.short.length?'<span class="mc w">조금 부족</span>':`<span class="mc g">${IC.check13}재료 다 있어요</span>`}</span></span></button>`}
+  return `<button class="hcard" data-act="open" data-i="${r.id}"><span class="hc-img t${i%3}">${ph?`<img src="${blob(ph.a)}" alt="" loading="lazy">`:wImg(r,1)}${w?`<span class="rchip ${w.c}"><i></i>${esc(w.t)}</span>`:''}<span class="favb mini${isFav(r.n)?' on':''}" data-act="fav" data-n="${esc(r.n)}" role="button" aria-label="찜하기">${HEART}</span></span><span class="hc-b"><b>${esc(r.n)}</b>${wxWhyTag(r)}${desc?`<span class="hc-d">${esc(desc)}</span>`:''}<span class="chips3"><span class="mc">${IC.clock}<span class="num">${tLabel(r.t)}</span></span><span class="mc">${esc(r.c)}</span>${a.miss.length?`<span class="mc w">${a.miss.length}개 더 필요</span>`:a.short&&a.short.length?'<span class="mc w">조금 부족</span>':`<span class="mc g">${IC.check13}재료 다 있어요</span>`}</span></span></button>`}
 function fracOf(p){const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1).getTime()};const add=pd(p.add||TODAY),now=pd(TODAY);const end=p.exp?pd(p.exp):now+left(p).d*864e5;const tot=Math.max(1,(end-add)/864e5);return Math.max(0,Math.min(1,(now-add)/864e5/tot))}
-const dcolH=d=>d<=0?['#D9480F','#B54708']:d<=7?['#E0A030','#8A5200']:['#B4472F','#8E3A25'];
+const dcolH=d=>d<=0?['#B23A26','#B23A26']:d<=3?['#E08A3C','#9A4B0C']:d<=7?['#E3B505','#8A5200']:['#A89A8C','#6F6257'];
 function ringSVG(sz,rr,w,frac,col,k){const C=2*Math.PI*rr,c=sz/2;return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${rr}" fill="#fff" stroke="#EFE4D8" stroke-width="${w}"/><circle class="rgp" cx="${c}" cy="${c}" r="${rr}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" transform="rotate(-90 ${c} ${c})" style="stroke-dashoffset:${(C*(1-frac)).toFixed(1)};--c:${C.toFixed(1)};--k:${k||0}"/></svg>`}
 function ringBtn(o,k){const {p,d}=o;const [c,tc]=dcolH(d);const lab=d===0?'오늘':d===1?'내일':d+'일';
   return `<button class="ring" data-act="pfind" data-id="${esc(p.id)}" aria-label="${esc(p.n)}, ${d===0?'오늘까지':d===1?'내일까지':d+'일 남음'}"><span class="rgw">${ringSVG(56,23,5,fracOf(p),c,k)}<b style="color:${tc}">${lab}</b></span><span class="rn">${esc(p.n)}</span></button>`}
@@ -6026,11 +6170,12 @@ function homeHTML(L0){
   if(H.dice)h+=`<button class="dicebtn" data-act="diceopen"><span class="di">🎲</span>오늘 뭐 먹지? 돌려 보기<small>랜덤</small></button>`;
   if((syncState==='wait'||syncState==='slow')&&!st.pantry.length)return h+skelHTML();
   if((RC_LOAD.busy||SHEET_S.k==='wait')&&!RC_LOAD.cache)return h+skelHTML();
+  const S0=starterOn();if(S0)h=(H.hello?kkHTML():'')+starterHTML()+h.slice((H.hello?kkHTML():'').length);
   if((st.exclude||[]).length)h+=`<p class="exnote">빼고 싶은 재료(${st.exclude.map(esc).join(', ')})가 들어간 레시피는 빼고 보여줘요 <button class="lnk" data-act="exgo">바꾸기</button></p>`;
   h+=wqHTML();
-  h+=wxCardHTML();
+  if(!S0){h+=wxCardHTML();
   h+=annivHomeHTML();
-  h+=annivRailHTML();
+  h+=annivRailHTML()}
   const hSortBar=`<div class="hsort" role="group" aria-label="홈 추천 정렬">${[['rand','🎲 랜덤'],['match','재료 많은 순'],['time','빠른 순'],['likes','인기 순']].map(([v,l])=>`<button type="button" data-act="hsort" data-v="${v}" aria-pressed="${HSORT===v}">${l}</button>`).join('')}<button type="button" class="hshuf" data-act="hshuffle" aria-label="추천 다시 섞기">🔀 다시 섞기</button></div>`;
   const pl=pickList(L0).slice(0,6);
   if(pl.length&&H.pick)h+=`<section class="hsec" aria-labelledby="h-pick"><div class="hh"><h2 id="h-pick">오늘 저녁, 이거 어때요</h2><span class="hs-sub">${HSORT==='rand'?'열 때마다 랜덤 추천':(L0.now.length?'안 해본 요리 먼저':'재료 조금만 더 있으면')}</span></div>${hSortBar}<div class="hcar" id="hcar">${pl.map(hcard).join('')}</div>${pl.length>1?`<div class="dots" id="hdots" aria-hidden="true">${pl.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`:''}</section>`;
@@ -6038,7 +6183,7 @@ function homeHTML(L0){
   if(H.soon&&(soon.length||over))h+=`<section class="hsec" aria-labelledby="h-soon"><div class="hh"><h2 id="h-soon">곧 기한이 끝나요</h2><button class="hlink" data-act="tab" data-t="fridge">냉장고${IC.chev16}</button></div>${over?`<p class="hnote">기한이 지난 재료도 ${over}개 있어요. <button data-act="fjump" data-g="over">정리하기</button></p>`:''}${soon.length?`<div class="rings">${soon.slice(0,14).map(ringBtn).join('')}</div>`:''}</section>`;
   if(H.ns)h+=nsHTML();
   const nowL=homeSortList(L0.now.filter(o=>!pl.includes(o))).slice(0,4);
-  if(H.now)h+=`<section class="hsec" aria-labelledby="h-now"><div class="hh"><h2 id="h-now">바로 만들 수 있어요 <span class="cnt num" data-cnt="${L0.now.length}">${L0.now.length}</span></h2></div>${L0.now.length?`<div class="rlist">${nowL.map(rrow).join('')}${L0.now.length>nowL.length?`<button class="rmore" data-act="rmode" data-m="now">바로 가능한 ${L0.now.length}개 모두 보기</button>`:''}</div>`:'<p class="empty">재료가 다 갖춰진 요리가 아직 없어요. 냉장고에 재료를 넣어 보세요.</p>'}</section>`;
+  if(H.now&&!S0)h+=`<section class="hsec" aria-labelledby="h-now"><div class="hh"><h2 id="h-now">바로 만들 수 있어요 <span class="cnt num" data-cnt="${L0.now.length}">${L0.now.length}</span></h2></div>${L0.now.length?`<div class="rlist">${nowL.map(rrow).join('')}${L0.now.length>nowL.length?`<button class="rmore" data-act="rmode" data-m="now">바로 가능한 ${L0.now.length}개 모두 보기</button>`:''}</div>`:'<p class="empty">재료가 다 갖춰진 요리가 아직 없어요. 냉장고에 재료를 넣어 보세요.</p>'}</section>`;
   const alm=homeSortList(L0.almost.filter(o=>!pl.includes(o))).slice(0,4);
   if(alm.length&&H.alm)h+=`<section class="hsec" aria-labelledby="h-alm"><div class="hh"><h2 id="h-alm">한두 개만 더 있으면</h2></div><div class="rlist">${alm.map(rrow).join('')}<button class="rmore" data-act="rmode" data-m="few">${L0.almost.length}개 모두 보기</button></div></section>`;
   return h+(H.ai?aiBox():'');
@@ -6135,7 +6280,7 @@ function diceRoll(wait=0){
 /* 짜잔: 창이 한 번 쿵 → 사진이 튀어나옴 + 빛살 → 도장 → 이름·정보 */
 function diceTada(calm){
   const o=DICER;if(!o||!DICEOV)return;const r=o.r,nE=diceQ('#dicename'),mE=diceQ('#dicemeta'),gE=diceQ('.dicebtns .pri'),sg=diceQ('#dstage');
-  sg.classList.remove('roll');sg.classList.add('win');nE.classList.remove('rolling');nE.textContent=r.n;mE.textContent=r.t+'분 · '+r.c+' · '+(!o.a.miss.length?'재료 다 있어요':'재료 '+Math.round(mp(o)*100)+'%');
+  sg.classList.remove('roll');sg.classList.add('win');nE.classList.remove('rolling');nE.textContent=r.n;mE.textContent=tLabel(r.t)+' · '+r.c+' · '+(!o.a.miss.length?'재료 다 있어요':'재료 '+Math.round(mp(o)*100)+'%');
   gE.disabled=false;gE.dataset.act='open';gE.dataset.i=r.id;if(calm||reduce())return;
   diceA(diceQ('.dicecard'),[{transform:'none'},{transform:'scale(1.026)',offset:.35},{transform:'scale(.995)',offset:.7},{transform:'none'}],{duration:280});
   const c3=diceQ('#d3'),gl=diceQ('.dglare');
@@ -6411,10 +6556,10 @@ function rpHTML(r,named){
   return `<div class="ux-rpsbar" id="uxRpsbar" aria-hidden="true"><i></i></div><div class="pgsc" id="rpsc">${hero}<div class="rp-body"><span class="bgt r" aria-hidden="true"><i>${esc(r.c)}${r.ty&&DTL[r.ty]?` ${esc(DTL[r.ty])}`:''}</i></span><div class="zm">
   ${chips?`<div class="rp-chips">${chips}</div>`:''}<h1 class="rp-h1">${esc(r.n)}</h1>${desc?`<p class="rp-desc">${esc(desc)}</p>`:''}<p class="rp-meta">${meta}</p>${(m=>m?`<p class="lastmemo"><b>지난번 메모 ${new Date(m.at).getMonth()+1}/${new Date(m.at).getDate()}</b> ${esc(m.memo)}</p>`:'')(rt.memos[0])}
   ${mine.length>1?`<div class="rp-gal">${mine.slice(1).map(x=>`<img src="${blob(x.a)}" alt="${esc(r.n)} 완성 사진" loading="lazy">`).join('')}</div>`:''}
-  <div class="rp-stats"><div><b class="num">${r.t}분</b><span>조리 시간</span></div><div><b class="num">${steps.length}단계</b><span>만드는 법</span></div><div>${need?`<b class="w num">${need}개 필요</b>`:'<b class="g">다 있어요</b>'}<span>재료</span></div></div>
+  <div class="rp-stats"><div><b class="${r.t<=60?'num':tLabel(r.t).length>5?'long':''}">${tLabel(r.t)}</b><span>조리 시간</span></div><div><b class="num">${steps.length}단계</b><span>만드는 법</span></div><div>${need?`<b class="w num">${need}개 필요</b>`:'<b class="g">다 있어요</b>'}<span>재료</span></div></div>
   ${nutriHTML(r)}
   ${links}
-  <div class="qrow"><button type="button" data-act="wq" data-n="${esc(r.n)}" aria-pressed="${COOKQ.includes(r.n)}">${COOKQ.includes(r.n)?'해먹을 것에 담음':'이번에 해먹기'}</button><button type="button" data-act="snz" data-n="${esc(r.n)}" aria-pressed="${zZz(r.n)}">${zZz(r.n)?'추천에서 뺐어요':'2주 추천 빼기'}</button></div>
+  <div class="qrow"><button type="button" data-act="wq" data-n="${esc(r.n)}" aria-pressed="${COOKQ.includes(r.n)}">${QL('wq',COOKQ.includes(r.n))}</button><button type="button" data-act="snz" data-n="${esc(r.n)}" aria-pressed="${zZz(r.n)}">${QL('snz',zZz(r.n))}</button></div>
   <div class="rp-seg"><div class="seg4" id="rpseg" role="tablist" aria-label="레시피 내용" style="--n:2;--i:0"><button role="tab" aria-selected="true" data-act="rpgo" data-k="rp-ing">재료</button><button role="tab" aria-selected="false" data-act="rpgo" data-k="rp-steps">만드는 법</button></div></div>
   <section class="rp-sec" id="rp-ing" aria-labelledby="rph-ing"><div class="rp-sh"><h2 id="rph-ing">재료</h2><div class="stepper"><button data-act="serv" data-d="-1" aria-label="인분 줄이기"${st.serv<=1?' disabled':''}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button><span aria-live="polite"><span class="num ${st.serv%2?'k1':'k2'}">${st.serv}</span>인분</span><button data-act="serv" data-d="1" aria-label="인분 늘리기"${st.serv>=8?' disabled':''}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button></div></div>
   <div class="rp-prog"><span class="tr"><i id="rpbar" style="width:${nIng?Math.round(nOn/nIng*100):0}%"></i></span><span><b class="num" id="rpon">${nOn}</b>/${nIng} 준비했어요</span></div>
@@ -6508,7 +6653,7 @@ function closeRP(fromPop){const p=byId('rp');if(p.hidden)return;if(!fromPop)lyDr
   if(!useVT){if(reduce()){hide();return}p.classList.add('anim-out');setTimeout(()=>{p.classList.remove('anim-out');hide()},300);return}
   vt(hide,'pop',()=>{if(th)th.style.viewTransitionName=''})}
 function rpShare(r){const d=DETAIL[r.n];const amt=d?d.a:[...r.need,...r.base].map(x=>[x,'']);const steps=(d?d.s:r.steps).map(x=>adapt(x));
-  const txt=`${r.n} (${st.serv}인분, ${r.t}분)\n\n재료\n${amt.map(([n,v])=>(([a,b])=>`- ${a} ${amtT(amtV(baseName(a),b,st.serv/2))}`.trim())(nmAmt(n,v))).join('\n')}\n\n만드는 법\n${steps.map((s,i)=>`${i+1}. ${s}`).join('\n')}`;
+  const txt=`${r.n} (${st.serv}인분, ${tLabel(r.t)})\n\n재료\n${amt.map(([n,v])=>(([a,b])=>`- ${a} ${amtT(amtV(baseName(a),b,st.serv/2))}`.trim())(nmAmt(n,v))).join('\n')}\n\n만드는 법\n${steps.map((s,i)=>`${i+1}. ${s}`).join('\n')}`;
   if(navigator.share){navigator.share({title:r.n,text:txt}).catch(()=>{});return}
   (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('레시피를 복사했어요. 가족 채팅에 붙여 넣으세요'),()=>toast('복사가 안 돼요. 화면을 길게 눌러 복사해 주세요'))}
 
@@ -6700,9 +6845,13 @@ document.addEventListener('click',e=>{
   else if(act==='ckplus'){if(!CK)return;const t=tmr(CK.i);if(!t)return;t.total+=60;t.left+=60;t.done=false;if(t.run)t.end+=60000;ckPaint()}
   else if(act==='ckreset'){if(!CK)return;const t=tmr(CK.i);if(!t)return;t.run=false;t.done=false;t.total=t.orig;t.left=t.orig;ckPaint()}
   else if(act==='say'){SAY=!SAY;if(SAY)sayStep();else sayStop();b.textContent=SAY?'읽어주기 끄기':'단계 읽어주기';b.setAttribute('aria-pressed',String(SAY))}
-  else if(act==='wq'){const n=b.dataset.n,i=COOKQ.indexOf(n);if(i<0)COOKQ.unshift(n);else COOKQ.splice(i,1);COOKQ=COOKQ.slice(0,20);wqSave();const on=COOKQ.includes(n);if(b.closest('.qrow')){b.textContent=on?'해먹을 것에 담음':'이번에 해먹기';b.setAttribute('aria-pressed',String(on))}toast(on?'홈의 "이번에 해먹을 것"에 담았어요':'목록에서 뺐어요');if(tab==='home')render()}
-  else if(act==='snz'){const n=b.dataset.n,on=!zZz(n);zSet(n,on?14:0);b.textContent=on?'추천에서 뺐어요':'2주 추천 빼기';b.setAttribute('aria-pressed',String(on));toast(on?'2주 동안 홈 추천에서 빼 둘게요':'다시 추천할게요');render()}
+  else if(act==='wq'){const n=b.dataset.n,i=COOKQ.indexOf(n);if(i<0)COOKQ.unshift(n);else COOKQ.splice(i,1);COOKQ=COOKQ.slice(0,20);wqSave();const on=COOKQ.includes(n);if(b.closest('.qrow')){b.innerHTML=QL('wq',on);b.setAttribute('aria-pressed',String(on))}toast(on?'홈의 "이번에 해먹을 것"에 담았어요':'목록에서 뺐어요');if(tab==='home')render()}
+  else if(act==='snz'){const n=b.dataset.n,on=!zZz(n);zSet(n,on?14:0);b.innerHTML=QL('snz',on);b.setAttribute('aria-pressed',String(on));toast(on?'2주 동안 홈 추천에서 빼 둘게요':'다시 추천할게요');render()}
   else if(act==='shopby'){SHOPBY=b.dataset.v;try{localStorage.setItem('omh_shopby',SHOPBY)}catch(_){}render()}
+  else if(act==='stp'||act==='stx'){const n=b.dataset.n;let on;if(act==='stp'){on=!STP.has(n);on?STP.add(n):STP.delete(n);const g=document.querySelector('[data-act="stgo"]');if(g){g.disabled=!STP.size;g.textContent=stBtn()}}
+    else{const i=st.exclude.findIndex(y=>canon(y)===canon(n));on=i<0;if(on)st.exclude.push(n);else st.exclude.splice(i,1);save()}b.setAttribute('aria-pressed',String(on))}
+  else if(act==='stgo'){const n=addPantry([...STP]);STP.clear();window.scrollTo(0,0);render();toast(n+'개를 냉장고에 넣었어요')}
+  else if(act==='stskip'){STSKIP=true;try{localStorage.setItem('omh_stskip','1')}catch(_){}window.scrollTo(0,0);render()}
   else if(act==='ckwake'){if(!CK)return;if(CK.on){CK.want=false;wakeRel();CK.on=false;wakePaint();toast('화면이 원래대로 꺼져요')}else wakeReq().then(()=>toast(CK&&CK.on?'요리하는 동안 화면이 꺼지지 않아요':'이 화면에서는 화면 켜두기를 쓸 수 없어요'))}
   else if(act==='dnclose')dnClose();
   else if(act==='dnburst'){const c=byId('dnconf'),k=byId('dnchk');if(c)c.className='conf '+(c.classList.contains('b1')?'b2':'b1');if(k)k.setAttribute('class','chk '+(k.classList.contains('g1')?'g2':'g1'))}
@@ -6853,7 +7002,7 @@ function gParts(txt){
       const m=it.match(/^(.+?)\s*((?:약\s*)?\d[\d\x2F.~\-]*\s*(?:g|kg|ml|mL|L|컵|큰술|작은술|숟가락|스푼|개|마리|모|장|쪽|줄기|대|봉|캔|알|조각|톨|cm|T|t|방울|꼬집|포기|단|줌|리터|인분).*)$/);
       let n=(m?m[1]:it.replace(/\s*(약간|적당량|조금)\s*$/,'')).replace(/\(.*?\)/g,'').replace(/[:：]$/,'').trim(),v=m?m[2].trim():(/(약간|적당량|조금)/.test(it)?'약간':'');
       if(!n||n.length>16||n==='물'||/^\d/.test(n))return;out.push([n,v.slice(0,30)])})});
-  const seen=new Set();return out.filter(([n])=>{const k=canon(n);if(seen.has(k))return false;seen.add(k);return true}).slice(0,25)}
+  const seen=new Set();return out.filter(([n])=>{const k=canon(n);if(seen.has(k))return false;seen.add(k);return true}).slice(0,70)}
 function addFoodRecipe(x){
   const name=String(x[0]||'').trim().slice(0,40);if(!name)return null;
   if(R.some(r=>r&&r.n===name))return null;
@@ -6862,7 +7011,7 @@ function addFoodRecipe(x){
   a.forEach(([n])=>{if(BASIC_ALL.has(canon(n)))base.push(n);else need.push(n)});
   if(!need.length)return null;
   const t=Math.max(10,Math.min(90,15+3*st2.length));
-  const r={id:R.length,n:name,t,kit:0,s:[],need:need.slice(0,12),base:base.slice(0,15),steps:[st2[0]],c:'한식',ty:dtypeOf(name),yt:{ch:'식품의약품안전처',q:name+' 레시피'},gov:1,tmp:false};
+  const r={id:R.length,n:name,t,kit:0,s:[],need:need.slice(0,40),base:base.slice(0,30),steps:[st2[0]],c:'한식',ty:dtypeOf(name),yt:{ch:'식품의약품안전처',q:name+' 레시피'},gov:1,tmp:false};
   R.push(r);DETAIL[name]={a:a,s:st2,t:String(x[12]||'').slice(0,300)};return r}
 let FOOD_ADDED=0;
 function foodApply(rows){
@@ -6931,9 +7080,8 @@ function cvItem(it){let m=(' '+it).match(new RegExp('\\s((?:약\\s*)?\\d[\\d./~\
   m=it.match(/\s(약간|적당량|조금|한 꼬집|한꼬집)$/);if(m)return [it.slice(0,m.index).trim(),m[1]];
   return [it.trim(),'']}
 function cvSteps(s){const ss=String(s).split(/(?<=[.!?다요])\s+(?=[가-힣A-Za-z0-9])/).map(x=>x.trim()).filter(Boolean).map(x=>/[.!?]$/.test(x)?x:x+'.');return ss.length?ss:[String(s)]}
-function cvTime(s,n){const mins=[...String(s).matchAll(/(\d+)\s*분/g)].reduce((a,m)=>a+ +m[1],0),hrs=[...String(s).matchAll(/(\d+)\s*시간/g)].reduce((a,m)=>a+ +m[1]*60,0);
-  return Math.max(10,Math.min(180,Math.round((10+mins+hrs+3*n)/5)*5))}
-function cvCui(n,ings){for(const [re,v] of CV_CUI)if(re.test(n))return v;return '한식'}
+function cvTime(s,n){return Math.max(10,Math.min(2880,Math.round((10+cvSum(s)+3*n)/5)*5))}
+function cvCui(n,ings){for(const [re,v] of CV_CUI)if(re.test(n))return v;return cvWest(n,ings)?'양식':'한식'}
 const SHEET_KEYS=new Set();
  
 let CV_KNOWN=null;
@@ -6981,7 +7129,7 @@ function cvAdd(x,fromNetwork){
   const st=cvSteps(String(x.steps||'').replace(/달걀/g,'계란').replace(/^\s*만드는 법\s*[:：]\s*/,''));
   const link=String(x.link||'');
   const plat=/instagram/.test(link)?'인스타그램':/youtu/.test(link)?'유튜브':link?'링크':'';
-  const r={id:R.length,n:name,rawn:String(x.title||''),t:cvTime(x.steps,st.length),kit:0,s:[],need:need.slice(0,16),base:base.slice(0,12),steps:[st[0]],ty:dtypeOf(name),c:cvCui(name,a),yt:{ch:x.author||plat||'직접 추가',q:name+' 레시피'},lnk:link,plat:plat,lk:+x.likes||0,sheet:1,hot:String((x&&(x.author||x.ch||x.source||x.src))||'').indexOf('핫한')>=0?1:0};
+  const r={id:R.length,n:name,rawn:String(x.title||''),t:cvTime(x.steps,st.length),kit:0,s:[],need:need.slice(0,40),base:base.slice(0,30),steps:[st[0]],ty:dtypeOf(name),c:cvCui(name,a),yt:{ch:x.author||plat||'직접 추가',q:name+' 레시피'},lnk:link,plat:plat,lk:+x.likes||0,sheet:1,hot:String((x&&(x.author||x.ch||x.source||x.src))||'').indexOf('핫한')>=0?1:0};
   ingFixAll1(r);
   const q=new Set(r.need.map(v=>canon(v)));const m=[];for(let i=1;i<=12;i++)if((SEASON[i]||[]).some(v=>q.has(canon(v))))m.push(i);r.s=m.length&&m.length<=6?m:[];
   R.push(r);ridxAdd(r);SHEET_KEYS.add(k);DETAIL[name]={a:a,s:st};cvCats(r.need.concat(r.base));if(x.thumb){TH[name]=String(x.thumb);if(fromNetwork)SHEET_TH[name]=String(x.thumb)}return r}
@@ -6998,8 +7146,11 @@ function cvSheetMerge(x,fromNetwork){
   const ingTxt=String(x.ing||'').replace(/달걀/g,'계란').replace(/^\s*재료\s*[:：]\s*/,'');
   const a=cvItems(ingTxt).map(it=>cvItem(it)).map(([n,v])=>[n.slice(0,40),v.slice(0,40)]).filter(([n])=>n);
   const st=cvSteps(String(x.steps||'').replace(/달걀/g,'계란').replace(/^\s*만드는 법\s*[:：]\s*/,''));
-  if(a.length){const need=[],base=[];a.forEach(([n])=>{const c=cvNorm(n);if(!c||CV_NOTFOOD.test(c)||c==='물')return;if(need.includes(c)||base.includes(c))return;(CV_BASIC.has(c)?base:need).push(c)});if(!need.length&&base.length)need.push(base.shift());if(need.length){ex.need=need.slice(0,16);ex.base=base.slice(0,12)}}
+  if(a.length){const need=[],base=[];a.forEach(([n])=>{const c=cvNorm(n);if(!c||CV_NOTFOOD.test(c)||c==='물')return;if(need.includes(c)||base.includes(c))return;(CV_BASIC.has(c)?base:need).push(c)});if(!need.length&&base.length)need.push(base.shift());if(need.length){ex.need=need.slice(0,40);ex.base=base.slice(0,30)}}
   if(st.length){ex.steps=[st[0]];DETAIL[name]=Object.assign(DETAIL[name]||{a:a,s:st},{a:a.length?a:(DETAIL[name]||{}).a||[],s:st})}
+  /* 시트 행은 새 글로 다시 계산. 내장 행은 손으로 적은 값이 있으니, 글에 적힌 시간이 더 길 때만 올린다 */
+  {const m=st.length?cvSum(x.steps):0;if(m&&(ex.sheet||m>ex.t))ex.t=cvTime(x.steps,st.length)}
+  if(ex.c==='한식'&&cvWest(name,a.length?a:(DETAIL[name]||{}).a))ex.c='양식';
   ex._gone=0;ex.hidden=0;
   if(x.thumb){TH[name]=String(x.thumb);if(fromNetwork)SHEET_TH[name]=String(x.thumb)}
   ridxTouch(ex);
@@ -7459,7 +7610,7 @@ function wxRule(r){
     if(!WXD||!r)return null;
     var cur=WXD.cur||{}, T=+cur.t, pop=(WXD.pop==null?null:+WXD.pop);
     var wet=wxWetCode(cur.code), rainy=!!wet||(pop!=null&&pop>=60);
-    var nm=String(r.n||''), cold=WX_COLD.test(nm.replace(/\s+/g,'')), warm=wxWarmName(nm,r.ty), oven=(+r.t||0)>=60;
+    var nm=String(r.n||''), cold=WX_COLD.test(nm.replace(/\s+/g,'')), warm=wxWarmName(nm,r.ty), oven=(+r.t||0)>=60&&+r.t<=180;
     if(rainy&&warm&&!cold)return{add:5,why:(wet==='snow'?'눈 오는 날이라 따뜻한 메뉴를 골랐어요':'비 오는 날이라 따뜻한 메뉴를 골랐어요')};
     if(T<=0&&!cold&&(warm||oven))return{add:5,why:'추운 날이라 뜨끈한 메뉴를 골랐어요'};
     if(T>=28){
@@ -7679,7 +7830,7 @@ function annivCandHTML(o){
     var miss=a.miss.length, short=(a.short&&a.short.length)||0;
     var h='<div class="ancand"><button class="ancmain" type="button" data-act="open" data-i="'+r.id+'">'
       +'<span class="rth t'+(Math.abs(+r.id||0)%3)+'">'+(ph?'<img src="'+blob(ph.a,1)+'" alt="" loading="lazy">':wImg(r,0))+'</span>'
-      +'<span class="antx"><b>'+esc(r.n)+'</b><small>'+esc((r.t||0)+'분 · '+(miss?'재료 '+miss+'개 더 필요':(short?'개수 부족':'재료 다 있어요')))+'</small></span>'
+      +'<span class="antx"><b>'+esc(r.n)+'</b><small>'+esc(tLabel(r.t)+' · '+(miss?'재료 '+miss+'개 더 필요':(short?'개수 부족':'재료 다 있어요')))+'</small></span>'
       +'</button>';
     if(miss||short)h+='<button class="ancbuy" type="button" data-act="buy" data-i="'+r.id+'" aria-label="'+esc(r.n)+' 장보기에 담기">장보기</button>';
     return h+'</div>';
@@ -8152,13 +8303,13 @@ render();
 .d[data-stage=over],.d[data-stage=today]{background:var(--redbg);color:var(--red)}
 .d[data-stage=soon]{background:#FDEBD7;color:#B54708}
 .d[data-stage=week]{background:#FFF4D6;color:#8A6D00}
-.d[data-stage=ok]{background:var(--greenbg);color:var(--greenink)}
+.d[data-stage=ok]{background:#EFEAE4;color:#5F5348}
 .d[data-stage=none]{background:var(--soft);color:var(--mute2);font-weight:500}
 .frow[data-stage=over] .fsub .u,.frow[data-stage=today] .fsub .u{color:var(--red);font-weight:700}
 .ddlegend{display:flex;flex-wrap:wrap;gap:6px 12px;margin:10px 2px 0;font-size:12px;color:var(--mute)}
 .ddlegend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:1px}
 .ddlegend .s-over i{background:var(--red)}.ddlegend .s-soon i{background:#E08A3C}
-.ddlegend .s-week i{background:#E3B505}.ddlegend .s-ok i{background:var(--greenfill)}
+.ddlegend .s-week i{background:#E3B505}.ddlegend .s-ok i{background:#A89A8C}
 /* 7. 빈 상태: 큰 아이콘 + 한 줄 + CTA 하나 */
 .empty.enh{display:flex;flex-direction:column;align-items:center;gap:6px;padding:36px 24px;border-radius:22px;line-height:1.55}
 .empty.enh .eico{width:64px;height:64px;border-radius:22px;background:var(--greenbg);color:var(--greenink);display:grid;place-items:center;margin-bottom:6px}
