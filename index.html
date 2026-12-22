@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-22-1000';
+  const POLL_MS = 15000, BUILD = '2026-12-22-1110';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -1841,7 +1841,26 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
  #intro .wx-in *,#intro .wx-buddy{animation:none!important}
  #intro .wx-flash{display:none!important}
 }
-</style><style id="feat-20261222">.qrow{display:flex;gap:8px;margin:12px 0}.qrow button,.saybtn{flex:1;min-height:44px;border:0;border-radius:14px;background:#f6ebdf;color:#4a382c;font:600 14px/1.2 inherit;font-family:inherit;white-space:nowrap;transition:background-color .2s,transform .12s}.qrow button[aria-pressed=true],.saybtn[aria-pressed=true]{background:#c2533a;color:#fff}.qrow button:active,.saybtn:active{transform:scale(.97)}.saybtn{display:block;width:calc(100% - 40px);margin:12px 20px}.lastmemo{margin:10px 0;padding:10px 12px;border-radius:12px;background:#f9f1e7;font-size:13.5px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}.meas{margin:10px 2px 0;font-size:12px;color:#8a7568;word-break:keep-all}.wqsec ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.wqsec li{display:flex;gap:6px}.wqsec button{min-height:44px;border:0;border-radius:14px;background:#fff;padding:0 14px;font-family:inherit;font-size:15px;font-weight:600}.wqsec li button:first-child{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wqsec .x{font-size:13px;font-weight:500;color:#8a7568}.shopby{margin:10px 0}</style>
+</style><style id="dice3d-20261222">
+.dstage{height:178px;perspective:820px;touch-action:auto}
+.dstage.win{touch-action:none;cursor:grab}
+.d3{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(94%,268px);aspect-ratio:1.586;z-index:1;transform-style:preserve-3d;transition:transform .4s cubic-bezier(.2,.7,.3,1)}
+.d3.hold{transition:transform .12s linear}
+.d3 .diceimg,.d3 .dface,.d3 .dback{position:absolute;inset:0;border-radius:16px;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.dstage .d3 .diceimg{transform:translateZ(.1px)}
+.dstage.win .d3 .diceimg{box-shadow:0 1px 0 var(--sand),0 3px 0 var(--sand),0 18px 30px rgba(90,50,30,.3)}
+.d3 .dface{display:none;overflow:hidden;transform:translateZ(1px);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);pointer-events:none}
+.d3 .dglare{position:absolute;top:-20%;bottom:-20%;left:-40%;right:-40%;background:linear-gradient(112deg,transparent 38%,rgba(255,255,255,.42) 50%,transparent 62%);transition:transform .4s;transform:translateX(34%)}
+.d3.hold .dglare{transition:none}
+.d3 em{position:absolute;left:12px;bottom:10px;padding:3px 9px;border-radius:999px;background:rgba(60,30,20,.55);color:#fff;font-size:12px;font-style:normal;font-weight:800}
+.d3 .dback{display:none;transform:rotateY(180deg);background:linear-gradient(135deg,#d4664a,#a93f2b)}
+.d3 .dback img{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;object-fit:contain}
+.dstage.win .dface,.dstage.win .dback{display:block}
+.dstage.none .d3{width:100%;height:100%;aspect-ratio:auto}
+@media(max-height:600px){.dstage{height:130px}.d3{width:min(94%,196px)}}
+@media (prefers-reduced-motion:reduce){.d3,.d3 .dglare{transition:none}}
+</style>
+<style id="feat-20261222">.qrow{display:flex;gap:8px;margin:12px 0}.qrow button,.saybtn{flex:1;min-height:44px;border:0;border-radius:14px;background:#f6ebdf;color:#4a382c;font:600 14px/1.2 inherit;font-family:inherit;white-space:nowrap;transition:background-color .2s,transform .12s}.qrow button[aria-pressed=true],.saybtn[aria-pressed=true]{background:#c2533a;color:#fff}.qrow button:active,.saybtn:active{transform:scale(.97)}.saybtn{display:block;width:calc(100% - 40px);margin:12px 20px}.lastmemo{margin:10px 0;padding:10px 12px;border-radius:12px;background:#f9f1e7;font-size:13.5px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}.meas{margin:10px 2px 0;font-size:12px;color:#8a7568;word-break:keep-all}.wqsec ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.wqsec li{display:flex;gap:6px}.wqsec button{min-height:44px;border:0;border-radius:14px;background:#fff;padding:0 14px;font-family:inherit;font-size:15px;font-weight:600}.wqsec li button:first-child{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wqsec .x{font-size:13px;font-weight:500;color:#8a7568}.shopby{margin:10px 0}</style>
 <style id="kind-20261222">.irow .sub .kd{color:#8a5a3c}.irow .sub .kd.r{font-weight:700}.shtx small.shkd{display:block;color:#8a5a3c;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}.pcta [data-act="buy"]{white-space:nowrap}</style>
 </head>
 <body><script>document.body.classList.add("pin-locked")</script>
@@ -6066,12 +6085,18 @@ function diceDom(){if(DICEOV)return DICEOV;const d=document.createElement('div')
   d.innerHTML=`<div class="dicecard" role="dialog" aria-modal="true" aria-labelledby="diceh"><p class="dt" id="diceh">오늘 뭐 먹지?</p>
   <div class="dicechips" role="group" aria-label="뽑을 범위">${[['all','전체'],['now','바로 가능'],['quick','15분 이내'],['fav','찜한 것']].map(([m,l])=>`<button data-act="dicemode" data-m="${m}" aria-pressed="false">${l}</button>`).join('')}</div>
   <div class="dicetaste" role="group" aria-label="당기는 맛">${DICE_TASTES.map(([k,lb])=>{const i=lb.indexOf(' ');return `<button data-act="dicetaste" data-t="${k}" aria-pressed="${!k}"><i aria-hidden="true">${lb.slice(0,i)}</i><span>${lb.slice(i+1)}</span></button>`}).join('')}</div>
-  <div class="dstage" id="dstage"><span class="dray" aria-hidden="true"></span><div class="diceimg" id="diceimg"></div><div class="dreel" aria-hidden="true"><div></div></div><b class="dtada" aria-hidden="true">짜잔!</b></div>
+  <div class="dstage" id="dstage"><span class="dray" aria-hidden="true"></span><div class="d3" id="d3"><div class="diceimg" id="diceimg"></div><span class="dface" aria-hidden="true"><i class="dglare"></i><em>꼬르륵</em></span><span class="dback" aria-hidden="true"><img src="pig-face.png" alt=""><em>꼬르륵</em></span></div><div class="dreel" aria-hidden="true"><div></div></div><b class="dtada" aria-hidden="true">짜잔!</b></div>
   <div class="dicename" id="dicename" aria-live="polite"></div><div class="dicemeta" id="dicemeta"></div>
   <div class="dicebtns"><button data-act="dicedraw"><i aria-hidden="true">${ICX.dice}</i>다시 뽑기</button><button class="pri" data-act="dicego" disabled>레시피 보기</button></div>
   <button class="dicex" data-act="diceclose" aria-label="닫기">✕</button></div>`;
-  d.addEventListener('click',e=>{if(e.target===d)diceClose()});document.body.appendChild(d);DICEOV=d;return d}
+  d.addEventListener('click',e=>{if(e.target===d)diceClose()});diceTiltOn(d);document.body.appendChild(d);DICEOV=d;return d}
 const diceQ=s=>DICEOV.querySelector(s);
+/* 뽑힌 카드(토스식 3D): 뒤집히며 나오고, 가만히 있으면 살짝 흔들리고, 손가락을 따라 기울며 빛이 스친다 */
+function diceTiltOn(d){const sg=d.querySelector('#dstage'),c=d.querySelector('#d3'),gl=c.querySelector('.dglare');let on=false;
+  const mv=e=>{if(!on)return;const b=sg.getBoundingClientRect(),x=Math.max(-.5,Math.min(.5,(e.clientX-b.left)/b.width-.5)),y=Math.max(-.5,Math.min(.5,(e.clientY-b.top)/b.height-.5));c.style.transform=`rotateX(${(-y*26).toFixed(1)}deg) rotateY(${(x*34).toFixed(1)}deg) scale(1.03)`;gl.style.transform=`translateX(${(-x*120).toFixed(0)}%)`};
+  const up=()=>{if(!on)return;on=false;c.classList.remove('hold');c.style.transform='';gl.style.transform=''};
+  sg.addEventListener('pointerdown',e=>{if(reduce()||!sg.classList.contains('win'))return;on=true;c.getAnimations().forEach(a=>a.cancel());gl.getAnimations().forEach(a=>a.cancel());c.classList.add('hold');try{sg.setPointerCapture(e.pointerId)}catch(_){}mv(e)});
+  sg.addEventListener('pointermove',mv);sg.addEventListener('pointerup',up);sg.addEventListener('pointercancel',up)}
 function diceA(el,k,o){try{return el.animate(k,Object.assign({id:'dice',easing:'cubic-bezier(.2,.7,.3,1)'},o))}catch(e){return null}}
 function diceStop(){clearTimeout(DICET);try{DICEOV.getAnimations({subtree:true}).forEach(a=>{if(a.id==='dice')a.cancel()})}catch(e){}}
 /* 누를 때: 칸은 말랑하게 눌렸다 튀어 오르고, 그림은 폴짝 뛴다 */
@@ -6113,7 +6138,10 @@ function diceTada(calm){
   sg.classList.remove('roll');sg.classList.add('win');nE.classList.remove('rolling');nE.textContent=r.n;mE.textContent=r.t+'분 · '+r.c+' · '+(!o.a.miss.length?'재료 다 있어요':'재료 '+Math.round(mp(o)*100)+'%');
   gE.disabled=false;gE.dataset.act='open';gE.dataset.i=r.id;if(calm||reduce())return;
   diceA(diceQ('.dicecard'),[{transform:'none'},{transform:'scale(1.026)',offset:.35},{transform:'scale(.995)',offset:.7},{transform:'none'}],{duration:280});
-  diceA(diceQ('#diceimg'),[{opacity:0,transform:'scale(.56) rotate(-8deg)'},{opacity:1,transform:'scale(1.09) rotate(2deg)',offset:.55},{opacity:1,transform:'scale(.98) rotate(-.6deg)',offset:.8},{opacity:1,transform:'none'}],{duration:400});
+  const c3=diceQ('#d3'),gl=diceQ('.dglare');
+  diceA(c3,[{transform:'translateY(14px) rotateX(24deg) rotateY(-540deg) scale(.5)'},{transform:'translateY(-8px) rotateX(-6deg) rotateY(14deg) scale(1.07)',offset:.72},{transform:'rotateY(-6deg) scale(.99)',offset:.88},{transform:'none'}],{duration:1000,easing:'cubic-bezier(.25,.6,.3,1)'});
+  diceA(gl,[{transform:'translateX(120%)'},{transform:'translateX(-120%)'}],{duration:800,delay:600,easing:'ease-in-out',fill:'backwards'});
+  diceA(c3,[{transform:'none'},{transform:'rotateY(11deg) rotateX(4deg)',offset:.25},{transform:'none',offset:.5},{transform:'rotateY(-11deg) rotateX(-3deg)',offset:.75},{transform:'none'}],{duration:4200,delay:1400,iterations:Infinity,easing:'ease-in-out'});
   diceA(diceQ('.dray'),[{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1) rotate(14deg)',offset:.35},{opacity:0,transform:'scale(1.22) rotate(34deg)'}],{duration:1000,easing:'ease-out'});
   const td=diceQ('.dtada');diceA(td,[{opacity:0,transform:'scale(2.4) rotate(-28deg)'},{opacity:1,transform:'scale(.9) rotate(-8deg)',offset:.5},{opacity:1,transform:'scale(1.08) rotate(-14deg)',offset:.75},{opacity:1,transform:'scale(1) rotate(-11deg)'}],{duration:280,delay:140,fill:'both'});
   diceA(td,[{opacity:1,transform:'scale(1) rotate(-11deg)'},{opacity:0,transform:'scale(.7) rotate(-4deg)'}],{duration:200,delay:1700,fill:'forwards',easing:'ease-in'});
@@ -6366,8 +6394,9 @@ function rpHTML(r,named){
   const steps=(d?d.s:r.steps).map(x=>adapt(x));const need=a.miss.length+a.short.length;
   const pin=r.src?null:vidOf(r);const vr=r.src?null:VREC[r.n],auto=!!(pin&&pin.auto);
   const ytSort=r=>'https:/\/www.youtube.com/results?search_query='+encodeURIComponent(vidTerm(vidQ(r)))+'&sp=CAM%253D';
-  const links=`<div class="links">${r.src?`<a class="lk yt" href="${esc(r.src)}" target="_blank" rel="noopener">${PLAY}원본 ${esc(r.yt.ch)} 보기</a>`:`${r.lnk?`<a class="lk yt" href="${esc(r.lnk)}" target="_blank" rel="noopener">${PLAY}원본 ${esc(r.plat)} 보기</a>`:''}<a class="lk${r.lnk?'':' yt'}" href="${esc(ytSort(r))}" target="_blank" rel="noopener">${PLAY}유튜브 인기영상 보기</a>`}${pin&&!r.src?`<a class="lk" href="https:/\/www.youtube.com/watch?v=${pin.v}" target="_blank" rel="noopener">${auto?'조회수 높은 영상':'우리 집 고정 영상'}</a>`:''}${!r.src&&canPin()?`<button class="lk pin" data-act="vpin" data-i="${r.id}">${pin?'고정 영상 바꾸기':'영상 고정하기'}</button>`:''}</div>
-  ${r.src?'':VPIN===r.id?`<div class="vpin"><input id="vpinIn" type="url" inputmode="url" placeholder="유튜브 영상 링크 붙여넣기" autocomplete="off" aria-label="고정할 유튜브 영상 링크"><button data-act="vpinsave" data-i="${r.id}">고정</button></div><p class="vhint">유튜브에서 영상을 열고 공유 → 링크 복사한 주소를 붙여 넣어 주세요.${pin&&!auto?` <button class="linkish" data-act="vpindel" data-i="${r.id}">고정 풀기</button>`:''}</p>`:`<p class="vhint">${auto?`${esc(pin.ch||'')} 영상, 조회수 ${fmtV(pin.views)}${pin.pub?', '+esc(String(pin.pub).slice(0,4))+'년':''}`:pin?(DB?'가족이 고정해 둔 영상이 열려요.':'고정해 둔 영상이 열려요.'):`'${esc(vidQ(r))}' 영상 중 가장 잘 맞는 영상으로 바로 가요.`}</p>`}${vr&&vr.x&&!r.src?`<p class="vhint vrec">${r.vrec?'영상을 보고 고친 레시피예요. ':'원래 레시피로 보고 있어요. '}<button class="linkish" data-act="vrev" data-i="${r.id}">${r.vrec?'원래 레시피로 되돌리기':'영상 기준으로 다시 보기'}</button></p>`:''}`;
+  const olnk=r.src||r.lnk,oname=r.src?r.yt.ch:r.plat;
+  const links=`<div class="links">${olnk?`<a class="lk yt" href="${esc(olnk)}" target="_blank" rel="noopener">${PLAY}원본 ${esc(oname)} 보기</a>`:`<a class="lk yt" href="${esc(auto?'https://www.youtube.com/watch?v='+pin.v:ytSort(r))}" target="_blank" rel="noopener">${PLAY}유튜브 ${auto?'':'인기'}영상 보기</a>`}</div>
+  ${!olnk&&auto?`<p class="vhint">${esc(pin.ch||'')} 영상, 조회수 ${fmtV(pin.views)}${pin.pub?', '+esc(String(pin.pub).slice(0,4))+'년':''}</p>`:''}${vr&&vr.x&&!r.src?`<p class="vhint vrec">${r.vrec?'영상을 보고 고친 레시피예요. ':'원래 레시피로 보고 있어요. '}<button class="linkish" data-act="vrev" data-i="${r.id}">${r.vrec?'원래 레시피로 되돌리기':'영상 기준으로 다시 보기'}</button></p>`:''}`;
   const all=[...r.need,...r.base],amt=d?d.a:all.map(x=>[x,'']),ck=CHK[r.n]||new Set();
   const irows=amt.map(([n0,v0],i)=>{const [n,v]=nmAmt(n0,v0),b=baseName(n),A=amtV(b,v,st.serv/2),inR=all.some(x=>canon(x)===canon(b));let mk='',mc='';
     if(inR){if(!has(b)){mk='없음';mc='n'}else{const sh=a.short.find(s=>canon(s.n)===canon(b));if(sh){mk=`${shV(sh)} 부족`;mc='s'}else if(!haveSet.has(canon(b))&&st.basics&&BASICC.has(canon(b))){mk='기본';mc='b'}else{mk='있음';mc='y'}}}
