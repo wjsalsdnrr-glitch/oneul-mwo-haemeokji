@@ -67,7 +67,8 @@ for v in V:
     elif re.fullmatch(r'https://[A-Za-z0-9.-]+/[^\s"<>\\]{4,400}',ph) and not re.search(r'goods_view|/m/item/|\.html?($|\?)',ph):w['i']=ph
     elif ph:bad.append(('사진 주소',n))
     # 보틀벙커 상품 주소(있으면 앱에서 그 상품으로 바로 간다)
-    bb=v.get('보틀벙커','').strip()
+    bb=v.get('보틀벙커','').strip() or next((u for u in[pu]+[x[1] for x in src if len(x)>1] if 'bottlebunker.co.kr/product?item_cd=' in u),'')
+    bb=re.sub(r'^https?://(?:www\.)?bottlebunker\.co\.kr/product\?(?:[^#]*&)?item_cd=(\d+).*',r'https://www.bottlebunker.co.kr/product?item_cd=\1',bb)
     if re.fullmatch(r'https://www\.bottlebunker\.co\.kr/product\?item_cd=\d{6,14}',bb):w['b']=bb
     elif bb:bad.append(('보틀벙커 주소',n))
     # 사용자가 직접 보내 준 사진(tools/photo.json)이 있으면 그것을 먼저 쓴다
