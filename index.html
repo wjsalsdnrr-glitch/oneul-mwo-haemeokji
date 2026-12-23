@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-23-1000';
+  const POLL_MS = 15000, BUILD = '2026-12-23-1130';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -1154,8 +1154,8 @@ html.zoomed #view,html.zoomed .modal>*,html.zoomed .page .zm,html.zoomed .ssc{zo
 
 .tabbar{position:fixed;left:50%;bottom:calc(14px + var(--sb));z-index:22;transform:translateX(-50%);width:min(362px,calc(100% - 28px));height:64px;padding:6px;border-radius:999px;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 10px 30px rgba(120,60,30,.13),0 0 0 1px rgba(120,60,30,.05);transition:width .5s var(--sheet),height .5s var(--sheet)}
 .tabbar.min{width:min(300px,calc(100% - 28px));height:54px}
-.tb-btns{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:100%}
-.tb-ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/5);border-radius:999px;background:var(--greenbg);transform:translateX(calc(var(--i,0)*100%));transition:transform .55s var(--spring)}
+.tb-btns{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));height:100%}
+.tb-ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/6);border-radius:999px;background:var(--greenbg);transform:translateX(calc(var(--i,0)*100%));transition:transform .55s var(--spring)}
 .tb-btns button{position:relative;min-height:0;height:100%;padding:0;border:0;border-radius:999px;background:transparent;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:color .3s}
 .tb-btns button[aria-selected=true]{color:var(--greenink)}
 .tb-btns .ti{position:relative;display:grid;place-items:center}
@@ -1962,7 +1962,7 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
 .wst i{width:7px;height:7px;border-radius:50%;background:#eaddd0}.wst i.on{background:#a93f3f}.wst i.half{background:linear-gradient(90deg,#a93f3f 50%,#eaddd0 50%)}
 .wmore{padding:2px 16px 16px}.wmore p{margin:10px 0 0;font-size:14px;line-height:1.5;color:var(--mute);word-break:keep-all}
 .wmore h3{margin:16px 0 8px;font-size:14px;font-weight:700}
-.wnt{margin:0;padding:12px 14px;border-radius:14px;background:var(--soft)}.wnt div{display:flex;gap:10px;font-size:14.5px;line-height:1.5}.wnt div+div{margin-top:4px}.wnt dt{flex:none;width:30px;color:var(--mute)}.wnt dd{margin:0;word-break:keep-all}
+.wnt{margin:0;padding:12px 14px;border-radius:14px;background:var(--soft)}.wnt div{display:flex;gap:10px;font-size:14.5px;line-height:1.5}.wnt div+div{margin-top:4px}.wnt dt{flex:none;width:32px;color:var(--mute)}.wnt dd{margin:0;word-break:keep-all}
 .wrs{display:flex;flex-wrap:wrap;gap:8px}.wrs button,.wsort button{min-height:44px;padding:0 14px;border:0;border-radius:999px;background:#f6ebdf;color:#4a382c;font-family:inherit;font-size:14px;font-weight:600;text-align:left}
 .wsrc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.wsrc a,.wsrc span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:var(--soft);color:var(--ink);font-weight:600;text-decoration:none}.wsrc a::after{content:"";width:6px;height:6px;margin-left:7px;border:solid currentColor;border-width:1.6px 1.6px 0 0;transform:rotate(45deg)}.wsrc span{background:none;padding:0 2px;color:var(--mute)}.wsrc small{flex-basis:100%;font-size:13px}
 .wtg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.wtg em{padding:3px 9px;border-radius:999px;background:#f8e4dc;color:#8e3a25;font-size:12.5px;font-style:normal;font-weight:600}
@@ -1971,7 +1971,17 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
 .wfoot{margin:12px 2px 0;font-size:13px;line-height:1.55;color:var(--mute);word-break:keep-all}
 .wpick{margin:28px 0 0}.wpick h2{margin:0;font-size:20px;font-weight:700;letter-spacing:-.03em}.wpick>p:not(.wfoot){margin:6px 0 12px;font-size:14.5px;color:var(--mute);word-break:keep-all}
 .wmini{margin-top:10px;border-radius:18px;background:var(--soft)}
-@media (max-width:360px){.wtop,.wmini{gap:12px;padding:14px 12px}.wst{grid-template-columns:1fr}.lseg.tsg button{font-size:14px;letter-spacing:-.03em}}
+.wcard{scroll-margin-top:calc(var(--navh,52px) + var(--st,0px) + 88px)}
+.wun{display:block;margin-top:9px;font-size:13px;color:var(--mute)}
+.wsels{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+.wsel{display:block;min-width:0}.wsel span{display:block;margin:0 0 5px 4px;font-size:13px;color:var(--mute)}
+.wsel select{width:100%;min-height:46px;padding:0 34px 0 14px;border:0;border-radius:14px;color:var(--ink);font-family:inherit;font-size:16px;font-weight:600;-webkit-appearance:none;appearance:none;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%236d5a4c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5L6 6l4.5-4.5'/%3E%3C/svg%3E") no-repeat right 14px center}
+.wcnt{margin:0 2px 10px;font-size:14px;color:var(--mute)}.wcnt b{color:var(--ink);font-size:16px}
+.wall,.wempty button{display:block;width:100%;min-height:50px;margin:12px 0 0;border:0;border-radius:14px;background:#f6ebdf;color:#4a382c;font-family:inherit;font-size:15px;font-weight:700}
+.wempty{padding:36px 16px;text-align:center;border-radius:20px;background:var(--surface)}.wempty p{margin:0;font-size:15.5px;color:var(--mute)}
+.wskel i{display:block;height:148px;margin:0 0 12px;border-radius:20px;background:var(--soft);animation:wsk 1.2s ease-in-out infinite alternate}@keyframes wsk{to{opacity:.55}}
+@media (max-width:360px){.wtop,.wmini{gap:12px;padding:14px 12px}.wst{grid-template-columns:1fr}.wsort{gap:6px}.wsort button{padding:0 11px}.tl{font-size:11px;letter-spacing:-.03em}}
+@media (prefers-reduced-motion:reduce){.wskel i{animation:none}}
 </style>
 <style id="feat-20261222">.qrow{display:flex;gap:8px;margin:12px 0}.qrow button,.saybtn{flex:1;min-height:44px;border:0;border-radius:14px;background:#f6ebdf;color:#4a382c;font:600 14px/1.2 inherit;font-family:inherit;white-space:nowrap;transition:background-color .2s,transform .12s}.qrow button[aria-pressed=true],.saybtn[aria-pressed=true]{background:#c2533a;color:#fff}.qrow button:active,.saybtn:active{transform:scale(.97)}.saybtn{display:block;width:calc(100% - 40px);margin:12px 20px}.lastmemo{margin:10px 0;padding:10px 12px;border-radius:12px;background:#f9f1e7;font-size:13.5px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}.meas{margin:10px 2px 0;font-size:12px;color:#8a7568;word-break:keep-all}.wqsec ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.wqsec li{display:flex;gap:6px}.wqsec button{min-height:44px;border:0;border-radius:14px;background:#fff;padding:0 14px;font-family:inherit;font-size:15px;font-weight:600}.wqsec li button:first-child{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wqsec .x{font-size:13px;font-weight:500;color:#8a7568}.shopby{margin:10px 0}</style>
 <style id="kind-20261222">.irow .sub .kd{color:#8a5a3c}.irow .sub .kd.r{font-weight:700}.shtx small.shkd{display:block;color:#8a5a3c;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}.pcta [data-act="buy"]{white-space:nowrap}</style>
@@ -4396,7 +4406,7 @@ const S={
   del(it){st.shop=st.shop.filter(x=>x!==it);if(DB){if(!canWrite)return fail({code:'invalid_argument'});wr('shop/'+it.id,()=>DB.doc('shop/'+it.id).delete())}}
 };
 function setSync(){const bt=document.getElementById('buildTag');if(bt)bt.textContent=BUILD;const M={local:['','이 기기에만 저장','이 기기만'],wait:['wait','연결 중…','연결 중'],slow:['wait','연결이 늦어지고 있어요','연결 지연'],live:['on','가족과 실시간 공유 중','실시간 공유'],ro:['ro','보기 전용','보기 전용']};const m=M[syncState]||M.local;const si=document.getElementById('syncInfo');if(si)si.textContent=m[1];const el=document.getElementById('sync');if(!el)return;el.className='sync '+m[0];el.setAttribute('aria-label',m[1]);el.innerHTML=`<span class="sl">${m[1]}</span><span class="ss" aria-hidden="true">${m[2]}</span>`;el.style.display=(syncState==='live')?'none':''}
-const TABS=['home','fridge','recipes','shop','log'];const OLDTAB={home:'home',fridge:'fridge',recipes:'recipes',shop:'shop',log:'log',now:'home',almost:'recipes',season:'recipes',search:'recipes',expiry:'fridge'};
+const TABS=['home','fridge','recipes','shop','log','wine'];const OLDTAB={home:'home',fridge:'fridge',recipes:'recipes',shop:'shop',log:'log',now:'home',almost:'recipes',season:'recipes',search:'recipes',expiry:'fridge'};
 const mob=()=>window.matchMedia('(max-width:900px)').matches;
 let tab=OLDTAB[location.hash.slice(1)]||'home';
 let haveSet=new Set();
@@ -4770,6 +4780,7 @@ function render(){WI_N=0;const RK=rowsKeep();
   else if(tab==='fridge')v.innerHTML=fridgeHTML();
   else if(tab==='recipes'){const a=document.activeElement;if(!entering&&a&&a.id==='sq'&&document.getElementById('sres'))sUpdate();else v.innerHTML=recipesHTML(L0)}
   else if(tab==='log')renderLog(v,entering);
+  else if(tab==='wine'){const a=document.activeElement;if(!entering&&a&&a.id==='wsq'&&byId('wlist'))winePaint();else v.innerHTML=wineTabHTML()}
   else v.innerHTML=shopHTML();
   st.pantry.forEach(p=>SEEN.add(p.id));render.done=true;FLASH=null;
   if(entering)enterAnim(v);
@@ -5119,49 +5130,65 @@ function starterHTML(){const chip=(a,n,on)=>`<button type="button" data-act="${a
   <h3>못 먹거나 싫은 재료</h3><div class="stc ex">${STX.map(n=>chip('stx',n,ex.has(canon(n)))).join('')}</div><p class="stn">재료 이름으로 골라 빼요. 알레르기가 있으면 요리 전에 재료를 꼭 다시 확인해 주세요.</p>
   <button type="button" class="stgo" data-act="stgo"${STP.size?'':' disabled'}>${stBtn()}</button><button type="button" class="stsk" data-act="stskip">나중에 넣을게요</button></section>`}
 const QL=(k,on)=>k==='wq'?(on?'해먹을 것에 담음<small>누르면 빼요</small>':'이번에 해먹기<small>홈에 모아 둬요</small>'):(on?'추천에서 뺐어요<small>누르면 다시 보여요</small>':'2주 추천 빼기<small>잠시 안 보여줘요</small>');
-/* 와인 (2026-12-23). 목록과 레시피 추천이 이 자료 하나를 같이 쓴다.
-   p: 단맛·산미·타닌·바디(5점). 출처에 숫자가 있는 것만 적고, 출처마다 다르면 [작은 값, 큰 값]. 없으면 p를 비운다(미확인)
-   srcs: [출처 이름, 주소]. 열리는지 확인한 주소만 넣고, 모르면 이름만 적는다
-   pick: 추천할 요리 성격. 비우면 목록에만 나온다 */
-const WINE_AX=[['sweet','단맛'],['acid','산미'],['tan','타닌'],['body','바디']],WINE_DAY='2026-12-23';
-const WINES=[
-  {id:'montes-merlot',n:'몬테스 알파 메를로',from:'칠레 · 메를로',price:31900,list:38600,c:'#6b1f33',p:{sweet:1,acid:3,tan:4,body:3},pick:['beef','ragu'],
-   aroma:'라즈베리, 블랙체리, 단 자두, 초콜릿, 삼나무',taste:'잘 익은 과일, 후추, 초콜릿',end:'매끄러움과 부드러운 타닌의 조화',srcs:[['키햐','https://m.kihya.com/goods/goods_view.php?goodsNo=1000002891']],
-   note:'타닌 점수는 높지만 질감은 부드럽다고 소개돼 있어요.'},
-  {id:'lackey-shiraz',n:'킬리카눈 더 래키 쉬라즈',from:'호주 · 쉬라즈',price:19900,list:24900,c:'#4a2140',p:{sweet:1,acid:3,tan:[3,4],body:[3,4]},pick:['beef','ragu'],
-   aroma:'블랙베리, 자두',taste:'초콜릿, 후추',end:'풍부한 타닌',srcs:[['키햐','https://m.kihya.com/goods/goods_view.php?goodsNo=1000009347'],['데일리샷','https://dailyshot.co/m/item/7112'],['루다와인']],
-   note:'타닌과 바디는 파는 곳마다 점수가 달라 범위로 적었어요. 산미가 낮다고 소개한 곳도 있어요.'},
-  {id:'1865-merlot',n:'1865 셀렉티드 빈야드 메를로',from:'칠레 · 메를로',price:32800,list:38800,c:'#7a2a2a',
-   aroma:'서양 자두, 블랙체리, 오크',taste:'블랙커런트, 블랙베리, 바닐라',end:'건포도, 정향, 타바코',srcs:[['데일리샷','https://dailyshot.co/m/item/10651']]},
-  {id:'marius-rouge',n:'엠 샤푸티에 마리우스 루즈',from:'프랑스 · 그르나슈, 시라',price:14900,list:18000,c:'#8c2f3c',
-   aroma:'레드베리, 코코아, 감초',taste:'레드베리',end:'붉은 과일, 스파이시, 꽃',srcs:[['데일리샷','https://dailyshot.co/m/item/26284']]},
-  {id:'longbarn-cs',n:'롱 반 까베르네 소비뇽',from:'미국 캘리포니아 · 까베르네 소비뇽',price:13900,list:16900,c:'#5c1a26',
-   aroma:'잘 익은 자두와 체리, 은은한 오크, 향신료',srcs:[['데일리샷']],note:'2019년산을 달다고 적은 시음평이 있어요. 달지 않은 와인을 찾는다면 확인해 보세요.'}];
-const WINE_TAG={beef:'스테이크',ragu:'고기 소스 파스타'};
-const WINE_WHY={beef:'타닌이 있는 레드와인은 기름진 소고기와 잘 어울려요.',ragu:'산미가 고기 소스의 느끼함을 덜어 줘요.'};
-/* 소고기 스테이크와 고기 소스 파스타에만 붙인다. 다른 고기·밥·빵·매운 요리에는 억지로 붙이지 않는다 */
-const wineKind=r=>{const n=String(r&&r.n||'').replace(/\s/g,'');if(!n||r.hidden)return '';
-  if(/김치|고추장|만두|떡|수프|캐서롤|새우|치킨|닭|칠면조|칸쵸|군만두|짜파|짜장|서브|부리토|버거|퀘사디아|샌드|덮밥|솥밥|라이스|밥|돈까스|돈가스|카츠|돈테키|돼지|목살|오리|관자|연어|아귀|가자미|양갈비|양배추|배추|채소|함박|크림스테이크/.test(n)&&!/^버섯크림스테이크$/.test(n))return '';
-  if(/(?:^|[^렐])라구|볼로네|미트볼.*(?:파스타|스파게티)|^(?:시금치)?라자냐$/.test(n))return 'ragu';
+/* 와인 (2026-12-23). 자료는 wines.json 하나이고, 와인 탭과 레시피 추천이 같이 쓴다.
+   뮤즈가 시트 '와인' 탭을 채우면 work/wines.py로 wines.json을 다시 만든다. 처음 쓸 때 한 번만 받아 온다 */
+let WINES=null,WP=null,WERR=false,WDAY='';
+const wineLoad=()=>WINES?Promise.resolve(WINES):WP||(WERR=false,WP=fetch('wines.json?v=2026-12-23-1130').then(r=>{if(!r.ok)throw new Error('wines '+r.status);return r.json()}).then(j=>{WDAY=j.d;return WINES=j.w}).catch(e=>{WP=null;WERR=true;throw e}));
+const WINE_AX=['단맛','산미','타닌','바디'];
+const WINE_K={beef:['소고기','타닌이 있는 레드와인은 기름진 소고기와 잘 어울려요.'],ragu:['고기 파스타','산미가 고기 소스의 느끼함을 덜어 줘요.'],pork:['돼지고기','너무 무겁지 않은 와인이 돼지고기와 균형이 맞아요.'],sea:['해산물','달지 않고 산뜻한 와인이 해산물과 잘 어울려요.'],spicy:['매운 음식','타닌이 약한 와인이 매운맛과 덜 부딪혀요.'],sweet:['디저트','디저트만큼 달콤한 와인을 곁들이면 신맛이 튀지 않아요.']};
+const wv=v=>v==null?null:Array.isArray(v)?(v[0]+v[1])/2:v;
+/* 요리 성격. 와인이 안 어울리는 요리에는 붙이지 않는다(빈 글자) */
+const wineKind=r=>{const n=String(r&&r.n||'').replace(/\s/g,'');if(!n||r.hidden)return '';const I=[...(r.need||[]),...(r.base||[])].join(' ');
+  const kr=/김치|고추장|된장|만두|떡|찌개|전골|국밥|비빔|덮밥|솥밥|볶음밥|김밥|주먹밥|죽$|국수|라면|짜장|짜파|짬뽕|불닭|라이스|밥/.test(n),bread=/샌드|버거|서브|토스트|부리토|퀘사디아|또띠아|피자/.test(n);
+  if(/케이크|케익|타르트|티라미수|브라우니|푸딩|판나코타|브륄레|마들렌|휘낭시에|까눌레|다쿠아즈|마카롱|초코칩쿠키|초콜릿|초코(?!우유|라떼|파우더)|아이스크림|애플파이|크럼블|수플레(?!오믈렛)/.test(n)&&!/떡|밥|게살|새우|피쉬|어묵|팬케이크|핫케이크|치킨|닭|감자|버거|라떼|우유|음료|셰이크|쉐이크|스무디|주스|계란찜|계란수플레|시금치|소고기|소세지|요크셔|스시|고추장|세이보리|두부|핫초코|핫초콜릿|사고|오트밀|오버나이트|빵|베이글|바게트|토스트|크래커|프링글스|다이어트|프로틴|코티지|그릭|요거트초코|초코요거트|간식|쿠크다스|올리브|샐러드|초코칩버터|더티초코|대추/.test(n))return 'sweet';
+  if(kr||bread)return '';
+  const other=/새우|치킨|닭|칠면조|오리|관자|연어|아귀|가자미|양갈비|양배추|배추|채소|콜리|두부|버섯스테이크|대파스테이크|가지스테이크|무스테이크/;
+  if(/(?:^|[^렐])라구|볼로네|미트볼.*(?:파스타|스파게티)|^(?:시금치)?라자냐$/.test(n)&&!/수프|캐서롤|새우|치킨|칠면조/.test(n))return 'ragu';
+  if(/아라비아타|(?:닭고기|치킨|소고기|새우|삼겹|비리아|산더미|양고기)타코(?!볼)|타코$|팟타이|똠얌|푸팟퐁|꿍팟퐁|그린커리|레드커리|마사만|버터치킨|치킨버터|티카마살라|탄두리|케이준|잠발라야|엔칠라다|칠리새우|칠리크랩|비프커리|양고기커리/.test(n)&&!/스시|옥수수|수프|도리토스|라멘|까스|가스/.test(n))return 'spicy';
+  if(r.c==='양식'||r.c==='일식'){
+    if(/감바스|봉골레|세비체|카르파치오|파피요트|뫼니에르|아쿠아파짜|빠에야|파에야|부야베스|(?:새우|연어|관자|가리비|조개|바지락|홍합|문어|오징어|굴|게살|랍스터|가자미|대구|광어|농어|도미|전복|명란|참치).*(?:파스타|스파게티|링귀네|링귀니|리조또|리조토|구이|스테이크|그라탕|그라탱|버터|찜|세비체|타르타르)/.test(n)&&!/고추장|불고기|치킨|삼겹|스테이크파스타|너구리|굴소스|아이올리|수육|들기름|양배추찜|포테이토|김파스타/.test(n)&&!/고추장|김치/.test(I))return 'sea';
+    if(/폭찹|포크찹|풀드포크|포르케타|백립|바비큐립|바베큐립|(?:돼지|목살|삼겹|등갈비|돈).*(?:스테이크|구이|오븐|바베큐|바비큐|로스트)|(?:돼지|목살)스테이크/.test(n)&&!/고추장|김치|양념/.test(n))return 'pork'}
   if(/부르기뇽|비프웰링턴|채끝스테이크/.test(n)&&!/갈비/.test(n))return 'beef';
-  if(/스테이크/.test(n)){const I=[...(r.need||[]),...(r.base||[])].join(' ');return /소고기|채끝|안심|등심|부채살|립아이|토마호크|티본/.test(I)&&!/돼지|닭/.test(I)?'beef':''}
+  if(/스테이크/.test(n)&&!other.test(n)&&!/함박|햄버그|돈테키|목살|돼지|크림(?!스테이크$)/.test(n))return /소고기|채끝|안심|등심|부채살|립아이|토마호크|티본/.test(I)&&!/돼지|닭/.test(I)?'beef':'';
   return ''};
-const wineOf=k=>WINES.filter(w=>(w.pick||[]).includes(k));
+const WFIT={beef:p=>p[0]<=2&&p[2]>=3,ragu:p=>p[0]<=2&&p[1]>=3,pork:p=>p[0]<=2,sea:p=>p[0]<=2,spicy:p=>p[2]<=3,sweet:p=>p[0]>=3};
+const wHash=t=>{let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h};
+/* 그 요리에 맞는 것 중 맛 점수가 확인된 것 먼저, 5만원 이하 먼저. 요리마다 조금씩 다른 와인이 나온다 */
+function winesFor(r,k,n){const rank=w=>{const p=w.p&&w.p.map(wv);if(p&&p.every(x=>x!=null)){if(!WFIT[k](p))return 9;return w.w&&w.w<=50000?0:1}if(p&&p.some((x,i)=>x!=null&&!WFIT[k](p.map((y,j)=>y!=null?y:k==='sweet'&&j===0?5:j===2&&k==='spicy'?1:j===0?1:3))))return 9;return w.w&&w.w<=50000?2:3};
+  return WINES.filter(w=>(w.k||[]).includes(k)).map(w=>[rank(w),wHash(w.id+r.n),w]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,n).map(x=>x[2])}
 const wonF=n=>n.toLocaleString('ko-KR')+'원';
-const bottleSVG=w=>`<svg class="wbt" viewBox="0 0 40 112" aria-hidden="true"><path d="M15 3h10v29c0 7 9 10 9 21v50a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V53c0-11 9-14 9-21z" fill="${w.c}"/><path d="M14.5 3h11v17h-11z" fill="#2f2420"/><path d="M6 62h28v28H6z" fill="#fbf3e8"/><path d="M12 71h16M15 78h10" stroke="${w.c}" stroke-width="2" stroke-linecap="round"/><path d="M11 50v48" stroke="#fff" stroke-opacity=".22" stroke-width="2.5" stroke-linecap="round"/></svg>`;
-const wineStars=w=>`<dl class="wst">${WINE_AX.map(([k,l])=>{const v=w.p&&w.p[k];if(v==null)return `<div><dt>${l}</dt><dd class="un">미확인</dd></div>`;
-  const [a,b]=Array.isArray(v)?v:[v,v];return `<div><dt>${l}</dt><dd role="img" aria-label="5점 중 ${a===b?a:a+'~'+b}점">${[1,2,3,4,5].map(i=>`<i class="${i<=a?'on':i<=b?'half':''}"></i>`).join('')}<b class="num">${a===b?a:a+'~'+b}</b></dd></div>`}).join('')}</dl>`;
-const winePrice=w=>`<span class="wpr"><b class="num">${wonF(w.price)}</b> <s class="num">${wonF(w.list)}</s></span>`;
-function winePickHTML(r){const k=wineKind(r);if(!k)return '';const L=wineOf(k);if(!L.length)return '';
-  return `<section class="wpick" aria-labelledby="wp-h"><h2 id="wp-h">같이 마시기 좋은 와인</h2><p>${WINE_WHY[k]}</p>${L.map(w=>`<button type="button" class="wmini" data-act="winego" data-w="${w.id}">${bottleSVG(w)}<span class="wtx"><b>${esc(w.n)}</b>${winePrice(w)}${wineStars(w)}</span></button>`).join('')}<p class="wfoot">보틀벙커 ${WINE_DAY} 확인 가격이에요. 병은 그림이에요. 술은 만 19세부터 마실 수 있어요.</p></section>`}
-let WSORT='all',WOPEN='';
-const WSORTS=[['all','전체'],['price','가격 낮은 순'],['sweet','달지 않은 순'],['tan','타닌 약한 순']];
-const wineV=(w,k)=>{const v=w.p&&w.p[k];return v==null?99:Array.isArray(v)?(v[0]+v[1])/2:v};
-function wineListHTML(){const L=WSORT==='all'?WINES:[...WINES].sort((a,b)=>WSORT==='price'?a.price-b.price:wineV(a,WSORT)-wineV(b,WSORT));
-  return L.map(w=>{const on=WOPEN===w.id,K=w.pick||[],rs=on&&K.length?R.filter(r=>!r.tmp&&!r.hidden&&!r._gone&&K.includes(wineKind(r))).sort((a,b)=>(b.lk||0)-(a.lk||0)).slice(0,6):[];
-  return `<article class="wcard${on?' on':''}" id="w-${w.id}"><button type="button" class="wtop" data-act="wineopen" data-w="${w.id}" aria-expanded="${on}">${bottleSVG(w)}<span class="wtx"><b>${esc(w.n)}</b><small>${esc(w.from)}</small>${winePrice(w)}${K.length?`<span class="wtg">${K.map(k=>`<em>${WINE_TAG[k]}</em>`).join('')}</span>`:''}${wineStars(w)}</span></button>${on?`<div class="wmore"><dl class="wnt">${[['향',w.aroma],['맛',w.taste],['여운',w.end]].filter(x=>x[1]).map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${w.note?`<p>${esc(w.note)}</p>`:''}${rs.length?`<h3>어울리는 레시피</h3><div class="wrs">${rs.map(r=>`<button type="button" data-act="winer" data-n="${esc(r.n)}">${esc(r.n)}</button>`).join('')}</div>`:''}<p class="wsrc">출처 ${w.srcs.map(([n,u])=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`:`<span>${esc(n)}</span>`).join('')}<small>${WINE_DAY} 확인 · 가격은 보틀벙커</small></p></div>`:''}</article>`}).join('')}
-const wineTabHTML=()=>`<div class="wsort" role="group" aria-label="와인 정렬">${WSORTS.map(([k,l])=>`<button type="button" data-act="winesort" data-k="${k}" aria-pressed="${WSORT===k}">${l}</button>`).join('')}</div><div id="wlist">${wineListHTML()}</div><p class="wfoot">가격은 보틀벙커에서 ${WINE_DAY}에 확인한 값이라 지금과 다를 수 있어요. 숫자를 확인하지 못한 맛은 미확인으로 적었어요. 만든 해가 다르면 맛도 달라져요. 병은 그림이에요. 술은 만 19세부터 마실 수 있어요.</p>`;
+const WCOL={레드:['#6b1f33','#4a2140','#7a2a2a','#8c2f3c','#5c1a26'],화이트:['#c9b458','#b9a94e','#8d9a4f'],로제:['#e09a92','#d9837f'],스파클링:['#3f5a3c','#55683a','#2f4a45']};
+const bottleSVG=w=>{const L=WCOL[w.y]||WCOL.레드,c=L[parseInt(w.id.slice(0,4),16)%L.length],sp=w.y==='스파클링';return `<svg class="wbt" viewBox="0 0 40 112" aria-hidden="true"><path d="M15 3h10v29c0 7 9 10 9 21v50a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V53c0-11 9-14 9-21z" fill="${c}"/><path d="M14.5 3h11v${sp?27:17}h-11z" fill="${sp?'#d8b25a':'#2f2420'}"/><path d="M6 62h28v28H6z" fill="#fbf3e8"/><path d="M12 71h16M15 78h10" stroke="${c}" stroke-width="2" stroke-linecap="round"/><path d="M11 50v48" stroke="#fff" stroke-opacity=".22" stroke-width="2.5" stroke-linecap="round"/></svg>`};
+const wineStars=w=>w.p?`<dl class="wst">${WINE_AX.map((l,i)=>{const v=w.p[i];if(v==null)return `<div><dt>${l}</dt><dd class="un">미확인</dd></div>`;
+  const [a,b]=Array.isArray(v)?v:[v,v],t=a===b?a:a+'~'+b;return `<div><dt>${l}</dt><dd role="img" aria-label="5점 중 ${t}점">${[1,2,3,4,5].map(i=>`<i class="${i<=a?'on':i<=b||i-.5<=a?'half':''}"></i>`).join('')}<b class="num">${t}</b></dd></div>`}).join('')}</dl>`:'<span class="wun">맛 점수 미확인</span>';
+const winePrice=w=>w.w?`<span class="wpr"><b class="num">${wonF(w.w)}</b>${w.l?` <s class="num">${wonF(w.l)}</s>`:''}</span>`:'';
+function winePickHTML(r){const k=wineKind(r);if(!k)return '';
+  if(!WINES){wineLoad().then(()=>document.querySelectorAll('.wpwait').forEach(e=>{const x=R.find(y=>y.n===e.dataset.n&&!y.hidden);e.outerHTML=x?winePickHTML(x):''})).catch(()=>{});return `<div class="wpwait" data-n="${esc(r.n)}"></div>`}
+  const L=winesFor(r,k,3);if(!L.length)return '';const all=WINES.filter(w=>(w.k||[]).includes(k)).length;
+  return `<section class="wpick" aria-labelledby="wp-h"><h2 id="wp-h">같이 마시기 좋은 와인</h2><p>${WINE_K[k][1]}</p>${L.map(w=>`<button type="button" class="wmini" data-act="winego" data-w="${w.id}">${bottleSVG(w)}<span class="wtx"><b>${esc(w.n)}</b>${winePrice(w)}${wineStars(w)}</span></button>`).join('')}<button type="button" class="wall" data-act="winego" data-k="${k}">${WINE_K[k][0]}에 어울리는 와인 ${all}종 보기</button><p class="wfoot">가격은 ${WDAY}에 확인했어요. 병은 그림이에요. 술은 만 19세부터 마실 수 있어요.</p></section>`}
+let WSORT='all',WOPEN='',WTY='',WDISH='',WQT='',WSHOW=30;
+const WSORTS=[['all','기본 순'],['price','가격 낮은 순'],['dear','가격 높은 순'],['dry','달지 않은 순'],['sweet','달콤한 순'],['tan','타닌 약한 순'],['body','묵직한 순']];
+const wnk=t=>String(t||'').toLowerCase().replace(/[\s·,.'’\-]/g,'');
+function wineFind(){const q=wnk(WQT),L=WINES.filter(w=>(!WTY||w.y===WTY)&&(!WDISH||(w.k||[]).includes(WDISH))&&(!q||wnk([w.n,w.f,w.g,w.a,w.t].join(' ')).includes(q)));
+  const by=(i,d)=>(a,b)=>{const x=a.p?wv(a.p[i]):null,y=b.p?wv(b.p[i]):null;return x==null?y==null?0:1:y==null?-1:(x-y)*d};
+  const S={price:(a,b)=>(a.w||1e9)-(b.w||1e9),dear:(a,b)=>(b.w||0)-(a.w||0),dry:by(0,1),sweet:by(0,-1),tan:by(2,1),body:by(3,-1)}[WSORT];return S?L.sort(S):L}
+function wineCard(w){const on=WOPEN===w.id,K=w.k||[],rs=on&&K.length?K.flatMap(k=>R.filter(r=>!r.tmp&&!r.hidden&&!r._gone&&wineKind(r)===k).sort((a,b)=>(b.lk||0)-(a.lk||0)).slice(0,K.length>1?3:6)).slice(0,6):[];
+  const [ps,pu]=w.s||[];
+  return `<article class="wcard${on?' on':''}" id="w-${w.id}"><button type="button" class="wtop" data-act="wineopen" data-w="${w.id}" aria-expanded="${on}">${bottleSVG(w)}<span class="wtx"><b>${esc(w.n)}</b><small>${esc([w.y,w.f].filter(Boolean).join(' · '))}</small>${winePrice(w)}${K.length?`<span class="wtg">${K.map(k=>`<em>${WINE_K[k][0]}</em>`).join('')}</span>`:''}${wineStars(w)}</span></button>${on?`<div class="wmore"><dl class="wnt">${[['품종',w.g],['향',w.a],['맛',w.t],['여운',w.e]].filter(x=>x[1]).map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${w.m?`<p>${esc(w.m)}</p>`:''}${rs.length?`<h3>어울리는 레시피</h3><div class="wrs">${rs.map(r=>`<button type="button" data-act="winer" data-n="${esc(r.n)}">${esc(r.n)}</button>`).join('')}</div>`:''}<p class="wsrc">출처 ${w.r.map(([n,u])=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`:`<span>${esc(n)}</span>`).join('')}<small>가격은 ${esc(w.d)}에 ${ps?esc(ps)+'에서 ':''}확인했어요</small></p></div>`:''}</article>`}
+function wineListHTML(){if(WERR)return `<div class="wempty"><p>와인 목록을 불러오지 못했어요.</p><button type="button" data-act="wineretry">다시 불러오기</button></div>`;
+  if(!WINES)return `<div class="wskel" role="status" aria-label="와인을 불러오는 중">${'<i></i>'.repeat(4)}</div>`;
+  const L=wineFind();if(!L.length)return `<div class="wempty"><p>조건에 맞는 와인이 없어요.</p><button type="button" data-act="winereset">조건 지우기</button></div>`;
+  return `<p class="wcnt" role="status"><b class="num">${L.length.toLocaleString('ko-KR')}</b>종</p>${L.slice(0,WSHOW).map(wineCard).join('')}${L.length>WSHOW?`<button type="button" class="wall" data-act="winemore">${Math.min(30,L.length-WSHOW)}종 더 보기</button>`:''}`}
+const wsel=(id,label,L,v)=>`<label class="wsel"><span>${label}</span><select id="${id}">${L.map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('')}</select></label>`;
+function wineTabHTML(){if(!WINES&&!WERR)wineLoad().then(()=>{if(tab==='wine')render()},()=>{if(tab==='wine')winePaint()});
+  return `<div class="lt-b"><h1 class="lt">와인 <span class="ltc num">${WINES?WINES.length.toLocaleString('ko-KR'):''}</span></h1></div>
+  <div class="sbox"><div class="sfield">${IC.search20}<input id="wsq" type="search" enterkeyhint="search" autocomplete="off" placeholder="이름·나라·품종·향" value="${esc(WQT)}" aria-label="와인 검색"></div></div>
+  <div class="wsort" role="group" aria-label="와인 종류">${['','레드','화이트','로제','스파클링'].map(t=>`<button type="button" data-act="winetype" data-k="${t}" aria-pressed="${WTY===t}">${t||'전체'}</button>`).join('')}</div>
+  <div class="wsels">${wsel('wdish','요리',[['','모든 요리'],...Object.entries(WINE_K).map(([k,v])=>[k,v[0]])],WDISH)}${wsel('wsortS','순서',WSORTS,WSORT)}</div>
+  <div id="wlist">${wineListHTML()}</div><p class="wfoot">가격은 적힌 날에 확인한 값이라 지금과 다를 수 있어요. 출처에서 숫자를 확인하지 못한 맛은 미확인으로 적었어요. 만든 해가 다르면 맛도 달라져요. 병은 그림이에요. 술은 만 19세부터 마실 수 있어요.</p>`}
 const winePaint=()=>{const l=byId('wlist');if(l)l.innerHTML=wineListHTML()};
+document.addEventListener('input',e=>{if(e.target.id==='wsq'){WQT=e.target.value;WSHOW=30;winePaint()}});
+document.addEventListener('change',e=>{const i=e.target.id;if(i==='wdish')WDISH=e.target.value;else if(i==='wsortS')WSORT=e.target.value;else return;WSHOW=30;winePaint()});
 function wqHTML(){const L=COOKQ.map(n=>R.find(r=>r.n===n&&!r.hidden&&!r.tmp)).filter(Boolean);if(!L.length)return '';
   return `<section class="hsec wqsec" aria-label="이번에 해먹을 것"><div class="hh"><h2>이번에 해먹을 것</h2><span class="hs-sub">${L.length}개</span></div><ul>${L.map(r=>`<li><button type="button" data-act="open" data-i="${r.id}">${esc(r.n)}</button><button type="button" class="x" data-act="wq" data-n="${esc(r.n)}" aria-label="${esc(r.n)} 목록에서 빼기">빼기</button></li>`).join('')}</ul></section>`}
 let FAV=new Set();try{FAV=new Set(JSON.parse(localStorage.getItem('favs')||'[]'))}catch(_){}
@@ -6021,13 +6048,14 @@ function ingFixAll(){ingK();
  
 const byId=id=>document.getElementById(id);
 const VT=typeof document.startViewTransition==='function';
-const TB=[['home','홈'],['fridge','냉장고'],['recipes','레시피'],['shop','장보기'],['log','기록']];
+const TB=[['home','홈'],['fridge','냉장고'],['recipes','레시피'],['shop','장보기'],['log','기록'],['wine','와인']];
 const SV=(w,p,sw=2)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const TBI={home:SV(24,'<path d="M4 10.5L12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>'),
  fridge:SV(24,'<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M6 10h12M9.5 6v1.5M9.5 13v3"/>'),
  recipes:SV(24,'<path d="M12 6.5C10.5 5.3 8.4 5 5 5v13c3.4 0 5.5.3 7 1.5 1.5-1.2 3.6-1.5 7-1.5V5c-3.4 0-5.5.3-7 1.5z"/><path d="M12 6.5v13"/>'),
  shop:SV(24,'<path d="M5 8h14l-1 12H6z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/>'),
- log:SV(24,'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>')};
+ log:SV(24,'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'),
+ wine:SV(24,'<path d="M7.5 3.5h9c.8 5.2-.8 9-4.5 9s-5.3-3.8-4.5-9z"/><path d="M12 12.5V20M8.5 20.5h7M7.3 7.5h9.4"/>')};
 const IC={search:SV(18,'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'),search20:SV(20,'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'),
  chev16:SV(16,'<path d="M9 6l6 6-6 6"/>',2.4),chev18:SV(18,'<path d="M9 6l6 6-6 6"/>',2.2),back:SV(20,'<path d="M15 5l-7 7 7 7"/>',2.4),
  x22:SV(22,'<path d="M6 6l12 12M18 6L6 18"/>',2.4),plus:SV(22,'<path d="M12 5v14M5 12h14"/>',2.4),plusW:SV(18,'<path d="M12 5v14M5 12h14"/>',2.6),
@@ -6096,7 +6124,7 @@ function goTab(t,o={}){
 }
 function tbRender(){const urg=st.pantry.filter(p=>left(p).d<=0).length,sh=st.shop.filter(x=>!x.done).length,near=st.pantry.filter(p=>left(p).d<=IMMD()).length;const B={fridge:urg,shop:sh};
   byId('tbBtns').innerHTML=TB.map(([k,l])=>`<button role="tab" aria-selected="${tab===k}" data-act="tab" data-t="${k}"${B[k]?` aria-label="${l}, ${k==='fridge'?'기한 임박 ':'남은 것 '}${B[k]}개"`:''}><span class="ti">${TBI[k]}${k==='fridge'&&near?`<i class="tbdot" aria-hidden="true"></i>`:''}${B[k]?`<b class="tbadge${k==='shop'?' n':''}" data-k="${k}">${B[k]>99?'99+':B[k]}</b>`:''}</span><span class="tl">${l}</span></button>`).join('');moveInd()}
-function navRender(){const T={home:'꼬르륵',fridge:'냉장고',recipes:'레시피',shop:'장보기',log:'식탁 기록'};byId('tnT').textContent=T[tab]||'';
+function navRender(){const T={home:'꼬르륵',fridge:'냉장고',recipes:'레시피',shop:'장보기',log:'식탁 기록',wine:'와인'};byId('tnT').textContent=T[tab]||'';
   let h='';if(tab==='home')h=`<button class="nbtn" data-act="sopen" data-s="setS" aria-label="설정">${IC.gear}</button>`;
   
   else if(tab==='log'&&(!DB||canWrite))h=`<button class="nbtn" data-act="ladd" aria-label="먹은 것 기록하기">${IC.plus}</button>`;
@@ -6189,7 +6217,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[da
 window.__kkFromIntro=p=>{const r=byId('rp');if(tab==='home'&&p&&(window.scrollY||0)<10&&(!r||r.hidden))kkIn(p)};
 /* ==== 탭 안의 칸 (2026-12-19): 한 탭은 한 가지 질문에만 답한다 ====
    홈 오늘 뭐 먹지 · 냉장고 집에 뭐 있지 · 레시피 어떻게 만들지 · 장보기 뭐 사지 · 기록 뭐 먹었지 */
-const SEGT={fridge:['fmode',[['list','재료'],['add','넣기'],['cal','달력']]],recipes:['rtab',[['find','찾기'],['mine','내 레시피'],['make','만들기'],['wine','와인']]],shop:['stab',[['list','살 것'],['good','사면 좋은 것']]],log:['lmode',[['cal','달력'],['album','사진'],['dish','요리별']]]};
+const SEGT={fridge:['fmode',[['list','재료'],['add','넣기'],['cal','달력']]],recipes:['rtab',[['find','찾기'],['mine','내 레시피'],['make','만들기']]],shop:['stab',[['list','살 것'],['good','사면 좋은 것']]],log:['lmode',[['cal','달력'],['album','사진'],['dish','요리별']]]};
 let RTAB='find',STAB='list',DSORT='cnt';const MINEX=new Set();
 const segNow=t=>t==='fridge'?FMODE:t==='recipes'?RTAB:t==='shop'?STAB:LOG.mode;
 const segIdx=t=>Math.max(0,SEGT[t][1].findIndex(x=>x[0]===segNow(t)));
@@ -6527,7 +6555,6 @@ function recipesHTML(L0){const nR=R.filter(r=>!r.tmp&&!r.hidden).length;const HO
   ${dfOn('chat')?chatCtaHTML():''}${segHTML('recipes')}`;
   if(RTAB==='mine')return head+mineHTML();
   if(RTAB==='make')return head+aiBox();
-  if(RTAB==='wine')return head+wineTabHTML();
   return head+`  <div class="sbox"><div class="sfield">${IC.search20}<input id="sq" type="search" enterkeyhint="search" autocomplete="off" placeholder="요리·재료·초성으로 찾기" value="${esc(SQ)}" aria-label="레시피 검색"><button class="sclr${SQ?'':' hide'}" data-act="sclear" aria-label="검색어 지우기">×</button></div></div>
   <div class="seg4 rmodes" role="tablist" aria-label="레시피 보기" style="--i:${mi}">${modes.map(([k,l])=>`<button role="tab" aria-selected="${RMODE===k}" data-act="rmode" data-m="${k}">${l}</button>`).join('')}</div>
   <div class="rbar">
@@ -6923,9 +6950,13 @@ document.addEventListener('click',e=>{
   else if(act==='stgo'){const n=addPantry([...STP]);STP.clear();window.scrollTo(0,0);render();toast(n+'개를 냉장고에 넣었어요')}
   else if(act==='stskip'){STSKIP=true;try{localStorage.setItem('omh_stskip','1')}catch(_){}window.scrollTo(0,0);render()}
   else if(act==='wineopen'){WOPEN=WOPEN===b.dataset.w?'':b.dataset.w;const id=b.dataset.w;winePaint();const c=byId('w-'+id);if(c){const t=c.querySelector('.wtop');if(t)t.focus({preventScroll:true});const m=c.querySelector('.wmore');if(m&&m.animate)m.animate(reduce()?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:280,easing:SMOOTH})}}
-  else if(act==='winesort'){WSORT=b.dataset.k;document.querySelectorAll('.wsort button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));winePaint()}
+  else if(act==='winetype'){WTY=b.dataset.k;WSHOW=30;document.querySelectorAll('.wsort button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));winePaint()}
+  else if(act==='winemore'){WSHOW+=30;winePaint()}
+  else if(act==='winereset'){WTY=WDISH=WQT='';WSHOW=30;byId('view').innerHTML=wineTabHTML()}
+  else if(act==='wineretry'){WERR=false;winePaint();wineLoad().then(render,winePaint)}
   else if(act==='winer'){const x=R.find(y=>y.n===b.dataset.n&&!y.hidden);if(x)openR(x)}
-  else if(act==='winego'){WOPEN=b.dataset.w;WSORT='all';const id=b.dataset.w;closeRP();setTimeout(()=>{goTab('recipes',{seg:'wine',force:true});setTimeout(()=>{const c=byId('w-'+id);if(c)c.scrollIntoView({block:'center',behavior:reduce()?'auto':'smooth'})},420)},380)}
+  else if(act==='winego'){const id=b.dataset.w||'',k=b.dataset.k||'';WTY=WQT='';WDISH=k;WSORT='all';WOPEN=id;WSHOW=30;if(id){const i=WINES.findIndex(w=>w.id===id);WSHOW=Math.max(30,Math.ceil((i+1)/30)*30)}
+    closeRP();setTimeout(()=>{goTab('wine',{force:true});setTimeout(()=>{const c=id&&byId('w-'+id);if(c)c.scrollIntoView({block:'start',behavior:'auto'});else window.scrollTo(0,0)},420)},380)}
   else if(act==='ckwake'){if(!CK)return;if(CK.on){CK.want=false;wakeRel();CK.on=false;wakePaint();toast('화면이 원래대로 꺼져요')}else wakeReq().then(()=>toast(CK&&CK.on?'요리하는 동안 화면이 꺼지지 않아요':'이 화면에서는 화면 켜두기를 쓸 수 없어요'))}
   else if(act==='dnclose')dnClose();
   else if(act==='dnburst'){const c=byId('dnconf'),k=byId('dnchk');if(c)c.className='conf '+(c.classList.contains('b1')?'b2':'b1');if(k)k.setAttribute('class','chk '+(k.classList.contains('g1')?'g2':'g1'))}
