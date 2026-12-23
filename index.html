@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-24-0020';
+  const POLL_MS = 15000, BUILD = '2026-12-24-0040';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -2031,6 +2031,7 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
 <style id="wpr5-20261223">.wpr1.wpx .wpt u{white-space:nowrap}.wpr1.wpx .wpt u:last-child{justify-content:flex-end;position:relative;left:11px}.orp .wpr1.wpx{grid-column:1/-1}.orp .wpf{gap:0 22px}.orp .wpr1{line-height:1.4}.orp .wpr1 input{height:34px}.orp .wpt i{margin-top:-9px}#orc{aspect-ratio:1/.74}.orh{min-height:44px;margin-bottom:0}.orp{padding-top:0}
 #wpfb .wpr1.wpx{grid-template-columns:1fr auto;gap:0 10px;margin-top:6px}#wpfb .wpx .wpt{grid-column:1/-1;grid-row:2}
 @media(max-width:360px){.wpr1.wpx .wpt u{letter-spacing:-.04em}}</style>
+<style id="ord-20261223">#orl,#ors{gap:6px}#orl button,#ors button{min-height:38px;padding:0 12px;font-size:14px;letter-spacing:-.03em}#orl b,#ors b{margin-left:3px;font-size:12px;font-weight:500;opacity:.75}#ors:not(:empty){margin-bottom:10px}#ors button{min-height:36px;padding:0 11px;background:none;box-shadow:inset 0 0 0 1.5px #e3d3c2;font-weight:600}#ors button[aria-pressed=true]{background:#f7ded5;box-shadow:inset 0 0 0 1.5px #c2533a;color:#8f3622}.wtopq~.wsort{gap:6px;margin-bottom:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.wtopq~.wsort::-webkit-scrollbar{display:none}@media(max-width:350px){.wtopq~.wsort button{padding:0 10px!important}}.wtopq~.wsort button{min-height:38px;padding:0 13px;font-size:14px}.wtopq .sfield,.wtopq .wsel select{height:46px;min-height:46px;box-sizing:border-box}</style>
 <style id="wvv-20261223">.wvv{display:block;margin:4px 0 2px;font-size:14px;color:var(--mute)}.wvv b{display:inline-block;margin-right:3px;padding:1px 7px;border-radius:7px;background:#9b1c35;color:#fff;font-size:14px;font-weight:700}.orp p button[data-act=wineprefx]{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:22px;background:rgba(255,236,225,.14);color:#ffe3d3}</style>
 <style id="wtn-20261223">.wtn{padding:0 16px 14px}.wtn>span{display:block;margin:0 0 6px;font-size:13px;color:var(--mute)}.wtn .wnt{margin:0}</style>
 <style id="wtq-20261223">.wtopq{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px;margin:12px 0 10px}.wtopq .sbox{position:static;margin:0;padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}.wtopq .wsels.one{display:block;margin:0}.wtopq .wsel{margin:0}.wtopq .wsel>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.wtopq~.wsort{margin-bottom:8px}#ors:empty{display:none}#ors:not(:empty){flex-wrap:nowrap;margin:0 -10px 8px;padding:2px 10px;border-radius:0;background:none}#ors button{flex:none}</style>
@@ -5432,11 +5433,12 @@ const winePaint=()=>{if(WVIEW==='orbit'&&byId('orc'))return orbitSync();const l=
    고리는 인기 순서다. 가장 안쪽이 가장 인기 많은 와인. 요리 묶음은 위 단추로 고른다(여러 요리에 걸친 와인은 시트에 먼저 적힌 요리로 센다).
    1,000종이 넘어서 캔버스에 병 그림을 찍는다. 처음엔 전체가 보이고, 누르면 다가가고, 다가간 뒤 병을 누르면 카드가 뜬다 */
 const ORC={레드:'#d9566c',화이트:'#e3d579',로제:'#f3a6a2',스파클링:'#fff0b8'};
+const orIn=(w,g)=>(w.c||[]).some(k=>WDT[k]&&WDT[k][0]===g);
 const orKey=w=>w.c&&WDT[w.c[0]]?WDT[w.c[0]][0]:'그 밖',orName=k=>k;
 let ORB=null,ORK=null,ORS='';const okk=()=>WDISH?null:ORK;/* 자세한 요리를 고르면 다른 묶음에 놓인 와인까지 다 밝힌다 */
 /* 인기 = 비비노에서 평가한 사람 수. 많이 마신 와인일수록 안쪽 고리에 놓는다. 숫자를 모르는 와인은 바깥 */
 const wPop=w=>w.v?w.v[1]:-1;
-function orbitLayout(){const g={};WINES.forEach(w=>g[orKey(w)]=(g[orKey(w)]||0)+1);const K=Object.keys(g).sort((a,b)=>g[a]-g[b]).map(k=>({k})),D=[],G=[];let r=132;
+function orbitLayout(){const K=WG.filter(k=>WINES.some(w=>orIn(w,k))).map(k=>({k})),D=[],G=[];let r=132;
   const A=WINES.slice().sort((a,b)=>wPop(b)-wPop(a)||wHash(a.id)-wHash(b.id)),Z=[.012,.03,.05,.07,.09,.11,.135,.155,.168,.18];let at=0,sum=0;
   Z.forEach((z,x)=>{sum+=z;const L=A.slice(at,x===Z.length-1?A.length:Math.round(A.length*sum)),n=L.length,R=[],gi=G.length;at+=n;if(!n)return;let cap=0;const r0=r;do{r+=19;const c=Math.floor(2*Math.PI*r/13);R.push([r,c]);cap+=c}while(cap<n);
     let i=0;R.forEach(([q,c],j)=>{const m=j===R.length-1?n-i:Math.min(n-i,Math.round(n*c/cap));for(let t=0;t<m;t++)D.push({w:L[i++],g:gi,r:q,a:t/m*2*Math.PI+j*.4+gi})});G.push({r0:r0+9,r1:r+10,n});r+=16});
@@ -5449,26 +5451,27 @@ const IC_RST='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke
 const orPref=()=>`<div class="orp"><p><b>내 입맛에 맞춰 보세요</b><button type="button" data-act="wineprefx" aria-label="맛, 가격, 검색, 요리, 종류 모두 초기화">${IC_RST}초기화</button></p><div class="wpf">${WPX.map((l,i)=>`<label class="wpr1${i===4?' wpx':''}"><span>${l} <b>${wpWord(i,WPF[i])}</b></span><span class="wpt"><input type="range" min="0" max="5" step="1" value="${WPF[i]}" data-ax="${i}" aria-label="${l}" aria-valuetext="${wpWord(i,WPF[i])}" style="--f:${WPF[i]/5}" class="${WPF[i]?'':'off'}"><i aria-hidden="true">${[0,1,2,3,4,5].map(n=>`<u>${i===4?WPT[n]:n||'–'}</u>`).join('')}</i></span></label>`).join('')}</div></div>`;
 function orbitHTML(){return `<div id="orl" class="orl" role="group" aria-label="요리 묶음"></div><div id="ors" class="orl ors"></div><div class="orb"><canvas id="orsky" aria-hidden="true"></canvas><div class="orv"><canvas id="orc" role="img" aria-label="와인을 둥글게 놓은 그림. 인기 많은 와인일수록 안쪽에 있어요. 위 버튼으로 요리를 고르거나 목록으로 볼 수 있어요"></canvas><div class="orzc"><button type="button" data-act="orbz" data-k="1" aria-label="가까이">＋</button><button type="button" data-act="orbz" data-k="-1" aria-label="멀리">－</button></div><button type="button" id="orzb" data-act="orbz" data-k="0" hidden>전체 보기</button></div><button type="button" id="orh" class="orh" data-act="orbn" disabled></button><div id="orcard" aria-live="polite"></div>${orPref()}<div class="orz"><button type="button" class="pri" data-act="orbr">하나 골라 줘</button></div></div>`}
 function orbitSync(){const o=ORB;if(!o||!byId('orc'))return;const f=wineFind(true);o.seen=performance.now();o.all=!WTY&&!WDISH&&!WQT&&!wpOn();o.on=new Set(f.map(w=>w.id));
-  const c={};f.forEach(w=>c[orKey(w)]=(c[orKey(w)]||0)+1);o.K.forEach(g=>g.m=c[g.k]||0);if(ORK!=null&&!o.K.some(g=>g.k===ORK))ORK=null;
+  /* 요리 숫자: 맛·가격·종류·검색은 따지고, 고른 요리는 빼고 센다. 여러 요리에 어울리는 와인은 요리마다 센다 */
+  const dw=WDISH;WDISH='';const base=dw?wineFind(true):f;WDISH=dw;const c={},cs={};base.forEach(w=>{new Set((w.c||[]).map(k=>WDT[k]&&WDT[k][0])).forEach(k=>{if(k)c[k]=(c[k]||0)+1});(w.c||[]).forEach(k=>cs[k]=(cs[k]||0)+1)});o.K.forEach(g=>g.m=c[g.k]||0);if(ORK!=null&&!o.K.some(g=>g.k===ORK))ORK=null;
   o.num=okk()==null?f.length:c[ORK]||0;o.sub=okk()!=null?orName(ORK):WDISH?wdName(WDISH):WTY||(o.all?'오늘 뭐랑 마실까?':'골라낸 와인');
   /* 단추는 한 번만 만들고 숫자만 바꾼다. 막대를 끌 때마다 새로 만들면 끊긴다 */
   const ol=byId('orl');if(ol.children.length!==o.K.length)ol.innerHTML=o.K.map(g=>`<button type="button" data-act="orbk" data-k="${g.k}">${orName(g.k)} <b class="num"></b></button>`).join('');
-  o.K.forEach((g,i)=>{const b=ol.children[i],t=g.m.toLocaleString('ko-KR')+'종',p=String(ORK===g.k);if(b.lastChild.textContent!==t)b.lastChild.textContent=t;if(b.getAttribute('aria-pressed')!==p)b.setAttribute('aria-pressed',p)});
+  o.K.forEach((g,i)=>{const b=ol.children[i],t=g.m.toLocaleString('ko-KR'),p=String(ORK===g.k);if(b.lastChild.textContent!==t)b.lastChild.textContent=t;if(b.getAttribute('aria-pressed')!==p)b.setAttribute('aria-pressed',p)});
   /* 멀리서 볼 때는 줄마다 대표 병 몇 개만 크게, 나머지는 별빛으로. 입맛으로 고르면 안 맞는 와인은 사라지고, 남은 와인이 빈자리를 메우며 커진다 */
   const pf=wpOn(),M=o.num;o.hero=new Set();const nx=pf?WPF.filter(x=>x>0).length:0;o.goal=(M<=170?Math.max(24,Math.min(84,32*Math.pow(64/Math.max(1,M),.36))):30)+nx*4.5;
-  o.G.forEach((g,gi)=>{const A=o.D.filter(d=>d.g===gi),L=A.filter(d=>(o.all||o.on.has(d.w.id))&&(okk()==null||orKey(d.w)===ORK)).sort((a,b)=>a.a%(2*Math.PI)-b.a%(2*Math.PI)),Q=new Set(L);
+  o.G.forEach((g,gi)=>{const A=o.D.filter(d=>d.g===gi),L=A.filter(d=>(o.all||o.on.has(d.w.id))&&(okk()==null||orIn(d.w,ORK))).sort((a,b)=>a.a%(2*Math.PI)-b.a%(2*Math.PI)),Q=new Set(L);
     if(M<=170)L.forEach(d=>o.hero.add(d));else{const n=Math.min(L.length,5+Math.round(gi*1.3)+nx);/* 실제 사진이 있는 와인을 앞에 세운다 */const T=L.filter(d=>d.w.i),Z=T.length>=n?T:L;for(let i=0;i<n;i++)o.hero.add(Z[Math.floor((i+.35*(gi%3))*Z.length/n)%Z.length])}
     A.forEach(d=>{d.tv=Q.has(d)?1:pf?0:.13;d.ta=d.a;d.tr=d.r});
     if(pf&&L.length){const mid=(g.r0+g.r1)/2,ln=Math.min(3,Math.ceil(L.length/(2*Math.PI*mid/(M<=170?52:16))));L.forEach((d,i)=>{const q=mid+(ln>1?((i%ln)/(ln-1)-.5)*(g.r1-g.r0)*.72:0);let a=i/L.length*2*Math.PI+gi*.9;while(a-d.a>Math.PI)a-=2*Math.PI;while(a-d.a<-Math.PI)a+=2*Math.PI;d.ta=a;d.tr=q})}});
   o.D.forEach(d=>{d.th=o.hero.has(d)?1:0;if(d.v==null||reduce()){d.v=d.v1=d.tv;d.h=d.h1=d.th;d.ca=d.a1=d.ta;d.cr=d.r1=d.tr}});if(o.big==null||reduce())o.big=o.b1=o.goal;o.sim=performance.now()+1900;
   if(ORS&&!o.on.has(ORS))ORS='';const b=byId('orcard'),ck=[ORS,WOPEN===ORS,WDISH,!f.length,wpOn(),WAT].join();
   if(o.ck!==ck){o.ck=ck;const w=ORS&&WINES.find(x=>x.id===ORS);b.innerHTML=(f.length?'':`<div class="wempty"><p>${wpOn()?'취향과 조건에 모두 맞는 와인이 없어요.':'조건에 맞는 와인이 없어요.'}</p><button type="button" data-act="winereset">조건 지우기</button></div>`)+(w?wineCard(w):'');mount3d()}
-  const os=byId('ors');if(o.sk!==ORK){o.sk=ORK;os.scrollLeft=0;os.innerHTML=ORK==null?'':Object.entries(WDT).filter(([k,x])=>x[0]===ORK).map(([k,x])=>`<button type="button" data-act="orbd" data-k="${k}">${x[1]} <b class="num">${WINES.filter(w=>(w.c||[]).includes(k)).length}종</b></button>`).join('')}
-  for(const x of os.children)x.setAttribute('aria-pressed',String(WDISH===x.dataset.k));o.dirty=true}
+  const os=byId('ors');if(o.sk!==ORK){o.sk=ORK;os.scrollLeft=0;os.innerHTML=ORK==null?'':Object.entries(WDT).filter(([k,x])=>x[0]===ORK).map(([k,x])=>`<button type="button" data-act="orbd" data-k="${k}">${x[1]} <b class="num"></b></button>`).join('')}
+  for(const x of os.children){x.setAttribute('aria-pressed',String(WDISH===x.dataset.k));const t=(cs[x.dataset.k]||0).toLocaleString('ko-KR');if(x.lastChild.textContent!==t)x.lastChild.textContent=t}o.dirty=true}
 /* 고른 와인: 카드는 접힌 채로 궤도 바로 아래에 뜨고, 누르면 펼쳐진다 */
 function orbitPick(id){ORS=id;WOPEN='';orbitSync();const c=byId('orcard'),b=c.getBoundingClientRect(),lim=innerHeight-110,hd=parseFloat(getComputedStyle(c.querySelector('.wcard')||c).scrollMarginTop)||120,dy=Math.min(b.bottom-lim,b.top-hd);if(b.bottom>lim&&Math.abs(dy)>4)scrollBy({top:dy,behavior:reduce()?'auto':'smooth'});const e=c.querySelector('.wcard');if(e&&e.animate)e.animate(reduce()?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.22,.61,.36,1)'})}
 /* 골라 줘: 밝은 와인들 가운데 하나. 궤도가 휙 돌다 멈추고 그 병으로 다가간다 */
-function orbitRandom(){const o=ORB;if(!o||o.dead||o.busy)return;const L=o.D.filter(d=>(o.all||o.on.has(d.w.id))&&(okk()==null||orKey(d.w)===ORK)&&(o.D.length<2||d.w.id!==ORS));if(!L.length)return;const d=L[Math.floor(Math.random()*L.length)];wPre(d.w);
+function orbitRandom(){const o=ORB;if(!o||o.dead||o.busy)return;const L=o.D.filter(d=>(o.all||o.on.has(d.w.id))&&(okk()==null||orIn(d.w,ORK))&&(o.D.length<2||d.w.id!==ORS));if(!L.length)return;const d=L[Math.floor(Math.random()*L.length)];wPre(d.w);
   const go=()=>{o.busy=false;if(o.dead||!byId('orc'))return;orbitPick(d.w.id);o.to(5.2,o.wpos(d.w.id))};if(reduce()){go();return}o.busy=true;ORS='';o.to(1);o.spin={t:performance.now(),from:o.rot};setTimeout(go,1350)}
 /* ───── 둘러보기 그리기 (2026-12-23 새로 씀) ─────
    전에는 병 1,000개를 매 장면 한 개씩 찍어서 끊겼다. 이제 그림을 한 장에 모아 두고 자리만 계산해 그래픽 칩(WebGL)에 한 번에 넘긴다.
@@ -5530,7 +5533,7 @@ function orbitMount(){const cv=byId('orc');if(!cv||cv.dataset.on||!WINES)return;
   /* p: 다가갈 곳(원반 위 좌표). 없으면 지금 가운데를 유지한다. 천천히 출발해 빠르게 붙고 부드럽게 멈춘다 */
   const to=(z,p)=>{o.px=o.py=0;const s0=o.z,z1=Math.min(9,Math.max(1,z)),k=z1/s0;let g;if(z1<=1.01)g=[1,0,0];else if(p){const q=pj(p[0],p[1],z1),c=H*(.4+.1*flat(z1))-H/2;g=[z1,-q[0],-q[1]-c*0]}else g=[z1,o.x*k,o.y*k];if(reduce()){[o.z,o.x,o.y]=g;clamp();o.dirty=true;return}anim={t:performance.now(),f:[s0,o.x,o.y],g,ms:p?1000:720}};o.to=to;o.wpos=id=>wpos(o.D.find(d=>d.w.id===id));
   const ease=k=>(1-(1+7.5*k)*Math.exp(-7.5*k))/(1-8.5*Math.exp(-7.5));
-  const lit=d=>(o.all||o.on.has(d.w.id))&&(okk()==null||orKey(d.w)===ORK);
+  const lit=d=>(o.all||o.on.has(d.w.id))&&(okk()==null||orIn(d.w,ORK));
   const near=(px,py,any)=>{let b=null,bd=any?1e9:30*30;for(const d of o.D){if(!lit(d)&&!any)continue;const [a,c]=pos(d),q=(a-px)**2+(c-py)**2;if(q<bd){bd=q;b=d}}return b};
   const B=[],F=[];
   const draw=()=>{fr++;const U=A0,s=fit*o.z,f=flat(o.z),cx=W/2+o.x,cy=cyy()+o.y,ti=.68+.32*f,now=performance.now(),b0=bn(0),cr=118*s*(.75+.25*b0),bs=o.G.map((_,i)=>bn(i));
@@ -7341,7 +7344,7 @@ document.addEventListener('click',e=>{
   else if(act==='winemore'){WSHOW+=30;winePaint()}
   else if(act==='wineview'){WVIEW=b.dataset.k;WSHOW=30;try{localStorage.setItem('omh_wineview',WVIEW)}catch(e){}byId('view').innerHTML=wineTabHTML();const x=document.querySelector('.wview [aria-pressed=true]');if(x)x.focus({preventScroll:true})}
   else if(act==='orbk'){const k=b.dataset.k;ORK=ORK===k?null:k;if(WDISH){WDISH='';const q=byId('wdish');if(q)q.value=''}orbitSync();const x=document.querySelector(`.orl [data-k="${k}"]`);if(x)x.focus({preventScroll:true})}
-  else if(act==='orbd'){const k=b.dataset.k;WDISH=WDISH===k?'':k;const q=byId('wdish');if(q)q.value=WDISH;orbitSync();const x=document.querySelector(`.ors [data-k="${k}"]`);if(x)x.focus({preventScroll:true})}
+  else if(act==='orbd'){const k=b.dataset.k;WDISH=WDISH===k?'':k;const q=byId('wdish');if(q)q.value=WDISH;orbitSync();const x=document.querySelector(`.ors [data-k="${k}"]`);if(x){x.focus({preventScroll:true});x.parentNode.scrollTo({left:x.offsetLeft-x.parentNode.clientWidth/2+x.offsetWidth/2,behavior:reduce()?'auto':'smooth'})}}
   else if(act==='orbr')orbitRandom();
   else if(act==='orbz'){const k=+b.dataset.k;if(ORB&&ORB.to)ORB.to(k?ORB.z*(k>0?1.8:1/1.8):1)}
   else if(act==='winepref'){WPFO=!WPFO;b.setAttribute('aria-expanded',WPFO);const x=byId('wpfb');x.hidden=!WPFO;if(WPFO&&x.animate)x.animate(reduce()?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:200,easing:'cubic-bezier(.22,.61,.36,1)'})}
