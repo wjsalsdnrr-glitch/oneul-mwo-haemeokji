@@ -64,7 +64,7 @@ for v in V:
     # 사진: 뮤즈가 만든 그림의 드라이브 주소. 드라이브 주소가 아니면 쓰지 않는다
     ph=v.get('사진','').strip().replace('.cloudfront.net/media/core/thumbnail/','.cloudfront.net/media/core/product/thumbnail/');m=re.match(r'https://drive\.google\.com/(?:thumbnail\?(?:[^#]*&)?id=|file/d/|uc\?(?:[^#]*&)?id=|open\?id=)([\w-]{20,60})',ph)
     if m:w['i']=m[1]
-    elif re.fullmatch(r'https://[A-Za-z0-9.-]+/[^\s"<>\\]{4,400}',ph) and not re.search(r'goods_view|/m/item/|\.html?($|\?)',ph):w['i']=ph
+    elif re.fullmatch(r'https://[A-Za-z0-9.-]+/[^\s"<>\\]{4,1200}',ph) and not re.search(r'goods_view|/m/item/|\.html?($|\?)',ph):w['i']=ph
     elif ph:bad.append(('사진 주소',n))
     # 보틀벙커 상품 주소(있으면 앱에서 그 상품으로 바로 간다)
     bb=v.get('보틀벙커','').strip() or next((u for u in[pu]+[x[1] for x in src if len(x)>1] if 'bottlebunker.co.kr/product?item_cd=' in u),'')
