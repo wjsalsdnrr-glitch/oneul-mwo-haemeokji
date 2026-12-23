@@ -66,7 +66,7 @@ for v in V:
     K=[KIND[x.strip()] for x in v['어울리는 요리'].split(',') if x.strip() in KIND]
     if K:w['k']=K
     # 사진: 뮤즈가 만든 그림의 드라이브 주소. 드라이브 주소가 아니면 쓰지 않는다
-    ph=v.get('사진','').strip().replace('.cloudfront.net/media/core/thumbnail/','.cloudfront.net/media/core/product/thumbnail/');m=re.match(r'https://drive\.google\.com/(?:thumbnail\?(?:[^#]*&)?id=|file/d/|uc\?(?:[^#]*&)?id=|open\?id=)([\w-]{20,60})',ph)
+    ph=v.get('사진','').strip().replace(' ','%20').replace('.cloudfront.net/media/core/thumbnail/','.cloudfront.net/media/core/product/thumbnail/');m=re.match(r'https://drive\.google\.com/(?:thumbnail\?(?:[^#]*&)?id=|file/d/|uc\?(?:[^#]*&)?id=|open\?id=)([\w-]{20,60})',ph)
     if m:w['i']=m[1]
     elif re.fullmatch(r'https://[A-Za-z0-9.-]+/[^\s"<>\\]{4,1200}',ph) and not re.search(r'goods_view|/m/item/|\.html?($|\?)',ph):w['i']=ph
     elif ph:bad.append(('사진 주소',n))
@@ -79,12 +79,19 @@ for v in V:
     if w['id'] in PHOTO:w['i']=PHOTO[w['id']]
     # 비비노 평점(1~5)과 평가한 사람 수. 둘 다 있어야 쓴다
     a,b=v.get('비비노 점수','').strip(),re.sub(r'[,\s명개]','',v.get('비비노 평가 수',''))
-    if re.fullmatch(r'[1-5](\.\d)?',a) and float(a)<=5 and re.fullmatch(r'[1-9]\d{0,7}',b):w['v']=[float(a),int(b)]
+    # 뮤즈는 '주의' 칸에 'Vivino 4.1점 (평가 7,978개)'처럼 적는다. 점수로 읽고 주의 문구에서는 뺀다
+    q=re.search(r'(?:Vivino|비비노)\s*([1-5](?:\.\d)?)\s*점[^\d]*([\d,]+)\s*개',v['주의'],re.I)
+    if q and not a and not b:a,b=q[1],q[2].replace(',','')
+    # 점수만 있고 평가 수를 모르면 0으로 둔다(앱은 점수만 보여 준다)
+    q0=re.search(r'(?:Vivino|비비노)\s*([1-5](?:\.\d)?)\s*점',v['주의'],re.I)
+    if q0 and not q and not a and not b:a,b=q0[1],'0'
+    if re.search('vivino|비비노',v['주의'],re.I) and not a:bad.append(('비비노 문구를 못 읽음',n))
+    if re.fullmatch(r'[1-5](\.\d)?',a) and float(a)<=5 and re.fullmatch(r'\d{1,8}',b):w['v']=[float(a),int(b)]
     elif a or b:bad.append(('비비노',n))
     elif w['id'] in VIV:w['v']=VIV[w['id']]
     w['r']=src;out.append(w);seen[k]=1
     # 알아 둘 말만 남긴다(확인 과정 메모는 뺀다)
-    m=[x.strip() for x in re.split(r'(?<=[^\d])[.;]\s*',v['주의']) if x.strip() and not re.search(r'확인|숫자|품절|표기|제시|그림|판매처|재고|가격대|대체|부족분|과 다름|와 다름',x)]
+    m=[x.strip() for x in re.split(r'(?<=[^\d])[.;]\s*',v['주의']) if x.strip() and not re.search(r'(?i)vivino|비비노|확인|숫자|품절|표기|제시|그림|판매처|재고|가격대|대체|부족분|과 다름|와 다름',x)]
     if k in NOTE:w['m']=NOTE[k]
     elif m:w['m']='. '.join(m)
 # 점수가 없는 칸은 앱에 '미확인'으로 둔다(2026-12-23 사용자 결정: 짐작한 점수는 보여 주지 않는다).
