@@ -62,7 +62,7 @@ for v in V:
     K=[KIND[x.strip()] for x in v['어울리는 요리'].split(',') if x.strip() in KIND]
     if K:w['k']=K
     # 사진: 뮤즈가 만든 그림의 드라이브 주소. 드라이브 주소가 아니면 쓰지 않는다
-    ph=v.get('사진','').strip();m=re.match(r'https://drive\.google\.com/(?:thumbnail\?(?:[^#]*&)?id=|file/d/|uc\?(?:[^#]*&)?id=|open\?id=)([\w-]{20,60})',ph)
+    ph=v.get('사진','').strip().replace('.cloudfront.net/media/core/thumbnail/','.cloudfront.net/media/core/product/thumbnail/');m=re.match(r'https://drive\.google\.com/(?:thumbnail\?(?:[^#]*&)?id=|file/d/|uc\?(?:[^#]*&)?id=|open\?id=)([\w-]{20,60})',ph)
     if m:w['i']=m[1]
     elif re.fullmatch(r'https://[A-Za-z0-9.-]+/[^\s"<>\\]{4,400}',ph) and not re.search(r'goods_view|/m/item/|\.html?($|\?)',ph):w['i']=ph
     elif ph:bad.append(('사진 주소',n))
