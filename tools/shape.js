@@ -1,4 +1,7 @@
-function bottleShape(m){const H=Math.min(640,m.naturalHeight),W=Math.round(m.naturalWidth*H/m.naturalHeight);if(!W||W>H*3)return null;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(m,0,0,W,H);let D;try{D=x.getImageData(0,0,W,H).data}catch(e){return null}
+/* 병을 못 찾으면 가장자리를 조금 잘라 한 번 더 본다(테두리나 투명한 여백이 둘러진 사진) */
+function bottleShape(m){const S=bottleFind(m);if(S)return S;const w=m.naturalWidth,h=m.naturalHeight;if(!w||!h)return null;try{const k=Math.min(1,640/h),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(m,0,0,c.width,c.height);const D=x.getImageData(0,0,c.width,c.height).data;let a=c.width,b=0,t=c.height,e=0,N=0;for(let y=0,i=3;y<c.height;y++)for(let X=0;X<c.width;X++,i+=4)if(D[i]>200){N++;if(X<a)a=X;if(X>b)b=X;if(y<t)t=y;if(y>e)e=y}
+  if(N<(b-a+1)*(e-t+1)*.9)return null;const q=4,d=document.createElement('canvas');d.width=b-a+1-q*2;d.height=e-t+1-q*2;if(d.width<40||d.height<120)return null;d.getContext('2d').drawImage(c,-a-q,-t-q);return bottleFind(d)}catch(_){return null}}
+function bottleFind(m){const mw=m.naturalWidth||m.width,mh=m.naturalHeight||m.height,H=Math.min(640,mh),W=Math.round(mw*H/mh);if(!W||W>H*3)return null;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(m,0,0,W,H);let D;try{D=x.getImageData(0,0,W,H).data}catch(e){return null}
   const at=(X,Y)=>{const i=(Y*W+X)*4;return [D[i],D[i+1],D[i+2],D[i+3]]},K=[at(1,1),at(W-2,1),at(1,H-2),at(W-2,H-2)],clear=K.filter(k=>k[3]<30).length>=3,bg=[0,1,2].map(i=>K.map(k=>k[i]).sort((a,b)=>a-b)[1]);
   /* 바탕(투명하면 흰 바탕에 놓고)과의 차이. 그림자는 옅고 완만하고 병 가장자리는 갑자기 진해진다 */
   const N=W*H,G=new Uint8Array(N);for(let i=0,j=0;i<N;i++,j+=4){const a=D[j+3]/255;if(clear)G[i]=a*255;else G[i]=Math.max(Math.abs(D[j]-bg[0]),Math.abs(D[j+1]-bg[1]),Math.abs(D[j+2]-bg[2]))}
@@ -13,6 +16,9 @@ function bottleShape(m){const H=Math.min(640,m.naturalHeight),W=Math.round(m.nat
   const q=[];let pv=H*.04;for(let y=t;y<=e;y++){const v=L[y]<0||R[y]<=L[y]?-1:Math.min(cx-L[y],R[y]-cx);if(v>H*.015)pv=v;q.push(pv)}
   const md=q.map((_,i)=>{const v=q.slice(Math.max(0,i-5),i+6).sort((a,b)=>a-b);return v[v.length>>1]});
   /* 어깨 아래로는 병이 좁아지지 않는다. 흰 바탕의 흰 라벨에서 가장자리를 놓쳐도 폭을 지킨다 */
-  const h=md.length,body=md.slice(Math.floor(h*.5),Math.floor(h*.92)).sort((a,b)=>a-b),bw=body[Math.floor(body.length*.8)]||0;let mxv=0;for(let i=Math.floor(h*.3);i<h*.93;i++){md[i]=Math.min(md[i],bw*1.03);mxv=Math.max(mxv,md[i]);md[i]=mxv}
+  let h=md.length;const body=md.slice(Math.floor(h*.5),Math.floor(h*.92)).sort((a,b)=>a-b),bw=body[Math.floor(body.length*.8)]||0;while(h>40&&md[h-1]<bw*.5)h--;md.length=h;
+  /* 옅은 색 목은 흰 바탕에 묻혀 끊긴다. 너무 가는 줄은 위아래에서 제대로 잡힌 목 폭으로 메운다 */
+  for(let i=Math.floor(h*.015),pw=0;i<h*.6;i++){if(md[i]>=bw*.26){pw=md[i];continue}let j=i;while(j<h*.6&&md[j]<bw*.26)j++;const nx=md[Math.min(j,h-1)],v=pw?Math.min(pw,nx,bw*.45):Math.min(nx,bw*.34);for(;i<j;i++)md[i]=v;i--}
+  let mxv=0;for(let i=Math.floor(h*.3);i<h*.93;i++){md[i]=Math.min(md[i],bw*1.03);mxv=Math.max(mxv,md[i]);md[i]=mxv}
   const n=110,P=[];for(let i=0;i<=n;i++){const y=(h-1)*i/n,j=Math.floor(y),f=y-j;P.push(md[j]*(1-f)+(md[Math.min(h-1,j+1)])*f)}
-  const mx=Math.max(...P)/h;window._w='비율 '+[mx.toFixed(3),(Math.max(P[6],P[14],P[20])/h/mx).toFixed(2),h,W,H,cx,x0,x1,clear?1:0,bg.join('/'),P.filter((_,i)=>i%11==0).map(v=>v|0).join(' ')];/* 목이 몸통만큼 넓으면 병 하나가 아니다(선물 상자가 같이 찍힌 사진) */if(Math.max(P[6],P[14],P[20])/h>mx*.72||mx<.09||mx>.36||P.some((v,i)=>i>2&&i<n-1&&v<h*.02))return null;return {c,cx,t,h,P,W,H}}
+  const mx=Math.max(...P)/h;window._w='비율 '+[mx.toFixed(3),(Math.max(P[6],P[14],P[20])/h/mx).toFixed(2),h,W,H,cx,x0,x1,clear?1:0,bg.join('/'),P.filter((_,i)=>i%11==0).map(v=>v|0).join(' ')];/* 목이 몸통만큼 넓으면 병 하나가 아니다(선물 상자가 같이 찍힌 사진) */if(Math.max(P[6],P[14],P[20])/h>mx*.72||mx<.07||mx>.36||P.some((v,i)=>i>2&&i<n-1&&v<h*.02))return null;return {c,cx,t,h,P,W,H}}
