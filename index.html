@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-24-0230';
+  const POLL_MS = 15000, BUILD = '2026-12-24-0310';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -396,7 +396,7 @@ body.intro-only > *:not(#intro):not(#pinGate){display:none!important}
 .pg-x{display:none;margin-top:8px}#pinGate.key .pg-x{display:block}
 .pg-x button{min-height:44px;padding:0 12px;border:0;background:none;color:var(--acc,#C85A32);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
 .pg-h{margin:2px 0 0;padding:13px 15px;border-radius:14px;background:rgba(180,92,62,.08);text-align:left;font-size:13px;line-height:1.55;color:var(--ink,#2E1E16)}.pg-h[hidden]{display:none}
-#pinGate{overflow-y:auto}#pinGate .pg-card{margin:auto}
+#pinGate{overflow-y:auto}#pinGate .pg-card{margin:auto}#pinGate.skip .pg-card>:not(.pg-pig):not(.pg-t){display:none}
 /* 가족 열쇠: 설정과 바꾸기 화면 */
 .fkb{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}.fkb button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}.fkb button[hidden]{display:none}
 .fkbox{margin:8px 0;padding:13px 14px;border-radius:14px;background:var(--greenbg);color:var(--greenink);font-size:17px;font-weight:700;letter-spacing:.02em;word-break:break-all;user-select:all;-webkit-user-select:all}.fkbox[hidden]{display:none}
@@ -2117,14 +2117,49 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
 
   /* 열쇠가 없거나 틀렸을 때. 이미 연 뒤라면 새로고침하지 않고 잠금 화면을 다시 덮는다 */
   window.__needFamilyKey=function(why){
-    clearTimeout(hideT);
+    clearTimeout(hideT);g.classList.remove("skip");
     if(!document.body.contains(g)||g.classList.contains("hide")){g.classList.remove("hide");document.body.prepend(g);}
     document.body.classList.add("pin-locked");
     document.body.classList.remove("intro-only");
     if(mode!=="key")setMode("key",why);
   };
 
+  /* 설정의 '암호 묻기': 정하지 않았으면 켤 때마다 묻는다 */
+  function pinFresh(){
+    try{
+      const ev=localStorage.getItem("omh_pin_every"),at=+localStorage.getItem("omh_pin_at")||0,now=Date.now();
+      if(!at||at>now)return false;
+      return ev==="day"?new Date(at).toDateString()===new Date(now).toDateString():ev==="month"&&now-at<30*864e5;
+    }catch(e){return false;}
+  }
+  /* 인사 화면은 그날 처음 켰을 때만 보여 준다. 그다음부터는 바로 홈이다 */
+  function introDue(){
+    try{const d=new Date().toDateString();if(localStorage.getItem("omh_intro_d")===d)return false;localStorage.setItem("omh_intro_d",d);return true;}catch(e){return true;}
+  }
+  function enter(fast){
+    const first=introDue();
+    if(first)document.body.classList.add("intro-only");
+    else document.documentElement.classList.add("nointro");
+    document.body.classList.remove("pin-locked");
+    try{if(window.__startIntro)window.__startIntro();}catch(e){}
+    if(!first)try{if(window.__kkFromIntro)window.__kkFromIntro();}catch(e){}
+    if(fast){try{g.remove();}catch(e){}requestAnimationFrame(()=>document.body.classList.remove("intro-only"));return;}
+    requestAnimationFrame(()=>{
+      if(mode!=="pin")return;
+      g.classList.add("hide");
+      hideT=setTimeout(()=>{
+        try{g.remove();}catch(e){}
+        requestAnimationFrame(()=>document.body.classList.remove("intro-only"));
+      },520);
+    });
+  }
+
   if(!hasKey()) setMode("key",window.__keyWhy);
+  else if(pinFresh()){
+    mode="pin";g.classList.add("skip");
+    const go=()=>{if(mode==="pin")enter(true);};
+    if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go,{once:true});else go();
+  }
   else setMode("pin");
 
   async function sha(v){
@@ -2186,17 +2221,8 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
         ]);
       }catch(e){}
       if(mode!=="pin")return;
-      document.body.classList.add("intro-only");
-      document.body.classList.remove("pin-locked");
-      try{if(window.__startIntro)window.__startIntro();}catch(e){}
-      requestAnimationFrame(()=>{
-        if(mode!=="pin")return;
-        g.classList.add("hide");
-        hideT=setTimeout(()=>{
-          try{g.remove();}catch(e){}
-          requestAnimationFrame(()=>document.body.classList.remove("intro-only"));
-        },520);
-      });
+      try{localStorage.setItem("omh_pin_at",String(Date.now()));}catch(e){}
+      enter();
     }else{
       err.textContent="암호가 맞지 않아요";
       shake();
@@ -2314,6 +2340,7 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
     <div class="setsec"><h3>기본 양념</h3><label class="tog"><input type="checkbox" id="basics"><span>기본 양념은 있다고 치기<br><span class="hint">아래에서 초록색으로 고른 양념만 있다고 봐요</span></span></label><div class="bchips" id="bchips"></div></div>
     <div class="setsec"><h3>우리 집 주방</h3><div class="kitb" id="kitb"></div><p class="hint">고른 기구에 맞춰 레시피의 불 세기와 조리 기구 안내가 바뀌어요. 광파오븐이 있으면 오븐·에어프라이어·전자레인지 기능을 모두 쓸 수 있어요.</p></div>
     <div class="setsec"><h3>글자 크기</h3><div class="seg" id="fsz" role="group" aria-label="글자 크기"></div><p class="hint">주방에서 폰을 멀리 두고 볼 때 크게 해 보세요. 이 기기에만 적용돼요.</p></div>
+    <div class="setsec" id="pinsec"><h3>암호 묻기</h3><div class="seg" id="pinev" role="group" aria-label="암호 묻기"></div><p class="hint">앱을 켤 때 4자리 암호를 얼마마다 물을지 정해요. 덜 묻게 하면, 잠금이 풀린 이 휴대폰을 든 사람은 암호 없이 앱을 볼 수 있어요. 이 기기에만 적용돼요.</p></div>
     <div class="setsec" id="urgsec"><h3>임박 기준</h3><div class="seg" id="urgd" role="group" aria-label="임박 기준"></div><p class="hint">며칠 남으면 미리 알릴지 정해요. 이 기준 안이면 노랗게, 하루 남으면 빨갛게 보여요. 가족 모두 같은 기준을 써요.</p></div>
     <div class="setsec" id="homesec"><h3>홈에 보일 것</h3><div class="kitb" id="homeb"></div><p class="hint">첫 화면에 보일 줄을 골라요. 레시피 검색은 늘 있어요. 가족 모두 같게 보여요.</p></div>
     <div class="setsec" id="wxsec"><h3>날씨 지역</h3><p class="setsync" id="wxnow">설정 안 함</p><div class="bchips" id="wxbtns"></div><div class="bchips" id="wxcity"></div><p class="hint" id="wxerr" hidden></p><p class="hint">지역을 고르면 홈 위쪽에 오늘 날씨가 보이고, 비·눈·더위·추위에 맞춰 오늘 추천이 조금 달라져요. 이 기기에만 저장돼요. 날씨: Open-Meteo(CC BY 4.0)</p></div>
@@ -4173,7 +4200,7 @@ const SEASON={1:['굴','방어','꼬막','시금치','무','귤'],2:['꼬막','�
 const NOW_M=new Date().getMonth()+1;
 const KEY='todays-recipe-v1';
 const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
-const TODAY=iso(new Date());
+let TODAY=iso(new Date()); /* 켜 둔 채 자정이 지나면 dayRoll이 바꾼다 */
 const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const N=s=>String(s??'').replace(/\s+/g,'');
@@ -4472,7 +4499,7 @@ const FILLED=new Set();
 let DB=null,canWrite=true,live=false,syncState='local';
 const WQ={};
 const wr=(path,fn)=>{WQ[path]=(WQ[path]||Promise.resolve()).then(fn).catch(fail);return WQ[path]};
-const body=o=>{const b={};['n','pn','exp','add','q','loc','src','ok','at','done','auto','u','alt','price','lp','unit','lv'].forEach(k=>{if(o[k]!==undefined)b[k]=o[k]});return b};
+const body=o=>{const b={};['n','pn','exp','add','q','loc','src','ok','at','done','auto','u','alt','price','lp','unit','lv','ck'].forEach(k=>{if(o[k]!==undefined)b[k]=o[k]});return b};
 function fail(e){if(e&&e.code==='queued'){toast('아직 저장 못 했어요. 폰에 적어 뒀다가 다시 연결되면 저장할게요');return}if(e&&e.code==='invalid_argument'){canWrite=false;syncState='ro';setSync();toast('보기 전용이라 바꿀 수 없어요')}else if(e&&e.code==='quota_exceeded')toast('저장 공간이 가득 찼어요. 안 쓰는 항목을 지워 주세요');else toast('저장하지 못했어요. 잠시 후 다시 시도해 주세요')}
 const P={
   add(it){if(!DB){st.pantry.push(it);return}if(!canWrite)return fail({code:'invalid_argument'});st.pantry.push(it);wr('pantry/'+it.id,()=>DB.doc('pantry/'+it.id).set(body(it)))},
@@ -4510,7 +4537,7 @@ let URG=URGDEF;
 try{const u=+localStorage.getItem('urgD');if(URGD.includes(u))URG=u}catch(e){}
 const IMMD=()=>URG;
 function setUrg(n){URG=URGD.includes(+n)?+n:URGDEF;try{localStorage.setItem('urgD',String(URG))}catch(e){}}
-const HOMEUI=[['hello','인사·날짜'],['dice','돌림판'],['pick','오늘 저녁 추천'],['soon','곧 기한이 끝나요'],['now','바로 만들 수 있어요']];
+const HOMEUI=[['hello','인사·날짜'],['day','오늘 저녁 정하기'],['chk','냉장고 10초 점검'],['dice','돌림판'],['pick','오늘 저녁 추천'],['soon','곧 기한이 끝나요'],['now','바로 만들 수 있어요']];
 const HOMEDEF=Object.fromEntries(HOMEUI.map(([k])=>[k,true]));
 const homeNorm=o=>{const r=Object.assign({},HOMEDEF);if(o&&typeof o==='object')HOMEUI.forEach(([k])=>{if(o[k]===true||o[k]===false)r[k]=o[k]});return r};
 let HOMES=homeNorm(null);
@@ -4864,7 +4891,7 @@ function render(){WI_N=0;const RK=rowsKeep();
   st.pantry.forEach(p=>SEEN.add(p.id));render.done=true;FLASH=null;
   if(entering)enterAnim(v);
   watchMore();ticks();rowsCenter(RK);if(tab==='log')logAfter(entering);
-  setSync();afterRender(entering);
+  setSync();afterRender(entering);dayAfter();
   if(tab==='fridge')qMount();
   if(!render.kn){document.getElementById('known').innerHTML=CATS.flatMap(c=>c[1]).map(x=>`<option value="${esc(x)}">`).join('');render.kn=true}
   {const sp=document.querySelector('#view .spill span');const fm=sp?sp.textContent.match(/[\d,]+(?=\s*개)/):null;   /* 피클: 머리말(레시피 N개에서 찾기)이 쓴 값과 같은 값에서 읽는다 — 한 렌더 뒤처지지 않게 */
@@ -5561,6 +5588,206 @@ function corkAct(act,b){const w=b.dataset.w&&(WINES||[]).find(x=>x.id===b.datase
   else return false;return true}
 document.addEventListener('change',e=>{const t=e.target;if(t.id!=='ckfile'&&t.id!=='wlab'&&t.id!=='wlab2')return;const f=t.files&&t.files[0];t.value='';if(!f)return;if(t.id==='ckfile')corkPhoto(f);else labelGo(f)});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='tdq'){const r=byId('tdr');if(r)r.innerHTML=todayList(t.value)}else if(t.id==='ckn'&&CKF){CKF.n=t.value;const s=byId('cksg');if(s)s.innerHTML=ckSugHTML()}});
+/* ───── 매일 켤 이유: 오늘 저녁 · 이번 주 · 꼬르륵 밥 주기 · 냉장고 10초 점검 (2026-12-24) ─────
+   정하기 → 장보기·만들기 → 먹었어요 → 돼지가 밥을 먹는다. 가족 폰이 같은 것을 본다.
+   day/날짜 = {c:후보, x:오늘 보여 준 것, n:다시 고른 횟수, p:정한 요리, no:안 해 먹음}
+   vote/날짜_기기 = {l:좋다고 한 요리} · settings/pig = {h,f,b:입은 옷} */
+let DAYS=ckLoad('omh_days',{}),VOTES={},PIGW=ckLoad('omh_pig',{}),DAYRDY=false,DAYOFF=false,PLANX={},CHKD=ckLoad('omh_chk',{}),CHKEND=0,NEWR=ckLoad('omh_newr',{at:0,l:[]});
+const DEV=(()=>{let v='';try{v=localStorage.getItem('omh_dev')||''}catch(e){}if(!v){v=Math.random().toString(36).slice(2,8);try{localStorage.setItem('omh_dev',v)}catch(e){}}return v})();
+const lsSet=(k,v)=>{try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v))}catch(e){}};
+const dayKeep=()=>{const a=plus(-9),o={};Object.keys(DAYS).forEach(k=>{if(k>=a)o[k]=DAYS[k]});lsSet('omh_days',o);lsSet('omh_pig',PIGW)};
+function dayPut(d,pt){const o=Object.assign({},DAYS[d],pt);Object.keys(o).forEach(k=>{if(o[k]==null)delete o[k]});DAYS[d]=o;dayKeep();if(DB&&canWrite)wr('day/'+d,()=>DB.doc('day/'+d).set(DAYS[d]||{}))}
+const VDEL=new Set();let VRAW=[];
+const voteSync=()=>{VOTES={};VRAW.forEach(([id,l])=>{if(id.slice(0,10)===TODAY)VOTES[id.slice(11)]=l})};
+function daySubscribe(db){
+  db.collection('day').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const v=d.data()||{};['c','x'].forEach(k=>{if(v[k]&&!Array.isArray(v[k]))delete v[k]});if(v.p&&typeof v.p!=='string')delete v.p;o[d.id]=v});DAYS=o;DAYRDY=true;dayKeep();dayPaint()},()=>{});
+  db.collection('vote').onSnapshot(s=>{const a=plus(-2);VRAW=s.docs.map(d=>{const l=(d.data()||{}).l;return[d.id,Array.isArray(l)?l:[]]});voteSync();s.docs.forEach(d=>{const k=d.id.slice(0,10);if(k<a&&canWrite&&!VDEL.has(d.id)&&VDEL.size<20){VDEL.add(d.id);DB.doc('vote/'+d.id).delete().catch(()=>{})}});dayPaint()},()=>{});
+  db.doc('settings/pig').onSnapshot(d=>{PIGW=(d.exists&&d.data())||{};dayKeep();if(modal.querySelector('.pigr'))modal.innerHTML=pigRoomHTML();dayPaint()},()=>{})}
+function dayPaint(){clearTimeout(dayPaint.t);dayPaint.t=setTimeout(()=>{if(tab==='home'&&render.done)render()},40)}
+/* 가족 것을 받은 뒤에만 새로 쓰거나 견준다. 저장소가 아예 없으면 4초 뒤부터 이 폰 것으로 한다 */
+const dayLive=()=>DB?DAYRDY:performance.now()>4000;
+const dayRO=()=>{if(DB&&!canWrite){toast('보기 전용이라 바꿀 수 없어요');return true}return false};
+/* 받침에 맞는 조사 */
+const josa=(w,a,b)=>{const c=String(w).charCodeAt(String(w).length-1)-44032;return c>=0&&c<11172&&c%28?a:b};
+const dayMeals=d=>(st.meals||[]).filter(m=>m&&m.at&&dKey(m.at)===d).sort((a,b)=>a.at-b.at);
+const OUTN=new Set(['외식','배달']);
+function mealAdd(m){st.meals=(st.meals||[]).concat(m);if(DB&&canWrite)wr('meals/'+m.id,()=>DB.doc('meals/'+m.id).set(mealDoc(m)));else save()}
+function mealDel(id){st.meals=(st.meals||[]).filter(x=>x.id!==id);if(DB&&canWrite)wr('meals/'+id,()=>DB.doc('meals/'+id).delete());else save()}
+
+/* ── 저녁거리 고르기: 간식·소스·밑반찬은 빼고, 기한이 가까운 재료와 바로 되는 요리를 앞에 둔다 ── */
+const DIN_NO=/·|한 상|딥|소스$|드레싱|젓갈|육포|물김치|단무지|장아찌|피클|칩(?!스틱)|케이크|쿠키|쿠$|초콜릿|초코|트러플$|누텔라|스무디|라떼|잼$|브라우니|페이스트리|퍼프|파이$|머핀|푸딩|아이스크림|모찌|카나페|요거트|토스트|샌드|크루아상|브런치|팝콘|호떡|붕어빵|타르트|마카롱|빵|떡$|떡꼬치|겉절이|생채|멸치볶음|진미채|줄기볶음|연근|우엉|메추리알|구운 김|김구이|연어장|계란장|새우장|게장|무침$|나물$|타이저|간식|디저트|주스|에이드|커피|칵테일|하이볼|막걸리|육수$|양념장|만능|마시멜로|스모어|머랭|빙수|파테|샐러드|부라타|카망베르|까망베르|브리 |하몽|하몬|콘치즈|옥수수$|브레드|카스테라|휘낭시에|정과|강정|마리네이드|콩피|안주|밀크볼|밀크 볼|바크$|블럭|블록|묵$|반찬|재료$|완성편|이유식|간장물|고추장물|비빔장|쌈장|약과|꽈배기|츄러스|와플|팬케이크|크레페|도넛|경단|화채|수정과|식혜|오트밀|그래놀라|시리얼|에그타르트|슈트루델|고구마 ?스틱|맛탕|군고구마|꿀고구마/;
+const DIN_YES=/찌개|국$|국밥|국수|탕|전골|찜|볶음|구이|조림|덮밥|비빔|밥|죽$|면|파스타|스파게티|리조또|뇨끼|펜네|푸실리|링귀네|카르보나라|까르보나라|라자냐|카레|커리|스테이크|까스|카츠|치킨|닭|오리|갈비|불고기|제육|삼겹|목살|항정|수육|보쌈|족발|스키야키|스끼야끼|샤브|나베|짬뽕|짜장|짜파|마라|훠궈|떡볶이|떡국|수제비|우동|라멘|소바|쌈|두루치기|짜글이|오므라이스|오믈렛|함박|햄버그|미트볼|미트로프|그라탕|그라탱|피자|타코|부리또|브리또|부리토|퀘사디아|감바스|전$|부침|부침개|지짐|탕수육|탕수|꿔바로우|깐풍|깐쇼|유린기|마파|동파육|칠리새우|크림새우|스튜|수프|스프|찹스테이크|장어|두부김치|만두|교자|김밥|주먹밥|유부초밥|초밥|회덮|물회|파히타|팟타이|분짜|쌀국수|월남쌈|곱창|막창|대창|순대|육전|립구이|라타투이|라따뚜이|에그인헬|샥슈카|파에야|빠에야|솥|동$|잡채|청국장|나시고렝|알리오/;
+const dinOk=r=>!DIN_NO.test(r.n)&&DIN_YES.test(r.n)&&!/디저트|베이킹|소스|음료/.test(frmOf(r))&&r.ty!=='빵'&&r.t<=150&&r.need.length>1;
+const PROT=[['돼지',/돼지|삼겹|목살|항정|앞다리|베이컨|스팸|소시지|햄/],['소',/소고기|차돌|우삼겹|불고기|한우|등심|양지|갈비/],['닭',/닭|오리/],['바다',/새우|오징어|연어|참치|고등어|굴|조개|바지락|홍합|문어|낙지|주꾸미|꽃게|명란|어묵|생선|전복|가리비|대구|황태/],['두부',/두부/],['계란',/계란/]],PRC=new WeakMap();
+const protOf=r=>{let v=PRC.get(r);if(v===undefined){const p=PROT.find(([,x])=>x.test(r.n))||PROT.find(([,x])=>x.test(r.need.join(' ')));PRC.set(r,v=p?p[0]:'')}return v};
+const nameKin=(a,b)=>{const A=a.split(/\s+/).pop(),B=b.split(/\s+/).pop();return A===B||(A.length>2&&b.includes(A))||(B.length>2&&a.includes(B))};
+const dhash=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,2246822507);return ((h^h>>>13)>>>0)%1000/1000};
+const dayOff=d=>Math.round((Date.parse(d)-Date.parse(TODAY))/864e5);
+function dinPool(){const L=lists();let P=L.now.concat(L.almost).filter(o=>dinOk(o.r));
+  if(P.length<24){const H=new Set(P.map(o=>o.r));P=P.concat(allScored().filter(o=>!H.has(o.r)&&dinOk(o.r)&&!zZz(o.r.n)).sort((a,b)=>a.a.miss.length-b.a.miss.length||(+b.r.lk||0)-(+a.r.lk||0)).slice(0,60))}return P}
+function dinScore(o,d,seed,used){const r=o.r,m=o.a.miss.length,off=dayOff(d),w=new Date(d+'T12:00').getDay();let s=dhash(seed+r.n)*18+(m===0?40:m===1?26:m===2?14:Math.max(-30,8-m*6));
+  (o.a.use||[]).forEach(u=>{if(u.d>=off&&!(used&&used.has(u.n)))s+=Math.max(6,22-4*(u.d-off))});
+  if(r.s&&r.s.includes(NOW_M))s+=4;const rt=rate(r.n);if(rt.c)s+=(rt.avg-3)*6;s+=Math.min(6,Math.log10((+r.lk||0)+1)*1.2);
+  const la=lastDays(r.n);if(la!=null&&la<21)s-=40*(1-la/21);if(frmOf(r)==='반찬')s-=14;if(r.t>45)s-=w>0&&w<6?14:4;if(r.t>90)s-=12;return s}
+/* 서로 다른 느낌으로 k개. avoid에 있는 요리는 맨 나중에나 나온다 */
+function dinPick(P,k,d,seed,avoid,used){const no=new Set(avoid.map(r=>r.n)),S=P.map(o=>({o,s:dinScore(o,d,seed,used)-(no.has(o.r.n)?400:0)})),out=[];
+  while(out.length<k&&S.length){let bi=0,bs=-1e9;S.forEach((x,i)=>{let s=x.s;const r=x.o.r;out.forEach(u=>{if(nameKin(u.r.n,r.n))s-=30;if(protOf(u.r)&&protOf(u.r)===protOf(r))s-=10;if(frmOf(u.r)===frmOf(r))s-=8;if(x.o.a.use&&x.o.a.use[0]&&(u.a.use||[]).some(z=>z.n===x.o.a.use[0].n))s-=16});avoid.slice(-3).forEach(u=>{if(nameKin(u.n,r.n))s-=22;if(protOf(u)&&protOf(u)===protOf(r))s-=7});if(s>bs){bs=s;bi=i}});out.push(S.splice(bi,1)[0].o)}
+  return out}
+const dayRec=n=>n&&R.find(x=>x.n===n&&!x.tmp&&!x.hidden)||null;
+function dayCand(){const ex=exSet(),v=((DAYS[TODAY]||{}).c||[]).map(dayRec).filter(r=>r&&!isEx(r,ex));return v.length>=3?v.slice(0,3):null}
+let DAYTRY=0;
+function dayEnsure(){if(tab!=='home'||!HOMES.day||starterOn()||dayState().k!=='pick'||dayCand())return;
+  if((RC_LOAD.busy||SHEET_S.k==='wait')&&!RC_LOAD.cache)return;
+  if(!dayLive()&&!DAYOFF){if(!dayEnsure.t)dayEnsure.t=setTimeout(()=>{dayEnsure.t=0;DAYOFF=true;dayEnsure()},6000);return}
+  const D=DAYS[TODAY]||{},y=DAYS[plus(-1)]||{},c=dinPick(dinPool(),3,TODAY,TODAY+'#'+(D.n||0),[...(y.c||[]),...(D.x||[])].map(dayRec).filter(Boolean)).map(o=>o.r.n);if(c.length<3||DAYTRY>4)return;DAYTRY++;setTimeout(()=>{DAYTRY=0},20000);
+  const x=[...(D.x||[]),...c].slice(-18);if(!DB||(DAYRDY&&canWrite))dayPut(TODAY,{c,x});else DAYS[TODAY]=Object.assign({},D,{c,x});render()}
+function dayState(){const D=DAYS[TODAY]||{},M=dayMeals(TODAY),l=M.filter(m=>new Date(m.at).getHours()>=15).pop()||(D.p&&!D.re&&M.find(m=>m.r===D.p));if(l)return{k:'done',m:l};const r=dayRec(D.p);return r?{k:'set',r}:{k:'pick'}}
+const dayNeed=r=>{const a=an(r),L=[...new Set(a.miss.concat(a.short.map(s=>s.n)))];return{L,out:L.filter(n=>!inShop(n))}};
+const dayImg=(r,big)=>{const ph=PHOTOS.find(x=>x.r===r.n);return ph?`<img src="${blob(ph.a,big?undefined:1)}" alt="">`:wImg(r,big?1:0)};
+const mealImg=m=>{const r=recOf(m.r),ph=m.ph||(PHOTOS.find(p=>p.m===m.id)||{}).a;return ph?`<img src="${blob(ph,1)}" alt="">`:r?dayImg(r):OUTN.has(m.r)?`<em>${m.r==='배달'?'🥡':'🍽️'}</em>`:'<img src="pig-face.png" alt="">'};
+const dayWho=n=>Object.keys(VOTES).filter(k=>VOTES[k].includes(n));
+
+function dayHTML(){const s=dayState();return `<section class="day" id="day" data-s="${s.k}" aria-label="오늘 저녁">${dayYestHTML()}${s.k==='done'?dayDoneHTML(s.m):s.k==='set'?daySetHTML(s.r):dayPickHTML()}${wkrHTML()}</section>`}
+function dayYestHTML(){const d=plus(-1),D=DAYS[d]||{};if(!D.p||D.no||dayMeals(d).length)return '';return `<div class="dyy"><p>어제 <b>${esc(D.p)}</b>, 해 드셨어요?</p><span><button type="button" data-act="dayyes">먹었어요</button><button type="button" data-act="dayno">아니요</button></span></div>`}
+const dayElse=()=>{const h=new Date().getHours();return h>=17||h<4?`<div class="dot2"><span>다른 걸 드셨나요?</span><button type="button" data-act="dayout" data-n="외식">외식</button><button type="button" data-act="dayout" data-n="배달">배달</button><button type="button" data-act="daywrite">직접 적기</button></div>`:''};
+function dayPickHTML(){const c=dayCand(),h=new Date().getHours(),hot=c&&c.map(r=>dayWho(r.n).length);
+  return `<h2>${h>=4&&h<11?'오늘 저녁, 미리 정할까요?':'오늘 저녁 뭐 먹을까요?'}</h2><div class="dcs">${c?c.map((r,i)=>{const a=an(r),u=urgUse(r),w=dayWho(r.n),me=w.includes(DEV),n=a.miss.length+a.short.length;
+    return `<div class="dy1${hot[i]>1?' hot':''}"><button type="button" class="dcb" data-act="open" data-i="${r.id}"><span class="dcp t${i}">${dayImg(r,1)}${u?`<u>${u}</u>`:''}</span><b>${esc(r.n)}</b><small class="${n?'':'g'}">${n?`${n}개 더 필요`:'재료 다 있어요'}</small></button><button type="button" class="dch${me?' on':''}" data-act="daylike" data-n="${esc(r.n)}" aria-pressed="${me}" aria-label="${esc(r.n)} 좋아요${w.length?`, ${w.length}명`:''}">${HEART}</button>${w.length>1?`<span class="dcm">${w.length>2?w.length+'명이':'둘 다'} 좋대요</span>`:w.length&&!me?'<span class="dcm f">가족이 골랐어요</span>':''}<button type="button" class="dcg" data-act="daygo" data-n="${esc(r.n)}" aria-label="오늘 저녁은 ${esc(r.n)}">이걸로</button></div>`}).join(''):'<div class="dy1 sk0"><span class="dcp"></span><i></i><i></i></div>'.repeat(3)}</div>
+  <div class="dfn"><button type="button" data-act="daymore">다른 3개</button>${HOMES.dice?'<button type="button" data-act="diceopen">돌려 뽑기</button>':''}<button type="button" data-act="dayask">가족에게 묻기</button></div>${dayElse()}`}
+const urgUse=r=>{const U=urgentMap();let b=null;r.need.forEach(x=>{const u=U.get(canon(x));if(u&&u.d>=0&&(!b||u.d<b.d))b=u});return b?`<s>${esc(b.p.n)}</s> ${b.d?'D-'+b.d:'오늘까지'}`:''};
+function daySetHTML(r){const {L,out}=dayNeed(r),w=typeof wineSub==='function'&&wineSub(r);
+  return `<div class="dset"><button type="button" class="dsb" data-act="open" data-i="${r.id}"><span class="dsp">${dayImg(r,1)}</span><span class="dstx"><small>오늘 저녁은</small><b>${esc(r.n)}</b><em class="${L.length?'':'g'}">${tLabel(r.t)} · ${!L.length?'재료 다 있어요':out.length?`${esc(out.slice(0,2).join(', '))}${out.length>2?` 외 ${out.length-2}개`:''} 필요해요`:'없는 재료는 장보기에 있어요'}</em></span></button><button type="button" class="dsx" data-act="dayoff">바꾸기</button></div>
+  <div class="dsa">${out.length?`<button type="button" class="pri dw" data-act="daybuy" data-n="${esc(r.n)}">없는 재료 ${out.length}개 장보기에 담기</button>`:''}<button type="button" class="${out.length?'':'pri'}" data-act="cook" data-i="${r.id}">만들기</button><button type="button" data-act="eat" data-i="${r.id}">먹었어요</button></div>${w?`<button type="button" class="dwn" data-act="daywine" data-n="${esc(r.n)}">어울리는 와인 보기${IC.chev16}</button>`:''}${dayElse()}`}
+function dayDoneHTML(m){const n=weekInfo().n,t=(DAYS[plus(1)]||{}).p,noon=new Date(m.at).getHours()<15,ph=m.ph||PHOTOS.some(p=>p.m===m.id);
+  return `<div class="ddn"><span class="ddp">${mealImg(m)}</span><p><b>오늘도 잘 먹었어요</b><small>${esc(m.r)} · 이번 주 ${n}끼째</small></p></div><div class="dsa">${canPh()&&!ph?`<button type="button" data-act="psheet" data-m="${esc(m.id)}">사진 남기기</button>`:''}${noon?'<button type="button" data-act="dayre">저녁도 정하기</button>':`<button type="button" data-act="planopen">${t?`내일은 ${esc(t)}`:'내일 저녁 정하기'}</button>`}</div>`}
+/* 그제·어제·오늘·앞으로 나흘 */
+const WKC='일월화수목금토',dLab=(d,l)=>{const i=dayOff(d);return i===0?'오늘':l&&i===1?'내일':WKC[new Date(d+'T12:00').getDay()]+(l?` ${+d.slice(8)}`:'')};
+function wkrHTML(){const n=weekInfo().n,L=[-2,-1,0,1,2,3,4].map(plus);
+  return `<div class="wkr"><div class="wkt"><span>${n?`이번 주 <b>${n}끼</b> 먹었어요`:'이번 주 첫 끼를 남겨 보세요'}</span><button type="button" data-act="planopen">식단 짜기${IC.chev16}</button></div><div class="wkc">${L.map(d=>{const m=dayMeals(d).pop(),p=d>=TODAY&&!m?dayRec((DAYS[d]||{}).p):null,[,mo,dd]=d.split('-').map(Number);
+    return `<button type="button" data-act="dayw" data-d="${d}" class="${m?'ate':p?'pln':''}${d===TODAY?' td':''}" aria-label="${mo}월 ${dd}일, ${m?esc(m.r)+' 먹음':p?esc(p.n)+' 예정':d<TODAY?'기록 없음':'비어 있음'}"><span>${dLab(d)}</span><i>${m?mealImg(m):p?dayImg(p):d<TODAY?'':'+'}</i></button>`}).join('')}</div></div>`}
+
+/* ── 눌렀을 때 ── */
+function dayGo(n,d=TODAY){const was=(DAYS[d]||{}).p;dayPut(d,{p:n,no:null});buzz();render();toast(d===TODAY?`오늘 저녁은 ${n}!`:`${dLab(d,1)} 저녁은 ${n}!`,()=>{dayPut(d,{p:was||null});render();planPaint()});
+  if(d===TODAY&&!reduce()){const e=document.querySelector('#day .dset');if(e&&e.animate)e.animate([{opacity:0,transform:'translateY(14px) scale(.94)'},{opacity:1,transform:'translateY(-3px) scale(1.012)',offset:.65},{opacity:1,transform:'none'}],{duration:380,easing:'ease-out'})}}
+function dayLike(n){const L=(VOTES[DEV]||[]).slice(),i=L.indexOf(n);if(i<0)L.push(n);else L.splice(i,1);VOTES[DEV]=L;const id='vote/'+TODAY+'_'+DEV;if(DB&&canWrite)wr(id,()=>DB.doc(id).set({l:VOTES[DEV]||[]}));buzz();render();
+  const b=[...document.querySelectorAll('#day .dch')].find(x=>x.dataset.n===n);if(i<0&&b&&!reduce())b.animate([{transform:'scale(1)'},{transform:'scale(1.4)'},{transform:'scale(.9)'},{transform:'none'}],{duration:400,easing:SMOOTH});
+  if(i<0&&dayWho(n).length>1){toast(`통했어요! ${dayWho(n).length>2?dayWho(n).length+'명이':'둘 다'} ${n}${josa(n,'을','를')} 골랐어요`);if(b&&window.__uxConf){const r=b.getBoundingClientRect();window.__uxConf(r.left+22,r.top+22,26)}}}
+async function dayAsk(){const c=dayCand();if(!c)return;const text='오늘 저녁 뭐 먹을까?\n'+c.map((r,i)=>`${'①②③'[i]} ${r.n}`).join('\n')+'\n번호로 답장 줘!';
+  try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text);toast('글을 복사했어요. 가족 대화방에 붙여 넣으세요')}catch(e){toast('글을 복사하지 못했어요')}}
+function dayWine(n){goTab('wine',{top:true});let i=0;const t=setInterval(()=>{if(tab!=='wine'){clearInterval(t);return}if(typeof WINES!=='undefined'&&WINES&&WINES.length){clearInterval(t);todayPick(n)}else if(++i>80)clearInterval(t)},100)}
+/* 이번 주 저녁 */
+const planDays=()=>[0,1,2,3,4,5,6].map(plus),planHas=d=>dayRec((DAYS[d]||{}).p);
+const planMiss=()=>{const M=new Map();planDays().forEach(d=>{const r=planHas(d);if(!r||dayMeals(d).some(m=>m.r===r.n))return;const a=an(r);a.miss.forEach(n=>{if(!inShop(n)){const k=canon(n);if(!M.has(k))M.set(k,{n,src:r.n});else if(!M.get(k).src.includes(r.n))M.get(k).src+='/'+r.n}});a.short.forEach(s=>{if(!inShop(s.n)&&!M.has(canon(s.n)))M.set(canon(s.n),{n:s.n,q:s.more,u:s.u,src:r.n})})});return[...M.values()]};
+function planHTML(){const L=planDays(),done=dayState().k==='done',em=L.filter((d,i)=>!planHas(d)&&!(i===0&&done)).length,mi=planMiss();
+  return `<div class="planw"><h2>이번 주 저녁</h2><p class="lead">한 번에 채우고, 마음에 안 드는 날만 바꾸세요.</p>${em?`<button type="button" class="pri dw" data-act="planfill">빈 날 ${em}일 한 번에 채우기</button>`:''}<ul class="plan">${L.map((d,i)=>{const r=planHas(d),m=i===0&&done?dayState().m:null,nd=r&&!m?dayNeed(r):null;
+    return `<li class="${m?'ok':r?'':'em'}"><span class="pld">${dLab(d,1)}</span>${m?`<span class="plb"><i>${mealImg(m)}</i><span><b>${esc(m.r)}</b><small>먹었어요</small></span></span>`:r?`<button type="button" class="plb" data-act="open" data-i="${r.id}"><i>${dayImg(r)}</i><span><b>${esc(r.n)}</b><small class="${nd.L.length?'':'g'}">${nd.L.length?`${nd.L.length}개 더 필요`:'재료 다 있어요'}</small></span></button><button type="button" class="plx" data-act="planalt" data-d="${d}">바꾸기</button><button type="button" class="plz" data-act="plandel" data-d="${d}" aria-label="${dLab(d,1)} ${esc(r.n)} 빼기">×</button>`:`<span class="plb"><i>?</i><span><b>비어 있어요</b></span></span><button type="button" class="plx" data-act="planalt" data-d="${d}">채우기</button>`}</li>`}).join('')}</ul><div class="sheetbar">${mi.length?`<button type="button" class="pri" data-act="planbuy">없는 재료 ${mi.length}개 담기</button>`:''}<button type="button" data-act="close">닫기</button></div></div>`}
+function planPaint(){if(!modal.querySelector('.planw')||!ov.classList.contains('on'))return;const y=modal.scrollTop;modal.innerHTML=planHTML();modal.scrollTop=y}
+function planOpen(){if(starterOn())return;openSheet();modal.innerHTML=planHTML()}
+const planAvoid=()=>{const A=planDays().map(planHas).filter(Boolean),a=plus(-8);(st.meals||[]).forEach(m=>{if(m&&m.at&&dKey(m.at)>=a){const r=recOf(m.r);if(r)A.unshift(r)}});return A};
+function planFill(){const P=dinPool(),used=new Set(),done=dayState().k==='done';planDays().forEach((d,i)=>{const h=planHas(d);if(h||(i===0&&done)){const o=h&&P.find(x=>x.r===h);if(o)(o.a.use||[]).forEach(u=>used.add(u.n));return}
+    const o=dinPick(P,1,d,d+'p',planAvoid(),used)[0];if(!o)return;(o.a.use||[]).forEach(u=>used.add(u.n));dayPut(d,{p:o.r.n,no:null})});render();planPaint();toast('이번 주 저녁을 채웠어요')}
+function planAlt(d){const h=planHas(d),X=PLANX[d]||(PLANX[d]=[]);if(h)X.push(h.n);const o=dinPick(dinPool(),1,d,d+'a'+X.length,[...X.map(dayRec).filter(Boolean),...planAvoid()])[0];if(!o)return;dayPut(d,{p:o.r.n,no:null});render();planPaint()}
+/* 레시피에서: 언제 해 먹을지 */
+const askLab=n=>{const d=planDays().find(d=>(DAYS[d]||{}).p===n);return d?`${dLab(d,1)} 저녁으로 정함<small>누르면 바꿔요</small>`:COOKQ.includes(n)?'해먹을 것에 담음<small>날짜를 정할 수 있어요</small>':'저녁으로 정하기<small>오늘·내일·이번 주</small>'};
+function askOpen(n){openSheet();modal.innerHTML=`<h2>언제 해 드실래요?</h2><p class="lead" style="margin:6px 0 14px">${esc(n)}</p><div class="dask">${planDays().map(d=>{const p=(DAYS[d]||{}).p;return `<button type="button" data-act="dayset" data-d="${d}" data-n="${esc(n)}" aria-pressed="${p===n}"><b>${dLab(d,1)}</b><small>${p?esc(p):'비어 있어요'}</small></button>`}).join('')}</div><button type="button" class="dlt" data-act="daylater" data-n="${esc(n)}">${COOKQ.includes(n)?'이번에 해먹을 것에서 빼기':'날짜는 나중에 정하기'}</button>`}
+const askPaint=n=>document.querySelectorAll('[data-act=dayaskd]').forEach(b=>{if(b.dataset.n===n)b.innerHTML=askLab(n)});
+
+/* ── 냉장고 10초 점검: 하루 셋까지만 묻는다. 기한 지난 것 → 오늘·내일까지 → 오래 둔 것 ── */
+const CHKMAX=3,chkN=()=>CHKD.d===TODAY?CHKD.n||0:0;
+function chkList(){if(st.sample||(DB&&!canWrite))return[];const ago=s=>s?Math.round((Date.parse(TODAY)-Date.parse(s))/864e5):999;
+  return st.pantry.map(p=>{const d=left(p).d,c=ago(p.ck),age=ago(p.add);let s=0,t='';if(d<0){if(c>=2){s=100+Math.min(30,-d);t=`기한이 ${-d}일 지났어요`}}else if(d<=1){if(c>=1){s=80-d;t=d?'내일까지예요':'오늘까지예요'}}else{const k=shelf(p.n,p.loc);if(d>900&&k<=120&&age<900&&age>=k&&c>=10){s=40+Math.min(30,age/k);t=`넣은 지 ${age}일 됐어요`}}return s?{p,s,t}:null}).filter(Boolean).sort((a,b)=>b.s-a.s)}
+function chkHTML(){if(CHKEND)return '<section class="fck end" id="chk"><p>오늘 점검 끝! 냉장고가 딱 맞아요</p></section>';const n=chkN();if(n>=CHKMAX)return '';const L=chkList();if(!L.length)return '';const {p,t}=L[0],N0=Math.min(CHKMAX,n+L.length);
+  return `<section class="fck" id="chk" aria-label="냉장고 10초 점검"><div class="cht"><span class="che">${iemo(p.n)}</span><p><small>냉장고 10초 점검 <em class="num">${n+1}/${N0}</em></small><b>${esc(p.n)}, 아직 있어요?</b><span>${t}</span></p></div><div class="cha"><button type="button" data-act="chky" data-id="${esc(p.id)}">있어요</button><button type="button" data-act="chke" data-id="${esc(p.id)}">다 먹었어요</button><button type="button" data-act="chkx" data-id="${esc(p.id)}">버렸어요</button></div></section>`}
+function chkDo(id,how){const it=st.pantry.find(p=>p.id===id);if(!it||dayRO())return;CHKD={d:TODAY,n:chkN()+1};lsSet('omh_chk',CHKD);const snap=Object.assign({},it);
+  if(how==='y')P.upd(it,{ck:TODAY});else{P.del(it);toast(`${it.n}${josa(it.n,'을','를')} 냉장고에서 뺐어요`,()=>{P.add(snap);render()},how==='e'?askShop([it.n]):null)}
+  if(CHKD.n>=CHKMAX||!chkList().length){CHKEND=1;setTimeout(()=>{CHKEND=0;const e=byId('chk');if(!e)return;if(reduce()||!e.animate){e.remove();return}const h=e.offsetHeight;e.style.overflow='hidden';const a=e.animate([{height:h+'px',opacity:1},{height:0,opacity:0,marginTop:0,paddingTop:0,paddingBottom:0}],{duration:300,easing:SMOOTH});a.onfinish=()=>e.remove()},2400)}
+  buzz();render();const e=byId('chk');if(e&&!reduce()&&e.animate)[...e.children].forEach(x=>x.animate([{opacity:0,transform:'translateX(22px)'},{opacity:1,transform:'none'}],{duration:260,easing:SMOOTH}))}
+
+/* ── 새로 들어온 요리: 지난번에 본 링크와 견준다 ── */
+const lkHash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=Math.imul(h,33)^s.charCodeAt(i);return (h>>>0).toString(36)};
+function newScan(){const A=R.filter(r=>r&&!r.tmp&&!r.hidden&&r.lnk),H=A.map(r=>lkHash(lkeyOf(r.lnk)));if(A.length<50)return;let old='';try{old=localStorage.getItem('omh_seenr')||''}catch(e){}lsSet('omh_seenr',H.join(' '));if(!old)return;const S=new Set(old.split(' ')),n=A.filter((r,i)=>!S.has(H[i])).map(r=>r.n);if(!n.length||n.length>500)return;NEWR={at:Date.now(),l:[...new Set(n.concat(Date.now()-NEWR.at<3*864e5?NEWR.l:[]))].slice(0,60)};lsSet('omh_newr',NEWR)}
+function newHTML(){if(!NEWR.l.length||Date.now()-NEWR.at>3*864e5)return '';const L=NEWR.l.map(dayRec).filter(Boolean);if(!L.length)return '';
+  return `<section class="hsec nwr" aria-label="새로 들어온 요리"><div class="hh"><h2>새로 들어온 요리 <span class="cnt num">${L.length}</span></h2></div><div class="nwl">${L.slice(0,20).map((r,i)=>`<button type="button" class="dcb" data-act="open" data-i="${r.id}"><span class="dcp t${i%3}">${dayImg(r,1)}</span><b>${esc(r.n)}</b></button>`).join('')}</div></section>`}
+
+/* ── 꼬르륵 밥 주기: 먹은 것을 기록하면 한 끼. 끼니가 쌓이면 옷 선물 ── */
+/* 꼬르륵 옷 (모두 새로 그린 그림). 좌표는 돼지 그림(360×397)과 같다 */
+const pfl=(x,y,s,a,b)=>`<g transform="translate(${x} ${y}) scale(${s})">${[0,72,144,216,288].map(d=>`<ellipse cx="0" cy="-12" rx="9.5" ry="11.5" fill="${a}" transform="rotate(${d})"/>`).join('')}<circle r="8" fill="${b}"/></g>`;
+const PIGS={
+ribbon:'<g transform="translate(238 50) rotate(20)"><path d="M-8 8c-6 12-18 22-28 27l15 1 5 13C-6 39-1 25 0 13zM8 8c6 12 18 22 28 27l-15 1-5 13C6 39 1 25 0 13z" fill="#c93f36"/><path d="M-5 0C-20-26-56-32-61-8-64 17-28 25-5 6z" fill="#e4574b"/><path d="M5 0C20-26 56-32 61-8 64 17 28 25 5 6z" fill="#e4574b"/><path d="M-13-3C-27-14-44-17-51-7M13-3C27-14 44-17 51-7" stroke="#f6968a" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse rx="13" ry="14" cy="3" fill="#d2463c"/><ellipse rx="6" ry="5" cx="-3" cy="-2" fill="#f28a7d"/></g>',
+chef:'<g transform="translate(171 40) scale(.94) translate(-171 -40)"><ellipse cx="171" cy="52" rx="72" ry="13" fill="#a4543f" opacity=".2"/><path d="M106 0c-30-4-38-46-8-55 4-30 44-37 62-20 20-19 60-8 64 21 31 9 24 50-6 54l-5 40c-28 12-74 12-102 0z" fill="#fffdf8"/><path d="M111 38l-3-27c34 11 92 11 126 0l-3 27c-32 13-88 13-120 0z" fill="#f2e6d8"/><path d="M138 2l-6-31M171 6v-36M204 2l6-31" stroke="#eadccb" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M98-34c1-14 13-24 27-25" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/></g>',
+glass:'<g stroke="#6b3f28" stroke-width="8" stroke-linecap="round"><path d="M80 131l-20-7M262 131l20-7M144 130q27-13 54 0" fill="none"/><circle cx="112" cy="140" r="32" fill="#fff" fill-opacity=".14"/><circle cx="230" cy="140" r="32" fill="#fff" fill-opacity=".14"/></g><path d="M95 126q7-9 18-9M213 126q7-9 18-9" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".9"/>',
+scarf:'<path d="M214 250c15 24 20 48 17 77l35-5c1-32-7-61-23-84z" fill="#3d8462"/><path d="M228 311l37-5M225 292l37-6" stroke="#fbf1dd" stroke-width="7"/><path d="M235 327v13M246 326l1 13M257 323l2 13" stroke="#3d8462" stroke-width="5" stroke-linecap="round"/><path d="M82 222c42 25 136 25 178 0 12 7 13 28 2 37-44 25-138 25-182 0-11-9-10-30 2-37z" fill="#4c9a76"/><path d="M84 228c42 23 132 23 174 0" stroke="#7cc3a0" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M114 238l-4 31M152 246l-1 31M191 246l1 31M229 238l4 31" stroke="#fbf1dd" stroke-width="7" stroke-linecap="round"/>',
+straw:'<g transform="rotate(-5 171 40)"><path d="M46 58c40 16 210 16 250 0-10 22-240 22-250 0z" fill="#a4543f" opacity=".2"/><ellipse cx="171" cy="46" rx="140" ry="25" fill="#e6b95f"/><path d="M99 44c-2-66 30-90 72-90s74 24 72 90c-34 14-110 14-144 0z" fill="#f4d48b"/><path d="M99 44c0-11 1-20 3-28 40 14 98 14 138 0 2 8 3 17 3 28-34 14-110 14-144 0z" fill="#d9604c"/><path d="M42 50c34 15 82 21 129 21s95-6 129-21" stroke="#cf9d43" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M120-6c8-18 22-27 38-29" stroke="#fdebc0" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M116 2q54 16 110 0M124-16q46 12 94 0" stroke="#e3b862" stroke-width="3" fill="none"/></g>',
+apron:'<path d="M126 238c2 12 5 18 9 24h73c4-6 7-12 9-24" stroke="#dc9f2c" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M131 258h81l6 26c16 1 25 6 28 12l-6 36c-3 11-11 16-22 16h-93c-11 0-19-5-22-16l-6-36c3-6 12-11 28-12z" fill="#f7cb60"/><path d="M107 335h129" stroke="#fff4d2" stroke-width="6" stroke-dasharray="8 9" stroke-linecap="round"/><path d="M144 292h56v15c0 13-11 20-28 20s-28-7-28-20z" fill="#fde7ab"/><path d="M172 317c-14-9-17-15-13-20 4-4 10-2 13 3 3-5 9-7 13-3 4 5 1 11-13 20z" fill="#e4574b"/><path d="M97 292c-5-3-12-4-18-4M247 292c5-3 12-4 18-4" stroke="#dc9f2c" stroke-width="7" stroke-linecap="round"/>',
+sun:'<path d="M74 117h70c4 0 6 3 6 7 0 28-14 46-39 46s-42-18-43-44c0-5 2-9 6-9zM198 117h70c4 0 6 4 6 9-1 26-18 44-43 44s-39-18-39-46c0-4 2-7 6-7z" fill="#3a2a30"/><path d="M146 122q25-9 50 0" stroke="#3a2a30" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M82 127h20l-15 24zM206 127h20l-15 24z" fill="#fff" opacity=".34"/><path d="M116 127h9l-19 32h-8zM240 127h9l-19 32h-8z" fill="#fff" opacity=".2"/>',
+flower:'<path d="M88 74C104 40 136 25 171 25s67 15 83 49" stroke="#7fb27a" stroke-width="9" fill="none" stroke-linecap="round"/>'+'<path d="M112 38c-10-8-20-6-24 0 6 7 16 8 24 0zM232 38c10-8 20-6 24 0-6 7-16 8-24 0zM150 18c-2-12 5-19 12-20 4 9 0 18-12 20z" fill="#93c48d"/>'+pfl(96,62,1,'#fff','#f3b63f')+pfl(131,34,1.2,'#f49aa7','#fbe08a')+pfl(173,22,1.42,'#fff','#f3b63f')+pfl(215,34,1.2,'#f7c65a','#d9604c')+pfl(249,62,1,'#f49aa7','#fbe08a'),
+party:'<g transform="rotate(9 171 40) translate(171 40) scale(.9) translate(-171 -40)"><path d="M122 46c30 12 68 12 98 0-20 18-78 18-98 0z" fill="#a4543f" opacity=".22"/><path d="M171-82l55 118c-30 15-80 15-110 0z" fill="#79bfc3"/><path d="M152-41l43 11 11 24-65-11zM131 4l83 14 9 19c-20 8-52 10-74 6l-28-8z" fill="#fde7ab"/><path d="M117 37c30 14 78 14 108 0" stroke="#fff" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="171" cy="-84" r="17" fill="#ef7768"/><circle cx="165" cy="-90" r="5.500" fill="#fcc0b6"/></g>',
+crown:'<g transform="rotate(-6 171 30)"><path d="M108 50c34 12 92 12 126 0-22 16-104 16-126 0z" fill="#a4543f" opacity=".22"/><path d="M107 42l-14-70 41 30 37-52 37 52 41-30-14 70c-34 14-94 14-128 0z" fill="#f6c843"/><path d="M107 42l-4-20c38 14 98 14 136 0l-4 20c-34 14-94 14-128 0z" fill="#e0a227"/><path d="M103-12l5 28" stroke="#fde79a" stroke-width="6" stroke-linecap="round"/><circle cx="93" cy="-30" r="8.500" fill="#f6c843"/><circle cx="171" cy="-52" r="10" fill="#f6c843"/><circle cx="249" cy="-30" r="8.500" fill="#f6c843"/><circle cx="171" cy="12" r="10" fill="#e4574b"/><circle cx="168" cy="9" r="3" fill="#f9aaa0"/><circle cx="132" cy="14" r="7" fill="#79bfc3"/><circle cx="210" cy="14" r="7" fill="#79bfc3"/></g>'};
+const PIGG=[['ribbon','빨간 리본','h',1],['chef','요리사 모자','h',4],['glass','동그란 안경','f',8],['scarf','초록 목도리','b',13],['straw','밀짚모자','h',19],['apron','노란 앞치마','b',26],['sun','선글라스','f',34],['flower','꽃 머리띠','h',43],['party','고깔모자','h',53],['crown','왕관','h',65]],PIGV={ribbon:'160 -10 156 130',chef:'78 -72 186 140',glass:'48 84 246 112',scarf:'66 206 210 148',straw:'16 -70 310 160',apron:'56 226 232 136',sun:'56 92 230 98',flower:'60 -24 226 118',party:'86 -78 180 146',crown:'74 -76 194 146'};
+const pigOn=k=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(PIGS,k),pigWk=w=>['h','f','b'].map(k=>pigOn(w[k])?w[k]:'').join('|');
+const pigDress=(w=PIGW)=>{const L=['b','f','h'].map(k=>pigOn(w[k])?PIGS[w[k]]:'').join('');return (L?`<svg class="kko" viewBox="0 0 360 397" aria-hidden="true">${L}</svg>`:'')+(pigOn(w.h)?'':KKH)};
+/* 하루 세 끼까지만 센다 */
+const pigFP=()=>{const M={};(st.meals||[]).forEach(m=>{if(m&&m.at&&m.r){const d=dKey(m.at);M[d]=Math.min(3,(M[d]||0)+1)}});return Object.values(M).reduce((a,b)=>a+b,0)};
+let FED=(()=>{try{const v=localStorage.getItem('omh_fed');return v===null?-1:+v||0}catch(e){return -1}})(),PIGT=0;
+const fedSet=v=>{FED=v;lsSet('omh_fed',String(v))};
+const pigLast=()=>(st.meals||[]).filter(m=>m&&m.at&&m.r&&m.at<=Date.now()).reduce((a,m)=>!a||m.at>a.at?m:a,null);
+function pigSay(){const l=pigLast();if(!l)return'첫 밥을 기다리고 있어요';const h=(Date.now()-l.at)/36e5;return h<4?`냠냠, ${l.r} 맛있었어요`:h<=26?'':h<48?'배고파요. 오늘은 뭐 먹어요?':h<168?`${Math.floor(h/24)}일째 굶었어요. 꼬르륵…`:'오랜만이에요! 오늘은 뭐 먹어요?'}
+const pigNext=f=>{const i=PIGG.findIndex(g=>g[3]>f),a=i>0?PIGG[i-1][3]:0;return i<0?{p:100,t:'선물을 다 모았어요'}:{g:PIGG[i],p:Math.round((f-a)/(PIGG[i][3]-a)*100),t:`선물까지 ${PIGG[i][3]-f}끼`}};
+const kkgHTML=()=>{const o=pigNext(Math.max(0,FED<0?0:FED));return `<button type="button" class="kkg" data-act="pigopen" aria-label="꼬르륵 옷장 열기, ${o.t}"><i><b style="width:${o.p}%"></b></i><span>${o.t}</span>${IC.chev16}</button>`};
+function pigCheck(){clearTimeout(PIGT);if(tab!=='home'||!HOMES.hello||!byId('kk'))return;if(!dayLive()){PIGT=setTimeout(pigCheck,900);return}const f=pigFP();if(f===FED||(FED<0&&!f)){if(FED<0)fedSet(0);return}if(f<FED){fedSet(f);const g=document.querySelector('.kkg');if(g)g.outerHTML=kkgHTML();return}
+  PIGT=setTimeout(()=>{if(tab!=='home')return;if(document.hidden||anyLayer()||document.body.matches('.pin-locked,.intro-only,.diceon')||byId('intro')){PIGT=setTimeout(pigCheck,600);return}const n=pigFP(),a=Math.max(0,FED);if(n<=a)return;fedSet(n);pigFeed(a,n)},500)}
+const FEMO={'밥':'🍚','면':'🍜','국물':'🍲','분식':'🍢','샐러드':'🥗','메인요리':'🍖','반찬':'🍳'};
+function pigFeed(a,n){const k=byId('kk'),l=pigLast(),gf=PIGG.filter(g=>g[3]>a&&g[3]<=n);if(!k)return;
+  const bar=()=>{const g=document.querySelector('.kkg'),t=pigNext(n);if(g){g.querySelector('b').style.width=(gf.length?100:t.p)+'%';g.querySelector('span').textContent=gf.length?'선물이 왔어요!':t.t}const s=k.querySelector('#kkl span:not(.x)');if(s&&l)s.textContent=l.by&&l.by!==DEV?`가족이 밥을 줬어요: ${l.r}`:`냠냠, ${l.r} 맛있어요`},
+   fin=()=>{bar();if(gf.length)setTimeout(()=>{if(tab==='home'&&!anyLayer())giftOpen(gf);else{const g=document.querySelector('.kkg');if(g)g.outerHTML=kkgHTML()}},900)};
+  if((window.scrollY||0)>40)window.scrollTo({top:0,behavior:reduce()?'auto':'smooth'});if(reduce()||!k.animate){fin();return}
+  setTimeout(()=>{const pg=k.querySelector('.kkb');if(!pg||!pg.isConnected){fin();return}const b=pg.getBoundingClientRect(),f=document.createElement('span'),x=b.left+b.width*.47,y=b.top+b.height*.44,r=l&&recOf(l.r);f.className='kkfood';f.textContent=l&&OUTN.has(l.r)?(l.r==='배달'?'🥡':'🍽️'):FEMO[r?frmOf(r):'밥']||'🍚';document.body.appendChild(f);const sx=innerWidth*.34,sy=Math.min(innerHeight*.5,y+260);
+    const an1=f.animate([{transform:`translate(${sx-26}px,${sy}px) scale(.3)`,opacity:0},{transform:`translate(${sx-26}px,${sy-34}px) scale(1.15)`,opacity:1,offset:.24},{transform:`translate(${(sx+x)/2-26}px,${Math.min(y,sy)-66}px) scale(1)`,opacity:1,offset:.62},{transform:`translate(${x-26}px,${y-26}px) scale(.34)`,opacity:1,offset:.96},{transform:`translate(${x-26}px,${y-26}px) scale(.1)`,opacity:0}],{duration:900,easing:'cubic-bezier(.4,.1,.5,1)',fill:'both'});
+    an1.onfinish=()=>{f.remove();buzz();bar();kkA(pg,[{transform:'none'},{transform:'scale(1.12,.86)'},{transform:'scale(.95,1.06)'},{transform:'scale(1.09,.9)'},{transform:'scale(.97,1.04)'},{transform:'scale(1.05,.95)'},{transform:'none'}],{duration:760,easing:'ease-in-out'});
+      [[-18,-46,0],[6,-60,90],[26,-42,180]].forEach(([dx,dy,dl])=>{const h=document.createElement('span');h.className='kkhrt';h.textContent='♥';h.style.left=x+'px';h.style.top=(b.top+10)+'px';document.body.appendChild(h);h.animate([{transform:'translate(-50%,0) scale(.3)',opacity:0},{transform:`translate(calc(-50% + ${dx*.6}px),${dy*.6}px) scale(1.1)`,opacity:1,offset:.4},{transform:`translate(calc(-50% + ${dx}px),${dy}px) scale(.9)`,opacity:0}],{duration:900,delay:dl+150,easing:'ease-out',fill:'both'}).onfinish=()=>h.remove()});fin()}},(window.scrollY||0)>40?420:0)}
+const pigBig=w=>`<div class="pgs"><span class="pgb"><img src="intro-pig.png" width="360" height="397" alt="${['h','f','b'].map(k=>(PIGG.find(g=>g[0]===w[k])||[])[1]).filter(Boolean).join(', ')||'꼬르륵'}">${pigDress(w)}</span></div>`;
+function giftOpen(L){const g=L[L.length-1],one=L.length===1;openSheet();modal.innerHTML=`<div class="gift">${pigBig(one?Object.assign({},PIGW,{[g[2]]:g[0]}):{h:(L.filter(x=>x[2]==='h').pop()||[])[0],f:(L.filter(x=>x[2]==='f').pop()||[])[0],b:(L.filter(x=>x[2]==='b').pop()||[])[0]})}<h2>${one?'선물이 왔어요!':`선물 ${L.length}개가 왔어요!`}</h2><p>${one?`밥 ${g[3]}끼를 먹은 꼬르륵에게 <b>${g[1]}</b>${josa(g[1],'이','가')} 생겼어요.`:`그동안 기록한 밥 덕분에 <b>${L.map(x=>x[1]).join(', ')}</b>${josa(g[1],'이','가')} 생겼어요. 앞으로도 먹은 것을 남기면 선물이 와요.`}</p><div class="sheetbar">${one?`<button type="button" class="pri" data-act="pigwear" data-k="${g[0]}" data-go="1">입혀 주기</button><button type="button" data-act="pigopen">옷장 보기</button>`:'<button type="button" class="pri" data-act="pigopen">골라서 입혀 주기</button><button type="button" data-act="close">나중에</button>'}</div></div>`;const G=document.querySelector('.kkg');if(G)G.outerHTML=kkgHTML();if(window.__uxConf&&!reduce())setTimeout(()=>window.__uxConf(innerWidth/2,innerHeight*.42,40),260)}
+const GIFTI='<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="17" width="26" height="17" rx="4" fill="#ecd9c6"/><rect x="5" y="12" width="30" height="8" rx="3" fill="#e2c9b1"/><path d="M20 12v22" stroke="#cda98a" stroke-width="4"/><path d="M20 12c-3-7-12-7-11-2 .5 2.500 6 2.500 11 2 5 .5 10.500.5 11-2 1-5-8-5-11 2z" fill="none" stroke="#cda98a" stroke-width="2.600"/></svg>';
+function pigRoomHTML(){const f=pigFP(),o=pigNext(f),l=pigLast(),s=pigSay()||'배불러요. 고마워요!';
+  return `<div class="pigr">${pigBig(PIGW)}<h2>꼬르륵 옷장</h2><p class="pgm">${esc(s)}</p><div class="pgn"><i><b style="width:${o.p}%"></b></i><span><span>${o.g?`<b>${o.g[1]}</b>까지 ${o.g[3]-f}끼 남았어요`:'선물을 다 모았어요'}</span><em>지금까지 ${f}끼</em></span></div><div class="pgw" role="group" aria-label="옷">${PIGG.map(g=>f>=g[3]?`<button type="button" data-act="pigwear" data-k="${g[0]}" aria-pressed="${PIGW[g[2]]===g[0]}"><svg viewBox="${PIGV[g[0]]}" aria-hidden="true">${PIGS[g[0]]}</svg><small>${g[1]}</small></button>`:`<button type="button" disabled aria-label="${g[1]}, ${g[3]}끼에 열려요">${GIFTI}<small>${g[3]}끼</small></button>`).join('')}</div><p class="hint">집밥, 외식, 배달 모두 기록하면 한 끼씩 차요. 옷은 가족 폰에서도 똑같이 보여요.</p><div class="sheetbar"><button type="button" class="pri" data-act="daywrite">먹은 것 기록하기</button><button type="button" data-act="close">닫기</button></div></div>`}
+function pigOpen(){openSheet();modal.innerHTML=pigRoomHTML();modal.scrollTop=0}
+function pigWear(k,go){const g=PIGG.find(x=>x[0]===k);if(!g||dayRO()||pigFP()<g[3])return;PIGW=Object.assign({},PIGW,{[g[2]]:!go&&PIGW[g[2]]===k?'':k});dayKeep();if(DB&&canWrite)wr('settings/pig',()=>DB.doc('settings/pig').set(PIGW));buzz();
+  if(go)closeR();else if(modal.querySelector('.pigr')){const y=modal.scrollTop;modal.innerHTML=pigRoomHTML();modal.scrollTop=y;const p=modal.querySelector('.pgb');if(p&&!reduce())p.animate([{transform:'scale(1.06,.92)'},{transform:'scale(.97,1.05)'},{transform:'none'}],{duration:340,easing:'ease-out'})}render()}
+
+/* 홈을 그린 뒤에 할 일 */
+function dayAfter(){if(tab!=='home')return;dayEnsure();pigCheck()}
+/* 켜 둔 채 자정이 지나면 오늘을 바꾼다. 세 시간 넘게 덮어 뒀다 켜면 홈부터 보인다 */
+let HIDAT=0;
+function dayRoll(){const t=iso(new Date());if(t===TODAY)return false;const was=TODAY;if(t.slice(0,7)!==was.slice(0,7)&&!anyLayer()){location.reload();return true}TODAY=t;if(LOG.sel===was)LOG.sel=t;LOG.ym=t.slice(0,7);if(FC.sel===was)FC.sel=t;FC.ym=t.slice(0,7);voteSync();DAYOFF=false;PLANX={};render();return true}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){HIDAT=Date.now();return}const g=HIDAT?Date.now()-HIDAT:0;HIDAT=0;dayRoll();if(g>3*36e5&&tab!=='home'&&!anyLayer()&&!document.body.classList.contains('pin-locked'))goTab('home',{top:true})});
+setInterval(()=>{if(!document.hidden)dayRoll()},300000);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,n=b.dataset.n,d=b.dataset.d;
+  if(a==='daygo'){if(!dayRO())dayGo(n)}else if(a==='daylike'){if(!dayRO())dayLike(n)}
+  else if(a==='daymore'){if(dayRO())return;const D=DAYS[TODAY]||{};dayPut(TODAY,{c:null,n:(D.n||0)+1});render();if(!reduce())document.querySelectorAll('#day .dy1').forEach((x,i)=>x.animate&&x.animate([{opacity:0,transform:'translateY(12px) scale(.94)'},{opacity:1,transform:'none'}],{duration:280,delay:i*50,easing:SMOOTH,fill:'backwards'}))}
+  else if(a==='dayask')dayAsk();
+  else if(a==='dayoff'){if(!dayRO()){dayPut(TODAY,{p:null});render()}}
+  else if(a==='dayre'){if(!dayRO()){dayPut(TODAY,{p:null,c:null,re:1,n:((DAYS[TODAY]||{}).n||0)+1});render()}}
+  else if(a==='daybuy'){const r=recOf(n);if(r&&!dayRO())againShop(r)}
+  else if(a==='daywine')dayWine(n);
+  else if(a==='dayout'){if(dayRO())return;const m={id:rid(),r:n,at:Date.now(),star:0,memo:'',manual:true,by:DEV};mealAdd(m);toast(`${n} 기록했어요`,()=>{mealDel(m.id);render()});render()}
+  else if(a==='daywrite'){const go=()=>{LOG.sel=TODAY;LOG.ym=TODAY.slice(0,7);LADD={d:TODAY,star:0,slot:slotOf(Date.now()),n:'',memo:''};openSheet();laddView();modal.scrollTop=0};go()}
+  else if(a==='dayyes'){const y=plus(-1),p=(DAYS[y]||{}).p;if(!p||dayRO())return;const m={id:rid(),r:p,at:new Date(y+'T19:00').getTime(),star:0,memo:'',by:DEV};mealAdd(m);toast(`어제 ${p}${josa(p,'을','를')} 기록했어요`,()=>{mealDel(m.id);render()});render()}
+  else if(a==='dayno'){const y=plus(-1),p=(DAYS[y]||{}).p,D=DAYS[TODAY]||{};if(dayRO())return;dayPut(y,{no:1});if(p&&dayRec(p)&&!D.p&&D.c&&!D.c.includes(p)){dayPut(TODAY,{c:[p,...D.c].slice(0,3)});toast(`${p}${josa(p,'을','를')} 오늘 후보에 넣어 뒀어요`)}render()}
+  else if(a==='dayw'){if(d>TODAY||(d===TODAY&&!dayMeals(d).length))planOpen();else{LOG.mode='cal';LOG.sel=d;LOG.ym=d.slice(0,7);goTab('log',{top:true,after:()=>{const x=byId('ldet');if(x)window.scrollTo(0,Math.max(0,x.getBoundingClientRect().top+window.scrollY-innerHeight*.45))}})}}
+  else if(a==='planopen')planOpen();
+  else if(a==='planfill'){if(!dayRO())planFill()}
+  else if(a==='planalt'){if(!dayRO())planAlt(d)}
+  else if(a==='plandel'){if(!dayRO()){dayPut(d,{p:null});render();planPaint()}}
+  else if(a==='planbuy'){if(!dayRO()){addShop(planMiss());planPaint()}}
+  else if(a==='dayaskd')askOpen(n);
+  else if(a==='dayset'){if(dayRO())return;planDays().forEach(k=>{if(k!==d&&(DAYS[k]||{}).p===n)dayPut(k,{p:null})});closeR();dayGo(n,d);askPaint(n)}
+  else if(a==='daylater'){const i=COOKQ.indexOf(n);if(i<0)COOKQ.unshift(n);else COOKQ.splice(i,1);COOKQ=COOKQ.slice(0,20);wqSave();closeR();toast(i<0?'홈의 "이번에 해먹을 것"에 담았어요':'목록에서 뺐어요');askPaint(n);if(tab==='home')render()}
+  else if(a==='chky'||a==='chke'||a==='chkx')chkDo(b.dataset.id,a.slice(3));
+  else if(a==='pigopen')pigOpen();
+  else if(a==='pigwear')pigWear(b.dataset.k,b.dataset.go);
+  else if(a==='pinev'){lsSet('omh_pin_every',b.dataset.v);lsSet('omh_pin_at',String(Date.now()));setRender()}
+  else if(a==='diceday'){const r=DICER&&DICER.r;if(!r||dayRO())return;diceClose(1);if(tab!=='home')goTab('home',{top:true});dayGo(r.n)}});
 /* ───── 와인 궤도 (2026-12-23) ─────
    고리는 인기 순서다. 가장 안쪽이 가장 인기 많은 와인. 요리 묶음은 위 단추로 고른다(여러 요리에 걸친 와인은 시트에 먼저 적힌 요리로 센다).
    1,000종이 넘어서 캔버스에 병 그림을 찍는다. 처음엔 전체가 보이고, 누르면 다가가고, 다가간 뒤 병을 누르면 카드가 뜬다 */
@@ -5817,7 +6044,7 @@ function homeSortList(arr){
   if(HSORT==='likes')return list.sort((a,b)=>(+b.r.lk||0)-(+a.r.lk||0)||mp(b)-mp(a));
   return list.sort((a,b)=>randKey(a.r.id)-randKey(b.r.id));
 }
-function pickList(L){const pool=(L.now.length?L.now:L.almost).slice();const wk=7*864e5;
+function pickList(L,no){const pool=(L.now.length?L.now:L.almost).filter(o=>!no||!no.includes(o.r.n));const wk=7*864e5;
   const lastA=n=>{let v=0;(st.meals||[]).forEach(m=>{if(m.r===n&&(m.at||0)>v)v=m.at||0});return v};
   const fresh=pool.filter(o=>{const la=lastA(o.r.n);return !la||Date.now()-la>wk});const base=fresh.length?fresh:pool;
   return homeSortList(base).slice(0,8)}
@@ -5843,7 +6070,7 @@ const WD=['일','월','화','수','목','금','토'];
 const dKey=t=>iso(new Date(t));
 const slotOf=t=>{const h=new Date(t).getHours();return h<10?'아침':h<15?'점심':h<17?'간식':'저녁'};
 const canPh=()=>!!(ASSETS&&DB&&canWrite);
-const mealDoc=m=>{const o={r:m.r,at:m.at,star:m.star||0,memo:m.memo||''};if(m.ph)o.ph=m.ph;if(m.manual)o.manual=true;return o};
+const mealDoc=m=>{const o={r:m.r,at:m.at,star:m.star||0,memo:m.memo||''};if(m.ph)o.ph=m.ph;if(m.manual)o.manual=true;if(m.by)o.by=m.by;return o};
 const CHL='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
 const CHR='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 const CAMI='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
@@ -5865,7 +6092,7 @@ function entHTML(e){
  return `<article class="lent">${media}<div class="lbody"><div class="lt"><h4>${esc(e.r)}</h4><span>${e.kind==='photo'?'사진':slotOf(e.at)}</span></div>${starsH(e.star)}${e.memo?`<p class="lmemo">${esc(e.memo)}</p>`:''}<div class="lact">${acts}</div></div></article>`;
 }
 function heatHTML(E){
- const cnt={};E.forEach(e=>{if(e.kind==='meal')cnt[e.d]=(cnt[e.d]||0)+1});
+ const cnt={};E.forEach(e=>{if(e.kind==='meal'&&!OUTN.has(e.r))cnt[e.d]=(cnt[e.d]||0)+1});
  const t=new Date();t.setHours(12,0,0,0);const end=new Date(t);end.setDate(end.getDate()+(6-t.getDay()));
  const W=12,cols=[];let tot=0,days=0;
  for(let w=0;w<W;w++){const col=[];for(let r=0;r<7;r++){const d=new Date(end);d.setDate(end.getDate()-((W-1-w)*7+(6-r)));const k=iso(d),n=cnt[k]||0,fut=k>TODAY;if(!fut&&n){tot+=n;days++}
@@ -5875,7 +6102,7 @@ function heatHTML(E){
 }
 let STAMPN=-1,LDENS=(()=>{try{return localStorage.getItem('omh_ldens')==='5'?5:3}catch(e){return 3}})();
 function stampHTML(E){
- const ds=new Set(E.filter(e=>e.kind==='meal'&&e.d.startsWith(LOG.ym)).map(e=>e.d)),n=ds.size,N=10,key=LOG.ym+':'+n,isNew=STAMPN!==key&&n>0;STAMPN=key;
+ const ds=new Set(E.filter(e=>e.kind==='meal'&&!OUTN.has(e.r)&&e.d.startsWith(LOG.ym)).map(e=>e.d)),n=ds.size,N=10,key=LOG.ym+':'+n,isNew=STAMPN!==key&&n>0;STAMPN=key;
  const sl=[];for(let i=0;i<N;i++)sl.push(i<n?`<span class="stp on${isNew&&i===Math.min(n,N)-1?' new':''}"><img src="pig-face.png" alt=""></span>`:'<span class="stp"></span>');
  const mo=+LOG.ym.slice(5),t=n>=N?`${mo}월 스탬프를 다 모았어요${n>N?` (+${n-N}일)`:''}`:n?`${mo}월 스탬프 <b>${n}</b>/${N} · ${N-n}일 더 해 먹으면 한 판이에요`:`${mo}월 첫 스탬프를 기다리고 있어요`;
  return `<section class="stamp st" style="--d:5" aria-label="${mo}월 스탬프 카드"><div class="stg" role="img" aria-label="${n}일 요리, 스탬프 ${Math.min(n,N)}개">${sl.join('')}</div><p class="hmt">${t}</p></section>`;
@@ -5886,9 +6113,9 @@ function calHTML(E){
  const cells=[];for(let i=0;i<pad;i++)cells.push('<span aria-hidden="true"></span>');
  for(let d=1;d<=nd;d++){const k=`${LOG.ym}-${String(d).padStart(2,'0')}`,L=byD[k]||[],pe=L.slice().reverse().find(e=>e.phs.length),ph=pe&&pe.phs[0],dw=(pad+d-1)%7,fut=k>TODAY;
   cells.push(`<button class="lcell${L.length?' has':''}${ph?' ph':''}${k===TODAY?' today':''}${k===LOG.sel?' sel':''}${dw===0?' sun':dw===6?' sat':''}" data-act="lday" data-d="${k}" aria-pressed="${k===LOG.sel}" aria-label="${mo}월 ${d}일${L.length?', '+esc(L.map(e=>e.r).join(', ')):''}"${fut?' disabled':''}>${ph?`<img src="${blob(ph,1)}" alt="" loading="lazy">`:''}<span class="dn">${d}</span>${L.length&&!ph?'<i class="ldot"></i>':''}${L.length>1?`<b class="lcnt">${L.length}</b>`:''}</button>`)}
- const mE=E.filter(e=>e.d.startsWith(LOG.ym)),meals=mE.filter(e=>e.kind==='meal'),pics=mE.reduce((a,e)=>a+e.phs.length,0);
+ const mE=E.filter(e=>e.d.startsWith(LOG.ym)),meals=mE.filter(e=>e.kind==='meal'&&!OUTN.has(e.r)),outs=mE.filter(e=>e.kind==='meal'&&OUTN.has(e.r)).length,pics=mE.reduce((a,e)=>a+e.phs.length,0);
  const cnt={};meals.forEach(e=>cnt[e.r]=(cnt[e.r]||0)+1);const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
- const sum=meals.length||pics?`${mo}월에는 집밥을 <b>${meals.length}번</b> 기록했고 사진을 <b>${pics}장</b> 남겼어요.${top&&top[1]>1?` 가장 자주 먹은 요리는 <b>${esc(top[0])}</b>(${top[1]}번)이에요.`:''}`:`${mo}월 기록이 아직 없어요. 요리를 먹고 '다 먹었어요'를 누르면 여기에 쌓여요.`;
+ const sum=meals.length||pics?`${mo}월에는 집밥을 <b>${meals.length}번</b> 기록했고 사진을 <b>${pics}장</b> 남겼어요.${top&&top[1]>1?` 가장 자주 먹은 요리는 <b>${esc(top[0])}</b>(${top[1]}번)이에요.`:''}${outs?` 외식·배달은 ${outs}번이에요.`:''}`:outs?`${mo}월에는 외식·배달을 <b>${outs}번</b> 기록했어요.`:`${mo}월 기록이 아직 없어요. 요리를 먹고 '다 먹었어요'를 누르면 여기에 쌓여요.`;
  const cur=TODAY.slice(0,7),[sy,sm,sd]=LOG.sel.split('-').map(Number),sel=(byD[LOG.sel]||[]).slice().sort((a,b)=>a.at-b.at),fut=LOG.sel>TODAY;
  const old=E.filter(e=>e.phs.length&&e.d<=plus(-7));let mem='';
  if(old.length){const h=[...TODAY].reduce((a,c)=>a+c.charCodeAt(0),0),e=old[h%old.length],[my,mm,md]=e.d.split('-').map(Number);mem=`<button class="lmem st" style="--d:2" data-act="lview" data-id="${esc(e.id)}" data-a="${esc(e.phs[0])}" data-from="mem"><img src="${blob(e.phs[0])}" alt="" loading="lazy"><span><small>이날 기억나요?</small><b>${esc(e.r)}</b><span>${my}년 ${mm}월 ${md}일${e.memo?' · '+esc(e.memo):''}</span></span>${CHR}</button>`}
@@ -6456,7 +6683,7 @@ document.addEventListener('click',async e=>{
  else if(act==='lslot'){if(LADD){laddKeep();LADD.slot=b.dataset.v;laddView()}}
  else if(act==='laddok'){if(!LADD)return;laddKeep();const n=String(LADD.n||'').trim().slice(0,40);if(!n){toast('요리 이름을 적어 주세요');const i=document.getElementById('laddn');if(i)i.focus();return}
   const [y,mo,d]=LADD.d.split('-').map(Number),H={아침:8,점심:12,간식:15,저녁:19}[LADD.slot]||19;
-  const m={id:rid(),r:n,at:new Date(y,mo-1,d,H).getTime(),star:LADD.star||0,memo:String(LADD.memo||'').trim().slice(0,60),manual:true};
+  const m={id:rid(),r:n,at:new Date(y,mo-1,d,H).getTime(),star:LADD.star||0,memo:String(LADD.memo||'').trim().slice(0,60),manual:true,by:DEV};
   st.meals=(st.meals||[]).concat(m);if(DB&&canWrite)wr('meals/'+m.id,()=>DB.doc('meals/'+m.id).set(mealDoc(m)));else save();
   if(m.star===1)zSet(n,1);else if(m.star>=3)zSet(n,0);
   const f=LADD.file,up=!!(f&&canPh());closeR();LOG.sel=dKey(m.at);LANIM={t:'day'};toast(up?`${n} 기록했어요 · 사진 올리는 중이에요…`:`${mo}월 ${d}일에 ${n}을(를) 기록했어요`);render();if(up)upMealPhoto(m,f,true)}
@@ -6537,6 +6764,7 @@ async function initDB(){
   db.collection('airecipes').onSnapshot(s=>{s.docs.forEach(d=>{if((d.data().at||0)<1797161400000)return;const r=addAIRecipe(d.data(),false,d.id);if(r){r.tmp=false;r.hidden=false;r.aid=d.id}});render()},()=>{});
   db.collection('meals').onSnapshot(s=>{st.meals=s.docs.map(d=>Object.assign({},d.data(),{id:d.id})).filter(x=>x.r).map(x=>(RENAMED[x.r]&&(x.r=RENAMED[x.r]),x));render()},()=>{});
   ckSubscribe(db);
+  daySubscribe(db);
   let firstP=true,firstS=true;
   /* 피클: 냉장고에 예전 이름으로 들어 있는 재료는 시트의 대표 표기로 보여 준다 — 대표 표기가 시트에 있으므로 사이트 전용 목록(EXTRA)에서 뺐다 (2026-12-15, 뮤즈 확인) */
   const PANTRY_ALIAS={'올리브유':'올리브오일','모짜치즈':'모짜렐라치즈','타바스코핫소스':'타바스코소스','파프리카파우더':'파프리카가루'};
@@ -6625,7 +6853,7 @@ function unlock(){const h=document.documentElement;if(!anyLayer())h.classList.re
 let lastY=0,sTick=false;
 function onWinScroll(){const y=window.scrollY||0,tn=byId('topnav'),tb=byId('tabbar');if(!tn||!tb)return;tn.classList.toggle('on',y>34);
   if(y-lastY>10){if(y>160)tb.classList.add('min');lastY=y}else if(lastY-y>10){tb.classList.remove('min');lastY=y}if(y<40)tb.classList.remove('min');
-  const lt=document.querySelector('#view .lt-b');if(lt)lt.style.opacity=Math.max(0,Math.min(1,1-y/60)).toFixed(2);if(tab==='home'&&y<900)bgtMove()}
+  const lt=document.querySelector('#view .lt-b');if(lt)lt.style.opacity=Math.max(0,Math.min(1,1-y/60)).toFixed(2);if(tab==='home')bgtMove()}
 window.addEventListener('scroll',()=>{if(sTick)return;sTick=true;requestAnimationFrame(()=>{sTick=false;onWinScroll()})},{passive:true});
 document.addEventListener('scroll',e=>{const t=e.target;if(!t||!t.classList)return;if(t.id==='rpsc')rpScroll(t);else if(t.id==='hcar')hdots()},{capture:true,passive:true});
 
@@ -6658,6 +6886,7 @@ function setRender(){
   byId('kitb').innerHTML=KITS.map(([k,l])=>{const inc=st.kit.lw&&(k==='af'||k==='mw');const on=inc||!!st.kit[k];return `<button aria-pressed="${on}" data-act="kit" data-k2="${k}"${inc?' disabled title="광파오븐에 포함"':''}>${on?'✓ ':''}${l}${inc?' <small>광파오븐 포함</small>':''}</button>`}).join('');
   {const fz=byId('fsz');if(fz)fz.innerHTML=[['1','보통'],['1.1','크게'],['1.2','아주 크게']].map(([v,l])=>`<button aria-pressed="${String(FZ)===v}" data-act="fsz" data-v="${v}">${l}</button>`).join('')}
   /* 설정 4종 (2026-12-16) */
+  {const u=byId('pinev');if(u){let v='each';try{v=localStorage.getItem('omh_pin_every')||'each'}catch(e){}u.innerHTML=[['each','켤 때마다'],['day','하루 한 번'],['month','30일에 한 번']].map(([k,l])=>`<button aria-pressed="${v===k}" data-act="pinev" data-v="${k}">${l}</button>`).join('');setChg('pinsec',v!=='each')}}
   {const u=byId('urgd');if(u){u.innerHTML=URGD.map(n=>`<button aria-pressed="${URG===n}" data-act="urg" data-n="${n}">${n}일</button>`).join('');setChg('urgsec',URG!==URGDEF)}}
   {const hb=byId('homeb');if(hb){hb.innerHTML=HOMEUI.map(([k,l])=>`<button aria-pressed="${!!HOMES[k]}" data-act="homeset" data-k="${k}">${HOMES[k]?'✓ ':''}${l}</button>`).join('');setChg('homesec',HOMEUI.some(([k])=>!!HOMES[k]!==HOMEDEF[k]))}}
   {const pn=byId('psortnow');if(pn){const f=PSORTD.find(([v])=>v===SF.sort)||PSORTD.find(([v])=>v===PSORT)||PSORTD[0];pn.textContent='지금: '+f[1];setChg('psortsec',SF.sort!==PSORTDEF)}}
@@ -6699,6 +6928,7 @@ let KKN=0,KKT=0,KKIN=false;
 const KKH=(()=>{try{const s=byId('introSanta'),k=new Date(Date.now()+9*36e5);if(!s||k.getUTCMonth()!==11||k.getUTCDate()>25)return '';const c=s.cloneNode(true);c.removeAttribute('id');c.classList.add('kkh');return c.outerHTML}catch(e){return ''}})();
 function kkLines(){
   const P=st.pantry.map(p=>({p,d:left(p).d})),o=P.filter(x=>x.d<0).length,s=P.filter(x=>x.d>=0&&x.d<=1).sort((a,b)=>a.d-b.d)[0],h=new Date().getHours(),L=[];
+  {const p=pigSay();if(p)L.push(p)}
   if(s)L.push(`${s.p.n}, ${s.d?'내일':'오늘'}까지예요`);
   if(o)L.push(`기한 지난 재료가 ${o}개 있어요`);
   const b=st.shop.filter(x=>!x.done).length;if(b)L.push(`장볼 것 ${b}개 남았어요`);
@@ -6706,9 +6936,9 @@ function kkLines(){
   if(st.pantry.length)L.push(`냉장고에 재료 ${st.pantry.length}개 있어요`);
   return L}
 function kkHTML(){const d=new Date(),W='일월화수목금토',L=kkLines();
-  return `<div class="lt-b kk" id="kk" data-s="${d.getMonth()+1}/${d.getDate()}"><div class="kkx"><p class="lt-sub">${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일<span class="sync" id="sync"></span></p><h1 class="lt" aria-label="꼬르륵"><span class="kkt" aria-hidden="true"><i>꼬</i><i>르</i><i>륵</i></span></h1><p class="kkl" id="kkl"><span>${esc(L[KKN%L.length])}</span></p></div><button type="button" class="kkp" data-act="kkgrowl" aria-label="돼지 누르기"><span class="kkb"><span class="kkz"><img class="kkm" src="intro-pig.png" width="360" height="397" alt="" decoding="async"><img class="kkw" src="intro-pig-wave.png" width="360" height="397" alt="" decoding="async"><span class="kkr"><img src="intro-pig.png" width="360" height="397" alt="" decoding="async"></span><i class="kke l"></i><i class="kke r"></i>${KKH}</span></span><svg class="kks" viewBox="0 0 44 46" aria-hidden="true"><path pathLength="1" d="M42 8q-6-7-11 0t-11 0"/><path pathLength="1" d="M42 22q-7-8-13 0t-13 0-13 0"/><path pathLength="1" d="M42 36q-6-7-11 0t-11 0"/></svg></button></div>`}
+  return `<div class="lt-b kk" id="kk" data-s="${d.getMonth()+1}/${d.getDate()}" data-w="${pigWk(PIGW)}"><div class="kkx"><p class="lt-sub">${d.getMonth()+1}월 ${d.getDate()}일 ${W[d.getDay()]}요일<span class="sync" id="sync"></span></p><h1 class="lt" aria-label="꼬르륵"><span class="kkt" aria-hidden="true"><i>꼬</i><i>르</i><i>륵</i></span></h1><p class="kkl" id="kkl"><span>${esc(L[KKN%L.length])}</span></p>${kkgHTML()}</div><button type="button" class="kkp" data-act="kkgrowl" aria-label="돼지 누르기"><span class="kkb"><span class="kkz"><img class="kkm" src="intro-pig.png" width="360" height="397" alt="" decoding="async"><img class="kkw" src="intro-pig-wave.png" width="360" height="397" alt="" decoding="async"><span class="kkr"><img src="intro-pig.png" width="360" height="397" alt="" decoding="async"></span><i class="kke l"></i><i class="kke r"></i>${pigDress()}</span></span><svg class="kks" viewBox="0 0 44 46" aria-hidden="true"><path pathLength="1" d="M42 8q-6-7-11 0t-11 0"/><path pathLength="1" d="M42 22q-7-8-13 0t-13 0-13 0"/><path pathLength="1" d="M42 36q-6-7-11 0t-11 0"/></svg></button></div>`}
 /* 다시 그려도 움직이던 머리말은 그대로 둔다. 안 그러면 데이터가 들어올 때마다 끊긴다 */
-function kkKeep(o){const n=byId('kk');if(!n||n===o||n.dataset.s!==o.dataset.s)return;const a=o.querySelector('#kkl span'),b=n.querySelector('#kkl span');if(a&&b&&a.textContent!==b.textContent)a.textContent=b.textContent;n.replaceWith(o)}
+function kkKeep(o){const n=byId('kk');if(!n||n===o||n.dataset.s!==o.dataset.s||n.dataset.w!==o.dataset.w)return;const a=o.querySelector('#kkl span'),b=n.querySelector('#kkl span');if(a&&b&&a.textContent!==b.textContent)a.textContent=b.textContent;const g=o.querySelector('.kkg'),h=n.querySelector('.kkg');if(g&&h&&g.textContent!==h.textContent)g.replaceWith(h);n.replaceWith(o)}
 const kkA=(e,k,o)=>{try{return e&&e.animate(k,Object.assign({easing:'ease-out'},o))}catch(x){return null}};
 function kkLetters(wait){document.querySelectorAll('#kk .kkt i').forEach((e,i)=>kkA(e,[{opacity:0,transform:'translateY(20px) scale(.5) rotate(-16deg)'},{opacity:1,transform:'translateY(-6px) scale(1.1) rotate(4deg)',offset:.58},{opacity:1,transform:'translateY(1px) scale(.97) rotate(-1deg)',offset:.82},{opacity:1,transform:'none'}],{duration:400,delay:(wait||0)+i*70,fill:'backwards'}))}
 /* 착지: 납작 → 길쭉 → 제자리 */
@@ -6716,7 +6946,7 @@ const kkLand=()=>kkA(document.querySelector('#kk .kkb'),[{transform:'scale(1.15,
 function kkIn(from){
   const k=byId('kk');KKIN=true;if(!k||reduce())return;const b=k.querySelector('.kkb');
   if(from&&b.animate){const A=from.getBoundingClientRect(),B=b.getBoundingClientRect();
-    if(A.width>0&&B.width>0){const c=document.createElement('div');c.className='kkfly';c.innerHTML='<img src="intro-pig.png" width="360" height="397" alt="">'+KKH;c.style.cssText=`left:${A.left}px;top:${A.top}px;width:${A.width}px`;document.body.appendChild(c);from.style.visibility='hidden';b.style.visibility='hidden';
+    if(A.width>0&&B.width>0){const c=document.createElement('div');c.className='kkfly';c.innerHTML='<img src="intro-pig.png" width="360" height="397" alt="">'+pigDress();c.style.cssText=`left:${A.left}px;top:${A.top}px;width:${A.width}px`;document.body.appendChild(c);from.style.visibility='hidden';b.style.visibility='hidden';
       const dx=B.left-A.left,dy=B.top-A.top,s=B.width/A.width,m=(1+s)/2,fin=()=>{c.remove();b.style.visibility=''};
       const a=kkA(c,[{transform:'none',easing:'ease-out'},{transform:`translate(${-A.width*.03}px,${A.width*.1}px) scale(1.06,.91)`,offset:.2,easing:'cubic-bezier(.2,.6,.4,1)'},{transform:`translate(${dx*.58}px,${Math.min(dy,0)*.82-26}px) scale(${m}) rotate(9deg)`,offset:.62,easing:'cubic-bezier(.5,0,.8,.6)'},{transform:`translate(${dx}px,${dy}px) scale(${s})`}],{duration:760,easing:'linear',fill:'forwards'});
       if(!a){fin();return}a.onfinish=()=>{fin();kkLand();setTimeout(()=>kkGrowl(),460)};a.oncancel=fin;kkLetters(560);kkIdle();return}}
@@ -6736,7 +6966,7 @@ function kkTap(){const k=byId('kk'),e=k&&k.querySelector('#kkl');if(!e)return;KK
   e.querySelectorAll('span.x').forEach(x=>x.remove());o.classList.add('x');e.appendChild(n);const a=kkA(o,[{transform:'none',opacity:1},{transform:'translateY(-100%)',opacity:0}],{duration:200,fill:'forwards'});kkA(n,[{transform:'translateY(100%)',opacity:0},{transform:'none',opacity:1}],{duration:280,easing:SMOOTH});if(a)a.onfinish=()=>o.remove();else o.remove();
   const b=k.querySelector('.kkb');clearTimeout(kkTap.t);let i=0;const w=()=>{b.classList.toggle('wv',i%2===0&&i<4);if(i++<4)kkTap.t=setTimeout(w,180)};w();kkGrowl(1)}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-act=kkgrowl]'))kkTap()});
-window.__kkFromIntro=p=>{const r=byId('rp');if(tab==='home'&&p&&(window.scrollY||0)<10&&(!r||r.hidden))kkIn(p)};
+window.__kkFromIntro=p=>{const r=byId('rp');if(tab==='home'&&(window.scrollY||0)<10&&(!r||r.hidden))kkIn(p)};
 /* ==== 탭 안의 칸 (2026-12-19): 한 탭은 한 가지 질문에만 답한다 ====
    홈 오늘 뭐 먹지 · 냉장고 집에 뭐 있지 · 레시피 어떻게 만들지 · 장보기 뭐 사지 · 기록 뭐 먹었지 */
 const SEGT={fridge:['fmode',[['list','재료'],['add','넣기'],['cal','달력']]],recipes:['rtab',[['find','찾기'],['mine','내 레시피'],['make','만들기']]],shop:['stab',[['list','살 것'],['good','사면 좋은 것']]],log:['lmode',[['cal','달력'],['album','사진'],['dish','요리별']]]};
@@ -6774,7 +7004,7 @@ function goodHTML(){const L0=lists(),M=new Map();L0.almost.forEach(o=>{if(o.a.mi
     +(nsHTML()||`<section class="hsec" aria-label="제철 재료">${seasonHTML()}</section>`)
     +`<section class="hsec" aria-label="자주 사는 것"><div class="hh"><h2>자주 사는 것</h2></div><div class="schips">${['우유','계란','대파','양파','두부','김치','쌀','라면','고추장','간장'].map(n=>inShop(n)?`<button type="button" class="in" disabled>✓ ${n}</button>`:`<button type="button" data-act="qadd" data-n="${n}">${iemo(n)}${n}</button>`).join('')}</div></section>`}
 /* 기록 > 요리별 */
-function dishHTML(E){const M=new Map();E.forEach(e=>{if(e.kind!=='meal')return;let o=M.get(e.r);if(!o)M.set(e.r,o={n:e.r,c:0,s:0,k:0,at:0,d:'',ph:''});o.c++;if(e.star){o.s+=e.star;o.k++}if((e.at||0)>=o.at){o.at=e.at||0;o.d=e.d}if(e.phs[0])o.ph=e.phs[0]});
+function dishHTML(E){const M=new Map();E.forEach(e=>{if(e.kind!=='meal'||OUTN.has(e.r))return;let o=M.get(e.r);if(!o)M.set(e.r,o={n:e.r,c:0,s:0,k:0,at:0,d:'',ph:''});o.c++;if(e.star){o.s+=e.star;o.k++}if((e.at||0)>=o.at){o.at=e.at||0;o.d=e.d}if(e.phs[0])o.ph=e.phs[0]});
   const L=[...M.values()],av=o=>o.k?o.s/o.k:0;if(!L.length)return '<p class="empty st" style="--d:2">아직 기록이 없어요. 요리하고 ‘다 먹었어요’를 누르면 요리마다 몇 번 먹었는지 여기에 쌓여요.</p>';
   L.sort({cnt:(a,b)=>b.c-a.c||b.at-a.at,star:(a,b)=>av(b)-av(a)||b.c-a.c,old:(a,b)=>a.at-b.at}[DSORT]);
   const ago=d=>{const n=Math.round((Date.parse(TODAY)-Date.parse(d))/864e5);return n<=0?'오늘':n===1?'어제':n<60?n+'일 전':Math.round(n/30)+'달 전'};
@@ -6783,20 +7013,22 @@ function dishHTML(E){const M=new Map();E.forEach(e=>{if(e.kind!=='meal')return;l
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#fqhost [data-act=addq]');if(!b||tab!=='fridge')return;const y=window.scrollY;[40,140,320].forEach(ms=>setTimeout(()=>{if(tab==='fridge'&&FMODE==='add'&&Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)},ms))},true);
 function homeHTML(L0){
   const d=new Date(),W='일월화수목금토',nR=R.filter(r=>!r.tmp&&!r.hidden).length,H=HOMES;
-  let h=H.hello?kkHTML():'';
-  h+=`<button class="spill" data-act="gosearch">${IC.search}<span>레시피 ${nR}개에서 찾기</span><small>초성도 돼요</small></button>`;
-  if(H.dice)h+=`<button class="dicebtn" data-act="diceopen"><span class="di">🎲</span>오늘 뭐 먹지? 돌려 보기<small>랜덤</small></button>`;
-  if((syncState==='wait'||syncState==='slow')&&!st.pantry.length)return h+skelHTML();
-  if((RC_LOAD.busy||SHEET_S.k==='wait')&&!RC_LOAD.cache)return h+skelHTML();
-  const S0=starterOn();if(S0)h=(H.hello?kkHTML():'')+starterHTML()+h.slice((H.hello?kkHTML():'').length);
+  const S0=starterOn(),dy=H.day&&!S0,kk=H.hello?kkHTML():'',sp=`<button class="spill" data-act="gosearch">${IC.search}<span>레시피 ${nR}개에서 찾기</span><small>초성도 돼요</small></button>`;
+  const dbtn=H.dice&&(!dy||dayState().k!=='pick');
+  let h=dy?'':sp;
+  if(dbtn)h+=`<button class="dicebtn" data-act="diceopen"><span class="di">🎲</span>오늘 뭐 먹지? 돌려 보기<small>랜덤</small></button>`;
+  if((syncState==='wait'||syncState==='slow')&&!st.pantry.length)return kk+h+(dy?sp:'')+skelHTML();
+  if((RC_LOAD.busy||SHEET_S.k==='wait')&&!RC_LOAD.cache)return kk+h+(dy?sp:'')+skelHTML();
+  h=kk+(S0?starterHTML():'')+(dy?dayHTML()+(H.chk?chkHTML():'')+sp:'')+h;
   if((st.exclude||[]).length)h+=`<p class="exnote">빼고 싶은 재료(${st.exclude.map(esc).join(', ')})가 들어간 레시피는 빼고 보여줘요 <button class="lnk" data-act="exgo">바꾸기</button></p>`;
   h+=wqHTML();
   if(!S0){h+=wxCardHTML();
   h+=annivHomeHTML();
   h+=annivRailHTML()}
   const hSortBar=`<div class="hsort" role="group" aria-label="홈 추천 정렬">${[['rand','🎲 랜덤'],['match','재료 많은 순'],['time','빠른 순'],['likes','인기 순']].map(([v,l])=>`<button type="button" data-act="hsort" data-v="${v}" aria-pressed="${HSORT===v}">${l}</button>`).join('')}<button type="button" class="hshuf" data-act="hshuffle" aria-label="추천 다시 섞기">🔀 다시 섞기</button></div>`;
-  const pl=pickList(L0).slice(0,6);
-  if(pl.length&&H.pick)h+=`<section class="hsec" aria-labelledby="h-pick"><div class="hh"><h2 id="h-pick">오늘 저녁, 이거 어때요</h2><span class="hs-sub">${HSORT==='rand'?'열 때마다 랜덤 추천':(L0.now.length?'안 해본 요리 먼저':'재료 조금만 더 있으면')}</span></div>${hSortBar}<div class="hcar" id="hcar">${pl.map(hcard).join('')}</div>${pl.length>1?`<div class="dots" id="hdots" aria-hidden="true">${pl.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`:''}</section>`;
+  const dn=dy?[...((DAYS[TODAY]||{}).c||[]),(DAYS[TODAY]||{}).p]:[],pl=pickList(L0,dn).slice(0,6);
+  if(!S0)h+=newHTML();
+  if(pl.length&&H.pick)h+=`<section class="hsec" aria-labelledby="h-pick"><div class="hh"><h2 id="h-pick">${dy?'이런 요리도 있어요':'오늘 저녁, 이거 어때요'}</h2><span class="hs-sub">${HSORT==='rand'?'열 때마다 랜덤 추천':(L0.now.length?'안 해본 요리 먼저':'재료 조금만 더 있으면')}</span></div>${hSortBar}<div class="hcar" id="hcar">${pl.map(hcard).join('')}</div>${pl.length>1?`<div class="dots" id="hdots" aria-hidden="true">${pl.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`:''}</section>`;
   const P2=st.pantry.map(p=>({p,d:left(p).d})),soon=P2.filter(o=>o.d>=0&&o.d<=IMMD()).sort((a,b)=>a.d-b.d),over=P2.filter(o=>o.d<0).length;
   if(H.soon&&(soon.length||over))h+=`<section class="hsec" aria-labelledby="h-soon"><div class="hh"><h2 id="h-soon">곧 기한이 끝나요</h2><button class="hlink" data-act="tab" data-t="fridge">냉장고${IC.chev16}</button></div>${over?`<p class="hnote">기한이 지난 재료도 ${over}개 있어요. <button data-act="fjump" data-g="over">정리하기</button></p>`:''}${soon.length?`<div class="rings">${soon.slice(0,14).map(ringBtn).join('')}</div>`:''}</section>`;
   if(H.ns)h+=nsHTML();
@@ -6850,7 +7082,7 @@ function diceDom(){if(DICEOV)return DICEOV;const d=document.createElement('div')
   <div class="dicetaste" role="group" aria-label="당기는 맛">${DICE_TASTES.map(([k,lb])=>{const i=lb.indexOf(' ');return `<button data-act="dicetaste" data-t="${k}" aria-pressed="${!k}"><i aria-hidden="true">${lb.slice(0,i)}</i><span>${lb.slice(i+1)}</span></button>`}).join('')}</div>
   <div class="dstage" id="dstage"><span class="dray" aria-hidden="true"></span><div class="d3" id="d3"><div class="diceimg" id="diceimg"></div><span class="dface" aria-hidden="true"><i class="dglare"></i><em>꼬르륵</em></span><span class="dback" aria-hidden="true"><img src="pig-face.png" alt=""><em>꼬르륵</em></span></div><div class="dreel" aria-hidden="true"><div></div></div><b class="dtada" aria-hidden="true">짜잔!</b></div>
   <div class="dicename" id="dicename" aria-live="polite"></div><div class="dicemeta" id="dicemeta"></div>
-  <div class="dicebtns"><button data-act="dicedraw"><i aria-hidden="true">${ICX.dice}</i>다시 뽑기</button><button class="pri" data-act="dicego" disabled>레시피 보기</button></div>
+  <div class="dicebtns"><button data-act="dicedraw"><i aria-hidden="true">${ICX.dice}</i>다시 뽑기</button><button class="pri" data-act="dicego" disabled>레시피 보기</button></div><button type="button" class="dday" data-act="diceday" disabled>오늘 저녁으로 정하기</button>
   <button class="dicex" data-act="diceclose" aria-label="닫기">✕</button></div>`;
   d.addEventListener('click',e=>{if(e.target===d)diceClose()});diceTiltOn(d);document.body.appendChild(d);DICEOV=d;return d}
 const diceQ=s=>DICEOV.querySelector(s);
@@ -6885,7 +7117,7 @@ function diceSweep(){if(reduce())return;try{const sg=diceQ('#dstage'),iE=diceQ('
 function diceRoll(wait=0){
   diceDom();diceSweep();diceStop();const tk=++DICEN,nE=diceQ('#dicename'),mE=diceQ('#dicemeta'),iE=diceQ('#diceimg'),gE=diceQ('.dicebtns .pri'),sg=diceQ('#dstage'),rl=diceQ('.dreel>div');
   const pool=dicePool(DICEMODE,DICETASTE),pick=()=>pool[Math.floor(Math.random()*pool.length)];
-  gE.disabled=true;gE.dataset.act='dicego';delete gE.dataset.i;sg.className='dstage';nE.classList.remove('rolling');
+  gE.disabled=diceQ('.dday').disabled=true;gE.dataset.act='dicego';delete gE.dataset.i;sg.className='dstage';nE.classList.remove('rolling');
   if(!pool.length){DICER=null;sg.classList.add('none');iE.innerHTML='<img src="pig-face.png" alt="">';nE.textContent='후보가 없어요';mE.textContent='범위나 맛을 바꿔 보세요';return}
   /* 한 번 나온 것이 바로 또 나오지 않게 */
   const was=DICER;DICER=pick();for(let i=0;i<4&&was&&pool.length>1&&DICER.r.id===was.r.id;i++)DICER=pick();
@@ -6899,7 +7131,7 @@ function diceRoll(wait=0){
 function diceTada(calm){
   const o=DICER;if(!o||!DICEOV)return;const r=o.r,nE=diceQ('#dicename'),mE=diceQ('#dicemeta'),gE=diceQ('.dicebtns .pri'),sg=diceQ('#dstage');
   sg.classList.remove('roll');sg.classList.add('win');nE.classList.remove('rolling');nE.textContent=r.n;mE.textContent=tLabel(r.t)+' · '+r.c+' · '+(!o.a.miss.length?'재료 다 있어요':'재료 '+Math.round(mp(o)*100)+'%');
-  gE.disabled=false;gE.dataset.act='open';gE.dataset.i=r.id;if(calm||reduce())return;
+  gE.disabled=diceQ('.dday').disabled=false;gE.dataset.act='open';gE.dataset.i=r.id;if(calm||reduce())return;
   diceA(diceQ('.dicecard'),[{transform:'none'},{transform:'scale(1.026)',offset:.35},{transform:'scale(.995)',offset:.7},{transform:'none'}],{duration:280});
   const c3=diceQ('#d3'),gl=diceQ('.dglare');
   diceA(c3,[{transform:'translateY(14px) rotateX(24deg) rotateY(-540deg) scale(.5)'},{transform:'translateY(-8px) rotateX(-6deg) rotateY(14deg) scale(1.07)',offset:.72},{transform:'rotateY(-6deg) scale(.99)',offset:.88},{transform:'none'}],{duration:1000,easing:'cubic-bezier(.25,.6,.3,1)'});
@@ -7141,7 +7373,7 @@ function sClose(id,fromPop){const w=byId(id);if(!w||!w.classList.contains('on'))
 
  
 let RPID=null;const CHK={};
-function rpThumb(r){for(const el of document.querySelectorAll(`#view [data-act=open][data-i="${r.id}"]`)){const t=el.querySelector('.hc-img,.rth,.mimg,.lill,.cill');if(t){const b=t.getBoundingClientRect();if(b.width>0&&b.bottom>0&&b.top<innerHeight)return t}}return null}
+function rpThumb(r){for(const el of document.querySelectorAll(`#view [data-act=open][data-i="${r.id}"]`)){const t=el.querySelector('.hc-img,.rth,.mimg,.lill,.cill,.dcp,.dsp');if(t){const b=t.getBoundingClientRect();if(b.width>0&&b.bottom>0&&b.top<innerHeight)return t}}return null}
 function useOf(r){const U=urgentMap();return r.need.filter(x=>U.has(canon(x))&&U.get(canon(x)).d>=0).map(x=>({n:U.get(canon(x)).p.n,d:U.get(canon(x)).d})).sort((p,q)=>p.d-q.d)}
 function stepMeta(s,d){const t=String(s),sp=N(t);const ings=[];
   if(d&&d.a)d.a.forEach(([n,v])=>{const b=baseName(n),bk=N(b);if(bk&&sp.includes(bk)&&!ings.some(x=>x[0]===b)&&ings.length<4)ings.push([b,scaleAmt(v,st.serv/2)])});
@@ -7180,7 +7412,7 @@ function rpHTML(r,named){
   <div class="rp-stats"><div><b class="${r.t<=60?'num':tLabel(r.t).length>5?'long':''}">${tLabel(r.t)}</b><span>조리 시간</span></div><div><b class="num">${steps.length}단계</b><span>만드는 법</span></div><div>${need?`<b class="w num">${need}개 필요</b>`:'<b class="g">다 있어요</b>'}<span>재료</span></div></div>
   ${nutriHTML(r)}
   ${links}
-  <div class="qrow"><button type="button" data-act="wq" data-n="${esc(r.n)}" aria-pressed="${COOKQ.includes(r.n)}">${QL('wq',COOKQ.includes(r.n))}</button><button type="button" data-act="snz" data-n="${esc(r.n)}" aria-pressed="${zZz(r.n)}">${QL('snz',zZz(r.n))}</button></div>
+  <div class="qrow"><button type="button" data-act="dayaskd" data-n="${esc(r.n)}">${askLab(r.n)}</button><button type="button" data-act="snz" data-n="${esc(r.n)}" aria-pressed="${zZz(r.n)}">${QL('snz',zZz(r.n))}</button></div>
   <div class="rp-seg"><div class="seg4" id="rpseg" role="tablist" aria-label="레시피 내용" style="--n:2;--i:0"><button role="tab" aria-selected="true" data-act="rpgo" data-k="rp-ing">재료</button><button role="tab" aria-selected="false" data-act="rpgo" data-k="rp-steps">만드는 법</button></div></div>
   <section class="rp-sec" id="rp-ing" aria-labelledby="rph-ing"><div class="rp-sh"><h2 id="rph-ing">재료</h2><div class="stepper"><button data-act="serv" data-d="-1" aria-label="인분 줄이기"${st.serv<=1?' disabled':''}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button><span aria-live="polite"><span class="num ${st.serv%2?'k1':'k2'}">${st.serv}</span>인분</span><button data-act="serv" data-d="1" aria-label="인분 늘리기"${st.serv>=8?' disabled':''}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button></div></div>
   <div class="rp-prog"><span class="tr"><i id="rpbar" style="width:${nIng?Math.round(nOn/nIng*100):0}%"></i></span><span><b class="num" id="rpon">${nOn}</b>/${nIng} 준비했어요</span></div>
@@ -7237,7 +7469,7 @@ function bgtCard(){const c=byId('hcar');if(!c||!c.children.length)return null;co
 function bgtHome(anim){
   const o=bgtCard();if(!o)return;const s=o.c.parentElement;let b=s.querySelector(':scope>.bgt');if(!b){b=document.createElement('span');b.className='bgt';b.setAttribute('aria-hidden','true');o.c.before(b)}
   if(b.dataset.n!==o.n){b.dataset.n=o.n;const t=document.createElement('i');t.textContent=o.n;if(anim)t.className='mk';b.replaceChildren(t)}bgtMove(o)}
-function bgtMove(o){if(reduce())return;o=o||bgtCard();if(!o)return;const t=o.c.parentElement.querySelector(':scope>.bgt>i');if(t)t.style.translate=`${(-(o.c.scrollLeft-o.i*o.w)*.3).toFixed(1)}px ${((window.scrollY||0)*.1).toFixed(1)}px`}
+function bgtMove(o){if(reduce())return;o=o||bgtCard();if(!o)return;const t=o.c.parentElement.querySelector(':scope>.bgt>i');if(t)t.style.translate=`${(-(o.c.scrollLeft-o.i*o.w)*.3).toFixed(1)}px ${(Math.max(0,innerHeight*.5-o.c.getBoundingClientRect().top)*.1).toFixed(1)}px`}
 /* 추천이 바뀔 때(다시 섞기, 정렬): 사진이 옆에서 들어와 살짝 컸다가 자리를 잡는다. 사진이 아직 안 왔으면 온 다음에 */
 function pickSlide(){
   const c=byId('hcar');if(!c)return;bgtHome(true);if(reduce())return;
@@ -7250,7 +7482,7 @@ let NEXT_SEED=0,HOME_L=null,nextT=0;
 function nextPick(){clearTimeout(nextT);if(NEXT_SEED||HSORT!=='rand'||(navigator.connection&&navigator.connection.saveData))return;
   nextT=setTimeout(()=>{if(tab!=='home'||!HOME_L||NEXT_SEED||document.hidden||anyLayer())return;const s=RAND_SEED;NEXT_SEED=Math.floor(Math.random()*1e9)+1;try{RAND_SEED=NEXT_SEED;pickList(HOME_L).slice(0,2).forEach(o=>{const w=wGet(o.r);if(w&&!PHOTOS.some(x=>x.r===o.r.n)){const i=new Image();i.referrerPolicy='no-referrer';i.src=thUrl(w[1],THW[1])}})}catch(e){}RAND_SEED=s},2500)}
 /* 어디서 열든 같은 전환: 누른 자리의 사진이 레시피 맨 위 사진으로 이어진다 */
-const RPT='.hc-img,.rth,.mimg,.lill,.cill,.lph,.diceimg,.lvimg';
+const RPT='.dcp,.dsp,.hc-img,.rth,.mimg,.lill,.cill,.lph,.diceimg,.lvimg';
 function srcThumb(src){if(!src||!src.querySelector)return null;const ok=t=>{if(!t)return null;const b=t.getBoundingClientRect();return b.width>0&&b.height>0&&b.bottom>0&&b.top<innerHeight&&b.right>0&&b.left<innerWidth?t:null};const g=src.closest('.lent,.lv,.dicecard');return ok(src.querySelector(RPT))||ok(g&&g.querySelector(RPT))}
 /* 레시피가 처음 열릴 때 한 번: 숫자, 배경 글자, 구분선 */
 let rpIO=null,DICE_OUT=false;
@@ -7355,12 +7587,12 @@ function ckDone(){if(!CK)return;const r=CK.r;try{sessionStorage.removeItem('ck-s
   vt(()=>{c.hidden=true;c.innerHTML='';CK=null;startEat(r,true)},'fade')}
 
  
-function weekInfo(){const now=new Date(),di=(now.getDay()+6)%7;const days=[];for(let i=0;i<7;i++)days.push(iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()-di+i)));const ms=(st.meals||[]).filter(m=>m&&m.at);const set=new Set(ms.map(m=>dKey(m.at)));return{days,set,n:ms.filter(m=>days.includes(dKey(m.at))).length,ti:di}}
+function weekInfo(){const now=new Date(),di=(now.getDay()+6)%7;const days=[];for(let i=0;i<7;i++)days.push(iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()-di+i)));const ms=(st.meals||[]).filter(m=>m&&m.at);const set=new Set(ms.map(m=>dKey(m.at)));const wk=ms.filter(m=>days.includes(dKey(m.at)));return{days,set,n:wk.length,home:wk.filter(m=>!OUTN.has(m.r)).length,ti:di}}
 function confHTML(){const C=['#B4472F','#D0714F','#F1DFC4','#E0A030','#C2533A','#D9480F'];return Array.from({length:18},(_,i)=>{const rect=i%2===0;return `<span style="transform:rotate(${i*20+(i%3)*7-7}deg)"><span class="cf ${['da','db','dc'][i%3]}" style="width:${rect?6:8}px;height:${rect?11:8}px;border-radius:${rect?'2px':'50%'};background:${C[i%6]};animation-delay:${540+(i*37)%120}ms"></span></span>`}).join('')}
 function dnStarsHTML(){const E=EAT;
   return `<h2 id="dnrt">어땠어요?</h2><div class="rt3" role="group" aria-label="어땠어요">${[[5,'또 해먹을래요'],[3,'괜찮았어요'],[1,'별로였어요']].map(([v,l])=>`<button data-act="star3" data-v="${v}" aria-label="${l}" aria-pressed="${(E.star||0)===v}" style="--k:${l==='또 해먹을래요'?0:l==='괜찮았어요'?1:2}">${l}</button>`).join('')}</div><input class="memoin" id="eatmemo" maxlength="60" placeholder="한 줄 후기 (선택) 예: 간장 조금 덜 넣기" value="${esc(E.memo||'')}" aria-label="한 줄 후기">${canPh()?phPick('eatphoto',E.purl):''}`}
 function dnRowsHTML(){const E=EAT;return `<h2 id="dnus">다 쓴 재료를 정리할까요?</h2><p class="hint">재료마다 얼마나 썼는지 골라 주세요. 기본 양념은 그대로 둬요.</p>${E.rows.length?`<div class="rows">${E.rows.map((o,k)=>`<div class="pr"><div class="prt"><b>${esc(o.it.n)}</b>${lc(o.it)}<span class="sp"></span><span class="q">지금 ${esc((v=>v.dim&&v.s?v.m+' '+v.s:v.m)(stkV(o.it)))}</span></div>${o.it.pn||o.use?`<p class="hint">${esc([o.it.pn,o.use&&'이 요리에 '+o.use].filter(Boolean).join(' · '))}</p>`:''}<div class="seg eatseg" role="group" aria-label="${esc(o.it.n)} 사용량">${[['part','일부만'],...(o.it.q>1?[['one',`${o.n||1}${(pcOf(o.it.n)||['개'])[0]} 사용`]]:[]),['all','다 씀'],['keep','안 씀']].map(([m,l])=>`<button aria-pressed="${o.mode===m}" data-act="eatm" data-k="${k}" data-m="${m}">${l}</button>`).join('')}</div>${o.mode==='part'?usgHTML(o.it,{eat:k,v:o.lv}):''}</div>`).join('')}</div>`:'<p class="empty" style="margin-top:10px">정리할 재료가 없어요.</p>'}`}
-function dnWeekHTML(){const E=EAT,w=weekInfo();return `<div class="wkh"><div><h2 style="font-size:14px;font-weight:600;color:var(--mute)">이번 주 집밥</h2><p><b class="num${E.saved?' k1':''}">${w.n}</b><span>번</span></p></div><small>${E.saved?(w.n<=1?'이번 주 첫 기록이에요':'기록에 더했어요'):'기록하면 오늘 칸이 채워져요'}</small></div><div class="wkd">${w.days.map((k,i)=>{const on=w.set.has(k),td=i===w.ti;return `<div><i class="${on?'on':''}${td?' td':''}${on&&td&&E.saved?' pop':''}">${on?IC.checkW16:''}</i><span class="${td?'td':''}">${td?'오늘':'월화수목금토일'[i]}</span></div>`}).join('')}</div>`}
+function dnWeekHTML(){const E=EAT,w=weekInfo();return `<div class="wkh"><div><h2 style="font-size:14px;font-weight:600;color:var(--mute)">이번 주 집밥</h2><p><b class="num${E.saved?' k1':''}">${w.home}</b><span>번</span></p></div><small>${E.saved?(w.home<=1?'이번 주 첫 기록이에요':'기록에 더했어요'):'기록하면 오늘 칸이 채워져요'}</small></div><div class="wkd">${w.days.map((k,i)=>{const on=w.set.has(k),td=i===w.ti;return `<div><i class="${on?'on':''}${td?' td':''}${on&&td&&E.saved?' pop':''}">${on?IC.checkW16:''}</i><span class="${td?'td':''}">${td?'오늘':'월화수목금토일'[i]}</span></div>`}).join('')}</div>`}
 function dnHTML(){const r=EAT.r;return `<div class="pgsc dn-sc" id="dnsc"><div class="zm"><div class="dn-top"><button data-act="dnclose" aria-label="닫기">${IC.x22}</button></div>
   <section class="dn-hero"><button class="dn-burst" data-act="dnburst" aria-label="축하 다시 보기"><span class="conf b1" id="dnconf" aria-hidden="true">${confHTML()}</span><svg class="chk g1" id="dnchk" width="96" height="96" viewBox="0 0 96 96" aria-hidden="true" style="position:relative"><circle class="c1" cx="48" cy="48" r="44" fill="#B4472F" stroke="#B4472F" stroke-width="4" transform="rotate(-90 48 48)"/><path class="c2" d="M30 49.5l12 12L67 36" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 id="dnh1">맛있게 완성했어요</h1><p>${esc(r.n)} ${st.serv}인분</p></section>
   <section class="dn-card" id="dnweek" aria-label="이번 주 집밥">${dnWeekHTML()}</section><section class="dn-card" id="dnstars" aria-labelledby="dnrt">${dnStarsHTML()}</section><section class="dn-card" id="dnrows" aria-labelledby="dnus">${dnRowsHTML()}</section>
@@ -7380,7 +7612,7 @@ function applyEat(){
   if(!EAT||EAT.saved)return;let n=0;const gone=EAT.gone=[];
   EAT.rows.forEach(o=>{if(o.mode==='all'){P.del(o.it);gone.push(o.it.n);n++}else if(o.mode==='one'){P.upd(o.it,{q:Math.max(1,o.it.q-(o.n||1)),lv:undefined});n++}else if(o.mode==='part'&&o.lv!==LV(o.it)){P.upd(o.it,{lv:o.lv>=100?undefined:o.lv});n++;if(isLow(o.it))gone.push(o.it.n)}});
   const memo=String((byId('eatmemo')||{}).value||'').trim().slice(0,60);
-  const m={id:rid(),r:EAT.r.n,at:Date.now(),star:EAT.star||0,memo};
+  const m={id:rid(),r:EAT.r.n,at:Date.now(),star:EAT.star||0,memo,by:DEV};
   st.meals=(st.meals||[]).concat(m).slice(-200);
   if(COOKQ.includes(m.r)){COOKQ=COOKQ.filter(x=>x!==m.r);wqSave()}
   if(DB&&canWrite)wr('meals/'+m.id,()=>DB.doc('meals/'+m.id).set(mealDoc(m)));else save();
@@ -7521,7 +7753,7 @@ function wImg(r,big){const w=wGet(r);if(!w)return ill(r);const u=big===3?w[1]:bi
    · 다 받은 사진은 화면을 다시 그려도 그 사진을 그대로 옮겨 쓴다. 새로 만들면 매번 흐려졌다 선명해진다.
    · 관찰자는 화면에 그려지기 전에 불리므로 바뀌는 순간이 보이지 않는다.
    · 아직 안 보이는 사진은 화면에 닿기 조금 전에 미리 받는다(아이폰은 코앞에 와야 받기 시작한다). */
-const WIQ='.rth img,.hc-img img,.mimg img,.cill img,.lcell img,.lpics img,.lmem img,.lph img',WIC=new Map();
+const WIQ='.dcp img,.dsp img,.ddp img,.wkc img,.rth img,.hc-img img,.mimg img,.cill img,.lcell img,.lpics img,.lmem img,.lph img',WIC=new Map();
 document.addEventListener('load',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!/^https?:/.test(t.src)||(t.dataset.wi&&t.naturalWidth<320))return;WIC.delete(t.src);WIC.set(t.src,t);if(WIC.size>200)WIC.delete(WIC.keys().next().value)},true);
 const wiSoon='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){wiSoon.unobserve(x.target);x.target.loading='eager'}}),{rootMargin:'900px 0px'}):null;
 function wiKeep(root){
@@ -7850,6 +8082,7 @@ async function sheetInit(){const C=window.__rc;if(!C)return;
     window.__pkQuiet=1;sheetApply(rows,true,true);window.__pkQuiet=0;thSheet();
     const after=R.filter(r=>r&&!r.hidden&&!r.tmp).length;
     RC_LOAD.busy=0;rcPill(false);if(!RC_LOAD.cache&&rows.length)RC_LOAD.cache=rows.length;
+    try{newScan()}catch(e){}
     try{render()}catch(e){}
     setTimeout(()=>{try{sheetCacheSet(rows)}catch(e){}},1200);
   }
@@ -8124,7 +8357,7 @@ function wxPaintHome(){
     var cur=document.getElementById('wxcard'), html=wxCardHTML();
     if(!html){ if(cur&&cur.parentNode)cur.parentNode.removeChild(cur); return }
     if(cur){ cur.outerHTML=html; return }
-    var anchor=v.querySelector('[data-act=diceopen]')||v.querySelector('.spill');
+    var anchor=v.querySelector(':scope>[data-act=diceopen]')||v.querySelector(':scope>.spill');
     var box=document.createElement('div'); box.innerHTML=html;
     var el=box.firstElementChild; if(!el)return;
     if(anchor&&anchor.parentNode===v)v.insertBefore(el,anchor.nextSibling);
@@ -8961,7 +9194,7 @@ render();
 /* 8. 스켈레톤: 사진 자리 shimmer + 로드 후 부드럽게 */
 .imgwait{position:relative;background:linear-gradient(100deg,#F1E5D8 30%,#FAF3EA 50%,#F1E5D8 70%);background-size:250% 100%;animation:imgshim 1.4s linear infinite}
 .imgwait>img{opacity:0}
-.hc-img img,.rth img,.cill img,.rp-hero img,.mimg img,.lmem img{transition:opacity .45s ease}
+.hc-img img,.dcp img,.dsp img,.rth img,.cill img,.rp-hero img,.mimg img,.lmem img{transition:opacity .45s ease}
 @keyframes imgshim{to{background-position:-250% 0}}
 .skelrows{display:grid;gap:12px;margin-top:24px}
 .skelrows .sk{height:76px;border-radius:20px}
@@ -9047,7 +9280,7 @@ render();
 
   /* 8. 사진 스켈레톤: 로드 전 자리 표시, 로드 후 페이드인 */
   function enhanceImgs(root){
-    $$('.hc-img img,.rth img,.cill img,.rp-hero img,.mimg img,.lmem img',root).forEach(function(img){
+    $$('.hc-img img,.dcp img,.dsp img,.rth img,.cill img,.rp-hero img,.mimg img,.lmem img',root).forEach(function(img){
       if(img.dataset.enh)return;img.dataset.enh='1';
       var box=img.parentElement;if(!box)return;
       if(img.complete&&img.naturalWidth>0)return;
@@ -9144,7 +9377,7 @@ body[data-tab=shop] .shop-progress{position:sticky;top:calc(var(--navh) + var(--
 .cui>*,.aichips>*{scroll-snap-align:start}
 /* 6. 블러 인 */
 @keyframes mBlurIn{from{opacity:.55;filter:blur(10px)}to{opacity:1;filter:blur(0)}}
-.hc-img img,.cill img,.rth img,.mimg img,.lmem img,.lph img,.rp-hero img,.lpics img{animation:mBlurIn .45s var(--out) both}
+.hc-img img,.dcp img,.dsp img,.cill img,.rth img,.mimg img,.lmem img,.lph img,.rp-hero img,.lpics img{animation:mBlurIn .45s var(--out) both}
 .imgwait>img{animation:none}
 img.kp{animation:none!important;transition:none!important}
 .rth img,.mimg img{animation-duration:var(--t2);transition-duration:var(--t2)}
@@ -9182,7 +9415,7 @@ html.pg .rcpill{bottom:calc(104px + var(--sb))}
 @media(prefers-reduced-motion:reduce){
  .mconf{display:none}
  .tcard:has(.tmain.run) .tring::after,.d[data-stage=today]{animation:none}
- .hc-img img,.cill img,.rth img,.mimg img,.lmem img,.lph img,.rp-hero img,.lpics img{animation:none}
+ .hc-img img,.dcp img,.dsp img,.cill img,.rth img,.mimg img,.lmem img,.lph img,.rp-hero img,.lpics img{animation:none}
  .shopck svg{transition:none;stroke-dashoffset:0}
 }
 </style>
@@ -9252,16 +9485,18 @@ window.__startIntro=function(){if(window.__introStarted)return;window.__introSta
     function onGeoFail(){if(geoDone)return;geoDone=true;useSaved()}
     try{
       if(navigator&&navigator.geolocation&&window.fetch){
-        navigator.geolocation.getCurrentPosition(function(p){
+        /* 위치는 이미 허용한 휴대폰에서만 쓴다. 묻는 창을 띄우거나 답을 기다리느라 늦어지지 않게 (2026-12-24) */
+        var ask=function(){navigator.geolocation.getCurrentPosition(function(p){
           if(geoDone)return;geoDone=true;
           var lat=+(p&&p.coords&&p.coords.latitude),lon=+(p&&p.coords&&p.coords.longitude);
           if(!isFinite(lat)||!isFinite(lon)){useSaved();return}
           fetchCode(lat,lon,function(code){apply(kindOf(code));syncHome(code,lat,lon);finishWx()},finishWx);
-        },onGeoFail,{enableHighAccuracy:false,timeout:15000,maximumAge:600000});
+        },onGeoFail,{enableHighAccuracy:false,timeout:1500,maximumAge:3600000})};
+        if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'geolocation'}).then(function(q){if(q&&q.state==='granted')ask();else onGeoFail()},onGeoFail);else onGeoFail();
       }else onGeoFail();
     }catch(e){onGeoFail()}
   })();
-  var startAt=Date.now(), closed=false, fadeMs=rm?300:700, minShowAfterWx=rm?800:3000, minTotal=rm?1200:4400, maxWait=18000;
+  var startAt=Date.now(), closed=false, fadeMs=rm?300:700, minShowAfterWx=rm?300:500, minTotal=rm?900:2700, maxWait=3000;
   function closeIntro(){
     if(closed)return;closed=true;
     try{window.__kkFromIntro&&window.__kkFromIntro(el.querySelector('.intro-pig'))}catch(e){}
@@ -11443,5 +11678,60 @@ body[data-tab=wine] #view .lt-b h1.lt::before{width:34px;height:34px;margin-righ
 #foot::before{content:"";display:block;width:44px;height:44px;margin:0 auto 2px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Cg stroke=%22%23c9a58a%22 stroke-width=%222%22 fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M9 20c5-3 12-1 14 1 1.500 3-6 14-9 17-3-1-8-13-5-18z%22 fill=%22%23f8dcc6%22/%3E%3Cpath d=%22M15 17c-2-3-1-6 1-8M18 17c1-3 3-4 5-4%22/%3E%3Cpath d=%22M39 24c0-7-3-12-6-12s-6 5-6 12a6 6 0 0 0 12 0z%22 fill=%22%23fff3e2%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
 body[data-tab=wine] #view .lt-b h1.lt .ltc{display:none}.wsml b{overflow-wrap:anywhere}@media(max-width:350px){#wsq::placeholder{font-size:13px}body:not([data-tab=home]) #view .lt-b h1.lt::before{width:32px;height:32px;margin:-6px 6px -8px 0}body[data-tab=wine] #view .lt-b h1.lt::before{width:26px;height:26px;margin-right:4px}}
 @media(prefers-reduced-motion:reduce){#view .lt-b h1.lt::before,.tabbar [aria-selected=true] .ti::before{animation:none!important}}
+</style>
+<style id="day-20261224">
+/* 오늘 저녁 카드 (2026-12-24) */
+.day,.fck{margin-top:12px;padding:16px 14px 12px;border-radius:26px;background:var(--surface);box-shadow:0 0 0 1.5px #f3e4d4,0 6px 18px rgba(120,60,30,.05)}
+.day button,.fck button,.planw button,.pigr button,.gift button,.dask button,.dlt{font-family:inherit;-webkit-tap-highlight-color:transparent}
+.day h2{margin:0 2px 12px;font-size:19px;font-weight:800;line-height:1.35;letter-spacing:-.03em;word-break:keep-all}
+.dcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dy1{position:relative;display:flex;flex-direction:column;min-width:0}
+.dcb{display:block;flex:1;width:100%;min-width:0;min-height:0;padding:0;border:0;border-radius:18px;background:none;color:var(--ink);text-align:left}
+.dcp{position:relative;display:grid;place-items:center;aspect-ratio:1/.94;border-radius:18px;background:#f7e4d8;overflow:hidden}.dcp.t1{background:var(--warmbg,#f8ead9)}.dcp.t2{background:#f5eadf}
+.dcp img{width:100%;height:100%;object-fit:cover;display:block}.dcp .ill{width:86%;height:auto}
+.dcp u{position:absolute;left:5px;bottom:5px;display:flex;gap:3px;max-width:calc(100% - 10px);box-sizing:border-box;padding:3px 8px;border-radius:9px;background:rgba(255,255,255,.94);color:#8a4b12;font-size:11.5px;font-weight:700;line-height:1.3;text-decoration:none;white-space:nowrap}.dcp s{overflow:hidden;text-decoration:none;text-overflow:ellipsis}
+.dcb b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.64em;margin:8px 2px 2px;font-size:14.5px;font-weight:700;line-height:1.32;letter-spacing:-.03em;word-break:keep-all;overflow-wrap:anywhere}
+.dcb small{display:block;margin:0 2px;overflow:hidden;font-size:12.5px;line-height:1.45;color:var(--mute);letter-spacing:-.02em;white-space:nowrap;text-overflow:ellipsis}.dcb small.g{color:var(--greenink);font-weight:700}
+.dch{position:absolute;right:0;top:0;display:grid;place-items:center;width:44px;height:44px;min-height:0;padding:0;border:0;background:none}.dch svg{width:23px;height:23px;fill:rgba(255,255,255,.96);stroke:#c9a28c;stroke-width:1.8;filter:drop-shadow(0 1px 2px rgba(90,40,20,.2))}.dch.on svg{fill:#e8604c;stroke:#fff}
+.dcm{position:absolute;left:50%;top:-9px;z-index:2;padding:3px 9px;border-radius:10px;background:#e8604c;color:#fff;font-size:11.5px;font-weight:700;white-space:nowrap;transform:translateX(-50%);box-shadow:0 2px 6px rgba(150,50,30,.28)}.dcm.f{background:#6b3f28}
+.dcg{min-height:42px;margin-top:8px;padding:0;border:0;border-radius:15px;background:#f9e5da;color:var(--greenink);font-size:15px;font-weight:700;transition:transform .12s}.dy1.hot .dcg{background:var(--greenfill);color:#fff;box-shadow:inset 0 -4px 0 rgba(110,30,12,.2)}.dy1.hot .dcp{box-shadow:0 0 0 3px #e8604c}
+.dfn{display:flex;gap:6px;margin-top:12px}.dfn button{flex:1 1 auto;min-height:44px;padding:0 6px;border:0;border-radius:15px;background:#fbf3e9;color:#6b3f28;font-size:14px;font-weight:600;letter-spacing:-.03em;white-space:nowrap}
+.dot2{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:var(--mute)}.dot2 span{flex:1;min-width:0;letter-spacing:-.03em;word-break:keep-all}.dot2 button{flex:none;min-height:40px;padding:0 11px;border:1.5px solid #ecd9c6;border-radius:14px;background:#fff;color:#6b3f28;font-size:13.5px;font-weight:600;white-space:nowrap}
+.dcg:active,.dfn button:active,.dot2 button:active,.dsa button:active,.cha button:active,.plx:active,.dask button:active,.pgw button:not(:disabled):active{transform:scale(.96)}
+.sk0 .dcp,.sk0 i{background:#f4e9dd}.sk0 i{display:block;height:14px;margin:9px 2px 0;border-radius:7px}.sk0 i+i{width:60%}
+.dset{position:relative}.dsb{display:flex;align-items:center;gap:14px;width:100%;min-height:0;padding:0;border:0;background:none;color:var(--ink);text-align:left}
+.dsp{position:relative;flex:none;display:grid;place-items:center;width:104px;height:104px;border-radius:24px;background:#f7e4d8;overflow:hidden}.dsp img{width:100%;height:100%;object-fit:cover;display:block}.dsp .ill{width:88%;height:auto}
+.dstx{flex:1;min-width:0}.dstx small{display:block;padding-right:62px;font-size:13.5px;color:var(--mute)}.dstx b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:4px 0 5px;font-size:21px;font-weight:800;line-height:1.28;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}.dstx em{display:block;font-size:13.5px;font-style:normal;line-height:1.45;color:var(--mute);word-break:keep-all}.dstx em.g{color:var(--greenink);font-weight:600}
+.dsx{position:absolute;right:0;top:-12px;min-height:44px;padding:0 4px 0 10px;border:0;background:none;color:var(--mute);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#dcc6b2}
+.dsa{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.dsa button{flex:1 1 0;min-width:0;min-height:50px;padding:0 10px;border:1.5px solid #ecd9c6;border-radius:18px;background:#fffaf4;color:#6b3f28;font-size:16px;font-weight:700;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dsa .pri,.planw .pri.dw{border:0;background:var(--greenfill);color:#fff}.dsa .dw{flex:1 0 100%}
+.dwn{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin:2px 0 -6px;padding:0 4px;border:0;background:none;color:#7a2f4b;font-size:14px;font-weight:700}
+.ddn{display:flex;align-items:center;gap:14px}.ddp{flex:none;display:grid;place-items:center;width:72px;height:72px;border-radius:22px;background:#f7e4d8;overflow:hidden}.ddp img{width:100%;height:100%;object-fit:cover}.ddp .ill{width:90%;height:auto}.ddp em{font-size:34px;font-style:normal}.ddn p{flex:1;min-width:0;margin:0}.ddn b{display:block;font-size:19px;font-weight:800;letter-spacing:-.03em}.ddn small{display:block;margin-top:3px;font-size:14px;line-height:1.4;color:var(--mute);word-break:keep-all}
+.dyy{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:-4px -2px 14px;padding:10px 10px 10px 14px;border-radius:18px;background:#fdf0e3}.dyy>span{display:flex;flex:none;gap:6px;margin-left:auto}.dyy p{flex:1 1 140px;min-width:0;margin:0;font-size:14.5px;line-height:1.4;word-break:keep-all}.dyy button{flex:none;min-height:42px;padding:0 13px;border:0;border-radius:14px;background:#fff;color:#6b3f28;font-size:14px;font-weight:700}.dyy button[data-act=dayyes]{background:var(--greenfill);color:#fff}
+/* 이번 주 줄 */
+.wkr{margin-top:14px;padding-top:6px;border-top:1.5px dashed #f1e2d2}.wkt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-left:2px;font-size:14px;color:var(--mute)}.wkt b{color:var(--ink);font-weight:800}.wkt button{display:inline-flex;align-items:center;flex:none;gap:1px;min-height:44px;padding:0 0 0 8px;border:0;background:none;color:var(--greenink);font-size:14px;font-weight:700}
+.wkc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}.wkc button{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;min-height:62px;padding:0;border:0;background:none;color:var(--mute);font-size:12.5px;font-weight:600}
+.wkc i{display:grid;place-items:center;width:min(38px,100%);height:auto;aspect-ratio:1;border-radius:50%;background:#f7ede2;color:#c9ab93;font-size:18px;font-style:normal;font-weight:600;overflow:hidden;box-sizing:border-box}.wkc i img{width:100%;height:100%;object-fit:cover}.wkc i .ill{width:34px;height:auto}.wkc i em{font-size:19px;font-style:normal}
+.wkc .td span{color:var(--greenink);font-weight:800}.wkc .td i{box-shadow:0 0 0 2.5px #fff,0 0 0 4.500px var(--greenfill)}.wkc .pln i{outline:2px dashed #dfa88f;outline-offset:1px}.wkc .pln i>*{opacity:.72}.wkc .td.pln i{outline:0}.wkc .td.pln i>*{opacity:1}
+/* 냉장고 10초 점검 */
+.cht{display:flex;align-items:center;gap:12px}.che{flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:18px;background:#fbf0e4}.che .emj{width:auto;margin:0;font-size:29px;line-height:1}.cht p{flex:1;min-width:0;margin:0}.cht small{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute)}.cht small em{font-style:normal}.cht b{display:block;margin:1px 0;font-size:17px;font-weight:800;line-height:1.35;letter-spacing:-.03em;word-break:keep-all;overflow-wrap:anywhere}.cht p>span{font-size:13px;color:#9a4b0c}
+.cha{display:flex;gap:7px;margin-top:12px}.cha button{flex:1 1 auto;min-height:46px;padding:0 6px;border:0;border-radius:16px;background:#fbf3e9;color:#6b3f28;font-size:15px;font-weight:700;letter-spacing:-.03em;white-space:nowrap}.cha [data-act=chky]{background:#f9e5da;color:var(--greenink)}.fck.end{padding:18px 16px;text-align:center}.fck.end p{margin:0;font-size:15.5px;font-weight:700;color:var(--greenink)}
+/* 새로 들어온 요리 */
+.nwl{display:flex;gap:10px;margin:0 -16px;padding:2px 16px 4px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:16px}.nwl::-webkit-scrollbar{display:none}.nwl .dcb{flex:none;width:112px;scroll-snap-align:start}
+/* 이번 주 저녁 */
+.planw .dw{width:100%;min-height:52px;margin:14px 0 2px;font-size:16px}.modal .planw .plan{display:block;columns:auto;margin:10px 0 0;padding:0;list-style:none}.modal .planw .plan li{position:static;break-inside:auto;margin:0;padding:6px 0;font-size:inherit;line-height:inherit}.modal .planw .plan li::before{content:none}.planw .sheetbar>button:only-child{flex:1}.plan li{display:flex;align-items:center;gap:8px;min-height:70px;border-bottom:1.5px dashed #f3e6d8}.plan li:last-child{border:0}.pld{flex:none;width:42px;font-size:14.5px;font-weight:700;letter-spacing:-.03em}.plan li:first-child .pld{color:var(--greenink)}
+.plb{flex:1;display:flex;align-items:center;gap:10px;min-width:0;min-height:58px;padding:0;border:0;background:none;color:var(--ink);text-align:left}.plb>i{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:#f7ede2;color:#c9ab93;font-size:18px;font-style:normal;overflow:hidden}.plb>i img{width:100%;height:100%;object-fit:cover}.plb>i .ill{width:44px;height:auto}.plb>i em{font-size:24px;font-style:normal}.plb>span{min-width:0}.plb b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15.5px;font-weight:700;line-height:1.32;letter-spacing:-.03em;word-break:keep-all;overflow-wrap:anywhere}.plb small{display:block;margin-top:2px;overflow:hidden;font-size:12.5px;color:var(--mute);white-space:nowrap;text-overflow:ellipsis}.plb small.g{color:var(--greenink)}.plan .em b{color:var(--mute);font-weight:500}
+.plx{flex:none;min-height:44px;padding:0 12px;border:0;border-radius:14px;background:#fbf3e9;color:#6b3f28;font-size:14px;font-weight:700}.plan .em .plx{background:#f9e5da;color:var(--greenink)}.plz{flex:none;width:32px;min-height:44px;padding:0;border:0;background:none;color:#b39a86;font-size:21px}
+.dask{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dask button{min-width:0;min-height:62px;padding:8px 14px;border:0;border-radius:18px;background:#fbf3e9;color:var(--ink);text-align:left}.dask button:first-child{grid-column:1/-1;background:#f9e5da}.dask b{display:block;font-size:16px;font-weight:700}.dask small{display:block;margin-top:2px;overflow:hidden;font-size:13px;color:var(--mute);white-space:nowrap;text-overflow:ellipsis}.dask [aria-pressed=true]{background:var(--greenfill);color:#fff}.dask [aria-pressed=true] small{color:#fbdfd3}.dlt{width:100%;min-height:50px;margin-top:10px;border:1.5px solid #ecd9c6;border-radius:18px;background:none;color:#6b3f28;font-size:15px;font-weight:600}
+/* 꼬르륵: 머리말의 밥 칸, 옷, 옷장 */
+.kkg{display:flex;align-items:center;gap:7px;min-height:0;margin:4px 0 -3px -4px;padding:6px 4px;border:0;border-radius:12px;background:none;color:#8e3a25;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;position:relative}.kkg::after{content:"";position:absolute;inset:-6px 0}.kkg{max-width:100%}.kkg i{flex:0 1 84px;min-width:30px}.kkg i,.pgn>i{display:block;width:84px;height:10px;border-radius:5px;background:rgba(255,255,255,.82);box-shadow:inset 0 1px 2px rgba(140,70,40,.18);overflow:hidden}.kkg i b,.pgn>i b{display:block;height:100%;min-width:6px;border-radius:5px;background:linear-gradient(90deg,#f3a78f,#e0674c);transition:width .7s cubic-bezier(.3,.9,.3,1)}.kkg svg{flex:none;margin-left:-5px;opacity:.6}.kkg span{flex:none}.kk .kkx:has(.kkg){padding-bottom:5px}
+.kko{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}.kkfly .kko{height:auto;aspect-ratio:360/397}
+.kkfood{position:fixed;left:0;top:0;z-index:120;width:52px;font-size:44px;line-height:52px;text-align:center;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(90,40,20,.25))}.kkhrt{position:fixed;z-index:119;color:#e8604c;font-size:20px;pointer-events:none}
+.pgs{display:grid;place-items:end center;height:252px;margin:8px 0 14px;border-radius:28px;background:radial-gradient(ellipse 46% 9% at 50% 91%,rgba(150,80,50,.16),transparent),radial-gradient(circle at 50% 46%,#fff6ec,#fbe3d4);overflow:hidden}.pgb{position:relative;display:block;width:158px;margin-bottom:20px;transform-origin:50% 100%}.pgb>img{display:block;width:100%;height:auto}.pgb .kkh{position:absolute;top:-7%;left:20%;width:60%;height:auto;transform:rotate(-8deg);transform-origin:50% 80%}
+.pigr,.gift{text-align:center}.gift p{margin:8px 0 4px;font-size:15.5px;line-height:1.55;color:var(--ink2);word-break:keep-all}.pgm{margin:2px 0 12px;font-size:15px;color:var(--mute)}.pgn{padding:14px 16px;border-radius:20px;background:#fdf3ea}.pgn>i{width:100%;height:13px;border-radius:7px;background:#fff}.pgn>i b{border-radius:7px}.pgn>span{display:flex;justify-content:space-between;gap:8px;margin-top:9px;font-size:14px}.pgn em{flex:none;font-style:normal;color:var(--mute)}
+.pgw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 6px;margin:14px 0 10px}.pgw button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-width:0;min-height:88px;padding:8px 2px 7px;border:2px solid transparent;border-radius:18px;background:#fbf3e9;color:var(--ink);transition:transform .12s}.pgw svg{width:48px;height:42px}.pgw small{font-size:12px;font-weight:600;line-height:1.25;letter-spacing:-.04em;word-break:keep-all}.pgw [aria-pressed=true]{border-color:var(--greenfill);background:#fbe6da}.pgw button:disabled{background:#f8f0e6;opacity:1}.pgw button:disabled small{color:var(--mute);font-weight:500}
+.dicebtns+.dday{width:100%;min-height:46px;margin-top:8px;border:0;border-radius:16px;background:#f9e5da;color:var(--greenink);font-family:inherit;font-size:15px;font-weight:700}.dday:disabled{opacity:.45}@media(max-height:600px){.dstage{height:84px!important}.dicename{min-height:44px!important}.dicebtns+.dday{min-height:42px;margin-top:6px}}
+@media(max-width:350px){.day,.fck{padding:14px 12px 10px}.dcs{gap:8px}.day h2{font-size:17.5px}.dcb b{font-size:13.5px}.dcb small{font-size:12px}.dfn button{font-size:13px;padding:0 4px}.dsp{width:88px;height:88px}.dstx b{font-size:18.5px}.dsa button{font-size:15px;padding:0 6px}.wkc i{width:min(34px,100%)}.wkc i .ill{width:30px}.dot2{flex-wrap:wrap}.dot2 span{flex:1 0 100%}.dot2 button{flex:1}.cha button{font-size:14px}.pld{width:38px;font-size:13.5px}.plb{gap:8px}.plb>i{width:42px;height:42px}.plb>i .ill{width:38px}.plb b{font-size:14.5px}.plx{padding:0 9px;font-size:13px}.plz{width:30px}.kkg i{width:62px}.pgw small{font-size:11.5px}.pgw svg{width:42px;height:38px}.pgn>span{font-size:13px}.dcm{font-size:11px;padding:3px 7px}}
+@media(max-width:350px){html.zoomed .plb>i{display:none}}
+@media(prefers-reduced-motion:reduce){.kkg i b,.pgn>i b{transition:none}}
 </style>
 </body></html>
