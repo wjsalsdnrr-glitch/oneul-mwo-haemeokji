@@ -5,13 +5,15 @@ import os,statistics
 # 클로드가 데일리샷 맛 막대를 재서 얻은 점수. 시트가 비어 있는 칸에만 쓴다
 BAR=os.path.join(os.path.dirname(os.path.abspath(__file__)),'taste.json')
 BAR=json.load(open(BAR,encoding='utf-8')) if os.path.exists(BAR) else {}
+PHOTO=os.path.join(os.path.dirname(os.path.abspath(__file__)),'photo.json')
+PHOTO=json.load(open(PHOTO,encoding='utf-8')) if os.path.exists(PHOTO) else {}
 def load(f):
     J=json.load(open(f,encoding='utf-8'))
     if isinstance(J,list) and J and isinstance(J[0],dict):return J
     R=J['values'] if isinstance(J,dict) else J
     h=[str(x).strip() for x in R[0]];miss=[c for c in COLS if c not in h]
     if miss:sys.exit(f'멈춤: 시트 첫 줄에 {miss} 칸이 없어요')
-    return [v for v in ({c:str(r[h.index(c)]) if c in h and h.index(c)<len(r) else '' for c in COLS+['사진']} for r in R[1:]) if v['이름'].strip()]
+    return [v for v in ({c:str(r[h.index(c)]) if c in h and h.index(c)<len(r) else '' for c in COLS+['사진','보틀벙커']} for r in R[1:]) if v['이름'].strip()]
 V=load(sys.argv[1])
 SITE=[('kihya.com','키햐'),('dailyshot.co','데일리샷'),('rudawine.com','루다와인'),('bottlebunker','보틀벙커'),('wine21.com','와인21'),('wadossi.com','와도씨')]
 KIND={'소고기':'beef','고기 파스타':'ragu','돼지고기':'pork','해산물':'sea','매운 음식':'spicy','디저트':'sweet'}
@@ -64,6 +66,12 @@ for v in V:
     if m:w['i']=m[1]
     elif re.fullmatch(r'https://[A-Za-z0-9.-]+/[^\s"<>\\]{4,400}',ph) and not re.search(r'goods_view|/m/item/|\.html?($|\?)',ph):w['i']=ph
     elif ph:bad.append(('사진 주소',n))
+    # 보틀벙커 상품 주소(있으면 앱에서 그 상품으로 바로 간다)
+    bb=v.get('보틀벙커','').strip()
+    if re.fullmatch(r'https://www\.bottlebunker\.co\.kr/product\?item_cd=\d{6,14}',bb):w['b']=bb
+    elif bb:bad.append(('보틀벙커 주소',n))
+    # 사용자가 직접 보내 준 사진(tools/photo.json)이 있으면 그것을 먼저 쓴다
+    if w['id'] in PHOTO:w['i']=PHOTO[w['id']]
     w['r']=src;out.append(w);seen[k]=1
     # 알아 둘 말만 남긴다(확인 과정 메모는 뺀다)
     m=[x.strip() for x in re.split(r'(?<=[^\d])[.;]\s*',v['주의']) if x.strip() and not re.search(r'확인|숫자|품절|표기|제시|그림|판매처|재고|가격대|대체|부족분|과 다름|와 다름',x)]

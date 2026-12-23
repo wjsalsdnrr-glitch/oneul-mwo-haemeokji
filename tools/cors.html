@@ -1,0 +1,4 @@
+<!doctype html><meta charset=utf-8><title>cors</title><pre id=o></pre><script>
+const U=["https://d1e2y5wc27crnp.cloudfront.net/media/core/product/thumbnail/52a8dc20-7e5a-4899-acd3-247de93d0f78.webp","https://d1e2y5wc27crnp.cloudfront.net/media/core/product/thumbnail/c1faec5b-b28b-4fb6-b93b-006f4329d94d.webp","https://kihyatr7690.cdn-nhncommerce.com/data/goods/24/02/09/1000002891/pm-Montes-Alpha-Merlot.png","https://lh3.googleusercontent.com/d/1xi2PTjBibAB3_digwg1ouTzMkevU-Jor=w500"];
+for(const c of [1,0])for(const u of U){const m=new Image();m.referrerPolicy='no-referrer';if(c)m.crossOrigin='anonymous';m.onload=()=>{o.textContent+=(c?'CORS ':'일반 ')+'OK '+m.naturalWidth+'x'+m.naturalHeight+' '+u.slice(8,40)+'\n';if(!c){m.height=300;document.body.append(m)}};m.onerror=()=>o.textContent+=(c?'CORS ':'일반 ')+'실패 '+u.slice(8,40)+'\n';m.src=u}
+</script>
