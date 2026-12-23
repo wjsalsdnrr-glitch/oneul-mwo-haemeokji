@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-23-1900';
+  const POLL_MS = 15000, BUILD = '2026-12-23-2000';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -2026,6 +2026,7 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
 @media(prefers-reduced-motion:reduce){.orz .pri,.orl button{transition:none}}
 .lt-w .lt{white-space:nowrap}
 @media(max-width:360px){.lt-w{gap:6px}.lt-w .lt{font-size:22px}.lt-w .ltc{margin-left:4px}.lt-w .wview{padding:3px}.lt-w .wview button{min-width:0;padding:0 11px;font-size:13.5px}.wnr>.wsort{gap:5px}.wnr>.wsort button{padding:0 9.5px;font-size:13.5px}}
+.wph wine-b img{display:block;width:100%;height:100%;object-fit:contain;background:#fff}
 </style>
 <style id="newv-20261223">#newv{position:fixed;left:50%;bottom:calc(96px + var(--sb,0px));transform:translateX(-50%);z-index:70;min-height:48px;max-width:calc(100vw - 32px);padding:0 20px;border:0;border-radius:999px;background:#4a2e22;color:#fff;font-family:inherit;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 8px 24px rgba(60,30,20,.28)}</style>
 <style id="feat-20261222">.qrow{display:flex;gap:8px;margin:12px 0}.qrow button,.saybtn{flex:1;min-height:44px;border:0;border-radius:14px;background:#f6ebdf;color:#4a382c;font:600 14px/1.2 inherit;font-family:inherit;white-space:nowrap;transition:background-color .2s,transform .12s}.qrow button[aria-pressed=true],.saybtn[aria-pressed=true]{background:#c2533a;color:#fff}.qrow button:active,.saybtn:active{transform:scale(.97)}.saybtn{display:block;width:calc(100% - 40px);margin:12px 20px}.lastmemo{margin:10px 0;padding:10px 12px;border-radius:12px;background:#f9f1e7;font-size:13.5px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}.meas{margin:10px 2px 0;font-size:12px;color:#8a7568;word-break:keep-all}.wqsec ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.wqsec li{display:flex;gap:6px}.wqsec button{min-height:44px;border:0;border-radius:14px;background:#fff;padding:0 14px;font-family:inherit;font-size:15px;font-weight:600}.wqsec li button:first-child{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wqsec .x{font-size:13px;font-weight:500;color:#8a7568}.shopby{margin:10px 0}</style>
@@ -5239,7 +5240,7 @@ const wBand=w=>{if(!w.w)return '';const [a,b]=(Array.isArray(w.w)?w.w:[w.w,w.w])
 const WAI={레드:4,화이트:4,로제:2,스파클링:2},WAK={레드:'r',화이트:'w',로제:'o',스파클링:'s'};
 const wAi=w=>`wine/${WAK[w.y]||'r'}${wHash(w.id)%(WAI[w.y]||4)+1}.webp`,wPh=(w,z)=>!w.i?'':/^[\w-]{20,60}$/.test(w.i)?`https://drive.google.com/thumbnail?id=${w.i}&sz=w${z}`:/^(https:\/\/|wine\/p\/)[^\s"'<>]+$/.test(w.i)?w.i:'';
 const wAiHTML=w=>`<span class="wph ex lb"><wine-b data-w="${w.id}"></wine-b><i>예시</i></span>`;
-const wineImg=w=>{const u=wPh(w,240);return u?`<span class="wph"><img src="${esc(u)}" alt="${esc(w.n)} 병" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-w="${w.id}"></span>`:wAiHTML(w)};
+const wineImg=w=>{const u=wPh(w,240);return u?`<span class="wph lb"><wine-b data-w="${w.id}" data-r="1"></wine-b></span>`:wAiHTML(w)};
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.dataset.w&&t.parentElement&&t.parentElement.classList.contains('wph')){const w=(WINES||[]).find(x=>x.id===t.dataset.w);if(w)t.parentElement.outerHTML=wAiHTML(w)}},true);
 /* 점수를 말로 풀어 쓴다. 3.5나 3~4는 두 말을 이어 쓴다 */
 const WWORD=[['달지 않음','달지 않음','살짝 단맛','적당히 달콤','달콤함','아주 달콤함'],['없음','아주 약함','약함','보통','강함','아주 강함'],['없음','아주 약함','약함','보통','강함','아주 강함'],['아주 가벼움','아주 가벼움','가벼움','보통','묵직함','아주 묵직함']];
@@ -5334,21 +5335,33 @@ function wineLabel(w,H){const u=wAi(w),m=orImg(u);if(!m.ok)return null;const B=W
 const wReady=(w)=>new Promise(r=>{const go=()=>wFonts().then(()=>r()),m=orImg(wAi(w));if(m.ok)go();else{m.addEventListener('load',go,{once:true});m.addEventListener('error',()=>r(),{once:true})}});
 /* 목록의 작은 그림: 라벨이 읽히게 병 가운데를 크게 보여 준다. <wine-b data-w="…"> */
 const wbIO=window.IntersectionObserver?new IntersectionObserver(E=>E.forEach(e=>{if(e.isIntersecting){wbIO.unobserve(e.target);e.target.paint()}}),{rootMargin:'300px'}):null;
-if(window.customElements&&!customElements.get('wine-b'))customElements.define('wine-b',class extends HTMLElement{connectedCallback(){if(this.done)return;wbIO?wbIO.observe(this):this.paint()}paint(){this.done=1;const w=(WINES||[]).find(x=>x.id===this.dataset.w);if(!w)return;wReady(w).then(()=>{const d=Math.min(3,devicePixelRatio||1),W=72,H=104,B=WLB[wAi(w).slice(5,-5)],m=orImg(wAi(w));if(!m.ok)return;const k=(W-6)/m.naturalWidth,s=wineLabel(w,600*k*d*1.0),c=document.createElement('canvas');c.width=W*d;c.height=H*d;const y=Math.max(-(600*k-H),Math.min(0,H/2-(B.n[2]+B.i[1])/2*k-4));c.getContext('2d').drawImage(s,3*d,y*d);this.textContent='';this.appendChild(c)})}});
+if(window.customElements&&!customElements.get('wine-b'))customElements.define('wine-b',class extends HTMLElement{connectedCallback(){if(this.done)return;wbIO?wbIO.observe(this):this.paint()}paint(){this.done=1;const w=(WINES||[]).find(x=>x.id===this.dataset.w);if(!w)return;if(this.dataset.r){/* 실제 사진: 라벨이 보이게 병을 크게. 못 오리면 사진 그대로, 못 받으면 예시 */const E=this,m=new Image(),raw=()=>{const i=new Image();i.referrerPolicy='no-referrer';i.alt=w.n+' 병';i.onload=()=>E.replaceChildren(i);i.onerror=()=>{const p=E.closest('.wph');if(p)p.outerHTML=wAiHTML(w)};i.src=wPh(w,240)};m.crossOrigin='anonymous';m.referrerPolicy='no-referrer';m.onerror=raw;m.onload=()=>{const S=bottleShape(m);if(!S)return raw();const d=Math.min(3,devicePixelRatio||1),W=72,H=104,k=(W-6)/(Math.max(...S.P)*2),c=document.createElement('canvas');c.width=W*d;c.height=H*d;const x=c.getContext('2d');x.scale(d,d);const n=S.P.length-1,y0=Math.max(H-S.h*k,Math.min(0,H/2-S.h*k*.62));x.beginPath();for(let i=0;i<=n;i++)x.lineTo(W/2-S.P[i]*k*.985,y0+i/n*S.h*k);for(let i=n;i>=0;i--)x.lineTo(W/2+S.P[i]*k*.985,y0+i/n*S.h*k);x.clip();x.imageSmoothingQuality='high';x.drawImage(S.c,W/2-S.cx*k,y0-S.t*k,S.W*k,S.H*k);c.setAttribute('role','img');c.setAttribute('aria-label',w.n+' 병');E.replaceChildren(c)};m.src=wSrc(w,500);return}wReady(w).then(()=>{const d=Math.min(3,devicePixelRatio||1),W=72,H=104,B=WLB[wAi(w).slice(5,-5)],m=orImg(wAi(w));if(!m.ok)return;const k=(W-6)/m.naturalWidth,s=wineLabel(w,600*k*d*1.0),c=document.createElement('canvas');c.width=W*d;c.height=H*d;const y=Math.max(-(600*k-H),Math.min(0,H/2-(B.n[2]+B.i[1])/2*k-4));c.getContext('2d').drawImage(s,3*d,y*d);this.textContent='';this.appendChild(c)})}});
 /* ───── 3D 병 (2026-12-23) ─────
    사진에서 병 윤곽(줄마다의 폭)을 읽어 둥근 입체를 만들고 그 사진을 그대로 앞면에 입힌다. 그래서 라벨이 사진과 똑같다.
    뒷면은 사진에 없으니 옆까지만 돌아간다. 사진을 읽을 수 없으면(다른 사이트가 막음) 사진 그대로 보여 준다 */
+const wSrc=(w,z)=>{const u=wPh(w,z);return /^https:\/\/drive\.google/.test(u)?thUrl(u,z):!/^https:/.test(u)||/cdn-nhncommerce\.com|googleusercontent\.com/.test(u)?u:'https://wsrv.nl/?url='+encodeURIComponent(u)+'&h='+z+'&output=webp'};
 function mount3d(){document.querySelectorAll('.w3d:not([data-on])').forEach(b=>{b.dataset.on=1;const w=(WINES||[]).find(x=>x.id===b.dataset.w);if(!w)return;const real=wPh(w,900),ex=()=>{b.classList.add('ex');wReady(w).then(()=>{if(!b.isConnected)return;const c=wineLabel(w,1400);if(!c)return;if(!bottle3d(b,c)){b.innerHTML='';c.className='flat';b.appendChild(c)}})};
   const load=(u,cors,fail)=>{const m=new Image();m.decoding='async';if(cors){m.crossOrigin='anonymous';m.referrerPolicy='no-referrer'}m.onload=()=>{if(!b.isConnected)return;if(!bottle3d(b,m)){b.innerHTML='';m.alt='';m.className='flat';b.appendChild(m)}};m.onerror=fail;m.src=u};
   const plain=()=>{const m=new Image();m.referrerPolicy='no-referrer';m.className='flat';m.alt=w.n+' 병';m.onload=()=>{if(b.isConnected){b.innerHTML='';b.appendChild(m)}};m.onerror=ex;m.src=real};
-  if(real)load(/^https:\/\/drive\.google/.test(real)?thUrl(real,900):real,true,plain);else ex()})}
+  if(real)load(wSrc(w,900),true,plain);else ex()})}
 function bottleShape(m){const H=Math.min(640,m.naturalHeight),W=Math.round(m.naturalWidth*H/m.naturalHeight);if(!W||W>H*3)return null;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(m,0,0,W,H);let D;try{D=x.getImageData(0,0,W,H).data}catch(e){return null}
   const at=(X,Y)=>{const i=(Y*W+X)*4;return [D[i],D[i+1],D[i+2],D[i+3]]},K=[at(1,1),at(W-2,1),at(1,H-2),at(W-2,H-2)],clear=K.filter(k=>k[3]<30).length>=3,bg=[0,1,2].map(i=>K.map(k=>k[i]).sort((a,b)=>a-b)[1]);
-  const on=(X,Y)=>{const i=(Y*W+X)*4;return clear?D[i+3]>90:D[i+3]>90&&Math.max(Math.abs(D[i]-bg[0]),Math.abs(D[i+1]-bg[1]),Math.abs(D[i+2]-bg[2]))>22};
-  const L=[],R=[];for(let y=0;y<H;y++){let a=-1,b=-1;for(let X=0;X<W;X++)if(on(X,y)){a=X;break}if(a>=0)for(let X=W-1;X>=0;X--)if(on(X,y)){b=X;break}L.push(a);R.push(b)}
-  let t=0,e=H-1;while(t<H&&R[t]-L[t]<H*.03)t++;while(e>t&&R[e]-L[e]<H*.03)e--;if(e-t<H*.45)return null;const C=[];for(let y=t;y<=e;y++)if(L[y]>=0)C.push((L[y]+R[y])/2);C.sort((a,b)=>a-b);const cx=C[C.length>>1];
-  const q=[];for(let y=t;y<=e;y++)q.push(L[y]<0?0:Math.min(cx-L[y],R[y]-cx));const md=q.map((_,i)=>{const v=q.slice(Math.max(0,i-4),i+5).sort((a,b)=>a-b);return v[v.length>>1]}),n=110,P=[];for(let i=0;i<=n;i++){const y=(md.length-1)*i/n,j=Math.floor(y),f=y-j;P.push(md[j]*(1-f)+(md[Math.min(md.length-1,j+1)])*f)}
-  const h=md.length,mx=Math.max(...P)/h;if(mx<.09||mx>.36||P.some((v,i)=>i>2&&i<n-1&&v<h*.02))return null;return {c,cx,t,h,P,W,H}}
+  /* 바탕(투명하면 흰 바탕에 놓고)과의 차이. 그림자는 옅고 완만하고 병 가장자리는 갑자기 진해진다 */
+  const N=W*H,G=new Uint8Array(N);for(let i=0,j=0;i<N;i++,j+=4){const a=D[j+3]/255;if(clear)G[i]=a*255;else G[i]=Math.max(Math.abs(D[j]-bg[0]),Math.abs(D[j+1]-bg[1]),Math.abs(D[j+2]-bg[2]))}
+  const ON=clear?90:22,cols=new Uint16Array(W);for(let y=0,i=0;y<H;y++)for(let X=0;X<W;X++,i++)if(G[i]>ON)cols[X]++;
+  /* 세로로 이어진 덩어리 가운데 가장 큰 것이 병. 옆에 찍힌 점수 표시 같은 것은 뺀다 */
+  let best=null,s=-1,sum=0,gap=0;for(let X=0;X<=W;X++){if(X<W&&cols[X]>H*.012){if(s<0){s=X;sum=0}sum+=cols[X];gap=0}else if(s>=0&&(++gap>3||X===W)){const e=X-gap;if(!best||sum>best[2])best=[s,e,sum];s=-1;gap=0}}if(!best)return null;const [x0,x1]=best;
+  const cl=(X,y)=>G[y*W+Math.max(0,Math.min(W-1,X))],edge=(y,a,z,d)=>{for(let X=a;d>0?X<=z:X>=z;X+=d){if(cl(X,y)>ON&&(clear||cl(X+d*5,y)-cl(X-d*3,y)>(clear?34:60)||cl(X,y)>150))return X}return -1};
+  const L=[],R=[];for(let y=0;y<H;y++){const a=edge(y,x0,x1,1);L.push(a);R.push(a<0?-1:edge(y,x1,x0,-1))}
+  let t=0,e=H-1;while(t<H&&!(L[t]>=0&&R[t]-L[t]>H*.03))t++;while(e>t&&!(L[e]>=0&&R[e]-L[e]>H*.03))e--;if(e-t<H*.3)return null;const C=[];for(let y=t;y<=e;y++)if(L[y]>=0&&R[y]>L[y])C.push((L[y]+R[y])/2);C.sort((a,b)=>a-b);
+  /* 병 가운데: 양쪽 가장자리가 모두 또렷한 줄만 믿는다(그림자 쪽으로 치우치지 않게) */
+  const V=[],sharp=(X,y,d)=>cl(X+d*3,y)-cl(X-d*3,y)>90;for(let y=t;y<=e;y++)if(L[y]>=0&&R[y]>L[y]&&sharp(L[y],y,1)&&sharp(R[y],y,-1))V.push((L[y]+R[y])/2);V.sort((a,b)=>a-b);const cx=V.length>(e-t)*.15?V[V.length>>1]:C[C.length>>1];
+  const q=[];let pv=H*.04;for(let y=t;y<=e;y++){const v=L[y]<0||R[y]<=L[y]?-1:Math.min(cx-L[y],R[y]-cx);if(v>H*.015)pv=v;q.push(pv)}
+  const md=q.map((_,i)=>{const v=q.slice(Math.max(0,i-5),i+6).sort((a,b)=>a-b);return v[v.length>>1]});
+  /* 어깨 아래로는 병이 좁아지지 않는다. 흰 바탕의 흰 라벨에서 가장자리를 놓쳐도 폭을 지킨다 */
+  const h=md.length,body=md.slice(Math.floor(h*.5),Math.floor(h*.92)).sort((a,b)=>a-b),bw=body[Math.floor(body.length*.8)]||0;let mxv=0;for(let i=Math.floor(h*.3);i<h*.93;i++){md[i]=Math.min(md[i],bw*1.03);mxv=Math.max(mxv,md[i]);md[i]=mxv}
+  const n=110,P=[];for(let i=0;i<=n;i++){const y=(h-1)*i/n,j=Math.floor(y),f=y-j;P.push(md[j]*(1-f)+(md[Math.min(h-1,j+1)])*f)}
+  const mx=Math.max(...P)/h;/* 목이 몸통만큼 넓으면 병 하나가 아니다(선물 상자가 같이 찍힌 사진) */if(Math.max(P[6],P[14],P[20])/h>mx*.72||mx<.09||mx>.36||P.some((v,i)=>i>2&&i<n-1&&v<h*.02))return null;return {c,cx,t,h,P,W,H}}
 function bottle3d(b,m){const S=bottleShape(m);if(!S)return false;const cv=document.createElement('canvas');const g=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true});if(!g)return false;const tag=b.classList.contains('ex');b.innerHTML='';b.appendChild(cv);if(tag){const i=document.createElement('i');i.textContent='예시';b.appendChild(i)}
   const V=[],I=[],M=72,n=S.P.length-1,rows=[[0,0]];S.P.forEach((v,i)=>rows.push([i/n,v]));rows.push([1,0]);
   rows.forEach(([v,rad],k)=>{const p=Math.max(0,k-1),i=Math.min(n,p),a=S.P[Math.max(0,i-1)],c=S.P[Math.min(n,i+1)],ny=k===0?1:k===rows.length-1?-1:(c-a)/(S.h*2/n),r=rad/S.h;for(let j=0;j<=M;j++){const t=-Math.PI+j/M*2*Math.PI,lim=Math.PI/2-.16,tc=t>lim?lim:t<-lim?-lim:t,u=(S.cx+Math.sin(tc)*S.P[i]*.985*(rad?1:.4))/S.W,l=Math.hypot(1,ny),flat=k===0||k===rows.length-1;V.push(Math.sin(t)*r,.5-v,Math.cos(t)*r,flat?0:Math.sin(t)/l,flat?ny:ny/l,flat?0:Math.cos(t)/l,u,(S.t+Math.min(.997,Math.max(.003,v))*(S.h-1))/S.H)}});
@@ -5400,7 +5413,7 @@ function orbitSync(){const o=ORB;if(!o||!byId('orc'))return;const f=wineFind(tru
   /* 멀리서 볼 때는 줄마다 대표 병 몇 개만 크게, 나머지는 별빛으로. 입맛으로 고르면 안 맞는 와인은 사라지고, 남은 와인이 빈자리를 메우며 커진다 */
   const pf=wpOn(),M=o.num;o.hero=new Set();const nx=pf?WPF.filter(x=>x>0).length:0;o.goal=(M<=170?Math.max(24,Math.min(84,32*Math.pow(64/Math.max(1,M),.36))):30)+nx*4.5;
   o.G.forEach((g,gi)=>{const A=o.D.filter(d=>d.g===gi),L=A.filter(d=>(o.all||o.on.has(d.w.id))&&(okk()==null||g.k===ORK)).sort((a,b)=>a.a%(2*Math.PI)-b.a%(2*Math.PI)),Q=new Set(L);
-    if(M<=170)L.forEach(d=>o.hero.add(d));else{const n=Math.min(L.length,5+Math.round(gi*1.3)+nx);for(let i=0;i<n;i++)o.hero.add(L[Math.floor((i+.35*(gi%3))*L.length/n)%L.length])}
+    if(M<=170)L.forEach(d=>o.hero.add(d));else{const n=Math.min(L.length,5+Math.round(gi*1.3)+nx);/* 실제 사진이 있는 와인을 앞에 세운다 */const T=L.filter(d=>d.w.i),Z=T.length>=n?T:L;for(let i=0;i<n;i++)o.hero.add(Z[Math.floor((i+.35*(gi%3))*Z.length/n)%Z.length])}
     A.forEach(d=>{d.tv=Q.has(d)?1:pf?0:.13;d.ta=d.a;d.tr=d.r});
     if(pf&&L.length){const mid=(g.r0+g.r1)/2,ln=Math.min(3,Math.ceil(L.length/(2*Math.PI*mid/(M<=170?52:16))));L.forEach((d,i)=>{const q=mid+(ln>1?((i%ln)/(ln-1)-.5)*(g.r1-g.r0)*.72:0);let a=i/L.length*2*Math.PI+gi*.9;while(a-d.a>Math.PI)a-=2*Math.PI;while(a-d.a<-Math.PI)a+=2*Math.PI;d.ta=a;d.tr=q})}});
   o.D.forEach(d=>{d.th=o.hero.has(d)?1:0;if(d.v==null||reduce()){d.v=d.v1=d.tv;d.h=d.h1=d.th;d.ca=d.a1=d.ta;d.cr=d.r1=d.tr}});if(o.big==null||reduce())o.big=o.b1=o.goal;o.sim=performance.now()+1900;
@@ -5418,8 +5431,8 @@ function orbitRandom(){const o=ORB;if(!o||o.dead||o.busy)return;const L=o.D.filt
    글자가 든 병은 보이는 것만 한 장면에 두어 개씩 만들어 넣는다. 배경 하늘은 따로 깔아 다시 그리지 않는다 */
 const OCW=80,OCH=256,OCN=25,OCR=8;
 /* 실제 병 사진은 병 모양대로 오려서 쓴다. 사진을 읽을 수 없으면(다른 사이트가 막음) 이름을 인쇄한 예시 병 */
-const OPH=new Map();function orCut(w){if(!w.i)return 0;const k=OPH.get(w.id);if(k!==undefined)return k;OPH.set(w.id,0);const u=wPh(w,900),m=new Image();m.crossOrigin='anonymous';m.referrerPolicy='no-referrer';m.decoding='async';
-  m.onload=()=>{const S=bottleShape(m);if(!S)return;const n=S.P.length-1,mx=Math.max(...S.P),H=OCH-16,k=Math.min(H/S.h,(OCW-4)/(mx*2)),c=document.createElement('canvas');c.width=OCW;c.height=OCH;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.beginPath();const y0=(OCH-S.h*k)/2;for(let i=0;i<=n;i++)x.lineTo(OCW/2-S.P[i]*k*.985,y0+i/n*S.h*k);for(let i=n;i>=0;i--)x.lineTo(OCW/2+S.P[i]*k*.985,y0+i/n*S.h*k);x.closePath();x.clip();x.drawImage(S.c,OCW/2-S.cx*k,y0-S.t*k,S.W*k,S.H*k);OPH.set(w.id,c);if(ORB)ORB.fresh(w.id)};m.src=/^https:\/\/drive\.google/.test(u)?thUrl(u,500):u;return 0}
+const OPH=new Map();function orCut(w){if(!w.i)return 0;const k=OPH.get(w.id);if(k!==undefined)return k;OPH.set(w.id,0);const m=new Image();m.crossOrigin='anonymous';m.referrerPolicy='no-referrer';m.decoding='async';
+  m.onload=()=>{const S=bottleShape(m);if(!S)return;const n=S.P.length-1,mx=Math.max(...S.P),H=OCH-16,k=Math.min(H/S.h,(OCW-4)/(mx*2)),c=document.createElement('canvas');c.width=OCW;c.height=OCH;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.beginPath();const y0=(OCH-S.h*k)/2;for(let i=0;i<=n;i++)x.lineTo(OCW/2-S.P[i]*k*.985,y0+i/n*S.h*k);for(let i=n;i>=0;i--)x.lineTo(OCW/2+S.P[i]*k*.985,y0+i/n*S.h*k);x.closePath();x.clip();x.drawImage(S.c,OCW/2-S.cx*k,y0-S.t*k,S.W*k,S.H*k);OPH.set(w.id,c);if(ORB)ORB.fresh(w.id)};m.src=wSrc(w,500);return 0}
 function orbitGL(cv){const g=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,powerPreference:'high-performance'});if(!g)return null;
   const sh=(t,q)=>{const o=g.createShader(t);g.shaderSource(o,q);g.compileShader(o);return o},p=g.createProgram();
   g.attachShader(p,sh(g.VERTEX_SHADER,'attribute vec4 a;attribute vec4 c;attribute float t;uniform vec2 S;varying vec2 u;varying vec4 k;varying float q;varying float y;void main(){u=a.zw;k=c;q=t;y=a.y;gl_Position=vec4(a.x/S.x*2.-1.,1.-a.y/S.y*2.,0.,1.);}'));
