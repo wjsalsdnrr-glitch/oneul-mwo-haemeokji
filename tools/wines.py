@@ -76,7 +76,10 @@ for v in V:
     if re.fullmatch(r'https://www\.bottlebunker\.co\.kr/product\?item_cd=\d{6,14}',bb):w['b']=bb
     elif bb:bad.append(('보틀벙커 주소',n))
     # 사용자가 직접 보내 준 사진(tools/photo.json)이 있으면 그것을 먼저 쓴다
-    if w['id'] in PHOTO:w['i']=PHOTO[w['id']]
+    # 빈 값이면 다른 와인 사진이 들어 있던 것이라 시트의 사진을 쓰지 않는다
+    if w['id'] in PHOTO:
+        w.pop('i',None)
+        if PHOTO[w['id']]:w['i']=PHOTO[w['id']]
     # 비비노 평점(1~5)과 평가한 사람 수. 둘 다 있어야 쓴다
     a,b=v.get('비비노 점수','').strip(),re.sub(r'[,\s명개]','',v.get('비비노 평가 수',''))
     # 뮤즈는 '주의' 칸에 'Vivino 4.1점 (평가 7,978개)'처럼 적는다. 점수로 읽고 주의 문구에서는 뺀다
