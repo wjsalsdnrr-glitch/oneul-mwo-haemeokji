@@ -17,6 +17,9 @@ def load(f):
     if miss:sys.exit(f'멈춤: 시트 첫 줄에 {miss} 칸이 없어요')
     return [v for v in ({c:str(r[h.index(c)]) if c in h and h.index(c)<len(r) else '' for c in COLS+['사진','보틀벙커','비비노 점수','비비노 평가 수']} for r in R[1:]) if v['이름'].strip()]
 V=load(sys.argv[1])
+# 보틀벙커 주소는 두 가지 모양(/products/번호, /product?item_cd=번호)이 섞여 온다. 앱이 읽는 뒤쪽 모양으로 맞춘다
+for v in V:
+    for c in('보틀벙커','출처','가격 주소'):v[c]=re.sub(r'(https?://(?:www\.)?bottlebunker\.co\.kr)/products/(\d+)',r'\1/product?item_cd=\2',v[c])
 SITE=[('kihya.com','키햐'),('dailyshot.co','데일리샷'),('rudawine.com','루다와인'),('bottlebunker','보틀벙커'),('wine21.com','와인21'),('wadossi.com','와도씨')]
 KIND={'소고기':'beef','고기 파스타':'ragu','돼지고기':'pork','해산물':'sea','매운 음식':'spicy','디저트':'sweet'}
 # 클로드가 데일리샷 막대를 직접 재서 확인한 값(2026-12-23). 시트가 미확인이거나 한 곳 값만 있을 때 쓴다
@@ -88,11 +91,13 @@ for v in V:
     # 점수만 있고 평가 수를 모르면 0으로 둔다(앱은 점수만 보여 준다)
     q0=re.search(r'(?:Vivino|비비노)\s*([1-5](?:\.\d)?)\s*점',v['주의'],re.I)
     if q0 and not q and not a and not b:a,b=q0[1],'0'
+    # 점수 칸은 있고 평가 수 칸만 비어 있을 때도 점수는 살린다
+    if a and not b:b='0'
     if re.search('vivino|비비노',v['주의'],re.I) and not a:bad.append(('비비노 문구를 못 읽음',n))
     if re.fullmatch(r'[1-5](\.\d)?',a) and float(a)<=5 and re.fullmatch(r'\d{1,8}',b):w['v']=[float(a),int(b)]
     elif a or b:bad.append(('비비노',n))
     elif w['id'] in VIV:w['v']=VIV[w['id']]
-    w['r']=src;out.append(w);seen[k]=1
+    w['r']=[x for i,x in enumerate(src) if x not in src[:i]];out.append(w);seen[k]=1
     # 알아 둘 말만 남긴다(확인 과정 메모는 뺀다)
     m=[x.strip() for x in re.split(r'(?<=[^\d])[.;]\s*',v['주의']) if x.strip() and not re.search(r'(?i)vivino|비비노|확인|숫자|품절|표기|제시|그림|판매처|재고|가격대|대체|부족분|과 다름|와 다름',x)]
     if k in NOTE:w['m']=NOTE[k]
