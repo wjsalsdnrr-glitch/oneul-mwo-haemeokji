@@ -7,13 +7,15 @@ BAR=os.path.join(os.path.dirname(os.path.abspath(__file__)),'taste.json')
 BAR=json.load(open(BAR,encoding='utf-8')) if os.path.exists(BAR) else {}
 PHOTO=os.path.join(os.path.dirname(os.path.abspath(__file__)),'photo.json')
 PHOTO=json.load(open(PHOTO,encoding='utf-8')) if os.path.exists(PHOTO) else {}
+VIV=os.path.join(os.path.dirname(os.path.abspath(__file__)),'vivino.json')
+VIV=json.load(open(VIV,encoding='utf-8')) if os.path.exists(VIV) else {}
 def load(f):
     J=json.load(open(f,encoding='utf-8'))
     if isinstance(J,list) and J and isinstance(J[0],dict):return J
     R=J['values'] if isinstance(J,dict) else J
     h=[str(x).strip() for x in R[0]];miss=[c for c in COLS if c not in h]
     if miss:sys.exit(f'멈춤: 시트 첫 줄에 {miss} 칸이 없어요')
-    return [v for v in ({c:str(r[h.index(c)]) if c in h and h.index(c)<len(r) else '' for c in COLS+['사진','보틀벙커']} for r in R[1:]) if v['이름'].strip()]
+    return [v for v in ({c:str(r[h.index(c)]) if c in h and h.index(c)<len(r) else '' for c in COLS+['사진','보틀벙커','비비노 점수','비비노 평가 수']} for r in R[1:]) if v['이름'].strip()]
 V=load(sys.argv[1])
 SITE=[('kihya.com','키햐'),('dailyshot.co','데일리샷'),('rudawine.com','루다와인'),('bottlebunker','보틀벙커'),('wine21.com','와인21'),('wadossi.com','와도씨')]
 KIND={'소고기':'beef','고기 파스타':'ragu','돼지고기':'pork','해산물':'sea','매운 음식':'spicy','디저트':'sweet'}
@@ -73,6 +75,11 @@ for v in V:
     elif bb:bad.append(('보틀벙커 주소',n))
     # 사용자가 직접 보내 준 사진(tools/photo.json)이 있으면 그것을 먼저 쓴다
     if w['id'] in PHOTO:w['i']=PHOTO[w['id']]
+    # 비비노 평점(1~5)과 평가한 사람 수. 둘 다 있어야 쓴다
+    a,b=v.get('비비노 점수','').strip(),re.sub(r'[,\s명개]','',v.get('비비노 평가 수',''))
+    if re.fullmatch(r'[1-5](\.\d)?',a) and float(a)<=5 and re.fullmatch(r'[1-9]\d{0,7}',b):w['v']=[float(a),int(b)]
+    elif a or b:bad.append(('비비노',n))
+    elif w['id'] in VIV:w['v']=VIV[w['id']]
     w['r']=src;out.append(w);seen[k]=1
     # 알아 둘 말만 남긴다(확인 과정 메모는 뺀다)
     m=[x.strip() for x in re.split(r'(?<=[^\d])[.;]\s*',v['주의']) if x.strip() and not re.search(r'확인|숫자|품절|표기|제시|그림|판매처|재고|가격대|대체|부족분|과 다름|와 다름',x)]
@@ -86,8 +93,11 @@ def grape(w):
     return re.split(r'[,(/]',n(w['g']))[0].strip() or next((x for x in NM if x in n(w['n'])),'')
 # 단 와인과 달지 않은 와인은 서로의 점수로 짐작하지 않는다
 sweet=lambda w:bool(re.search('모스카토|브라케토|스위트|드미|아마빌레|달콤|달달',' '.join([w['n'],w['g'],w.get('t',''),w.get('e','')])))
+# 포트·소테른·아이스와인 같은 디저트 와인은 보통 와인 점수로 짐작하면 크게 틀린다. 아예 짐작하지 않는다
+dessert=lambda w:bool(re.search(r'포트(?!리스)|LBV|소테른|아이스 ?와인|에센치아|아쑤|귀부|스위트|레이트 ?하베스트|셰리|마데이라|빈 ?산토',w['n']+' '+w['g'])) or w['g'].startswith('캠벨')
 def guess(w,i):
-    A=[o for o in out if o['y']==w['y'] and sweet(o)==sweet(w) and o.get('p') and o['p'][i] is not None]
+    if dessert(w):return None
+    A=[o for o in out if o['y']==w['y'] and sweet(o)==sweet(w) and not dessert(o) and o.get('p') and o['p'][i] is not None]
     G=[mid(o['p'][i]) for o in A if grape(w) and grape(o)==grape(w)]
     if len(G)<3:G=[mid(o['p'][i]) for o in A]
     if len(G)<3:return None
@@ -127,4 +137,4 @@ try:old=len(json.load(open(sys.argv[2],encoding='utf-8'))['w'])
 except Exception:pass
 if len(out)<max(1,old*.9):sys.exit(f'멈춤: 와인이 {old}종에서 {len(out)}종으로 줄었어요. 시트를 확인해 주세요')
 json.dump({'d':max(w['d'] for w in out),'D':[[d[0],d[1],d[2],d[9]] for d in D],'w':out},open(sys.argv[2],'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
-print(len(out),'종, 뺀 것',bad,'점수',sum('p' in w for w in out),'요리 없음',[w['n'] for w in out if 'c' not in w][:30],'사진',sum('i' in w for w in out),'가격 출처 없음',sum('s' not in w for w in out),'메모',[(w['n'],w['m']) for w in out if 'm' in w][:12])
+print(len(out),'종, 뺀 것',bad,'점수',sum('p' in w for w in out),'요리 없음',[w['n'] for w in out if 'c' not in w][:30],'사진',sum('i' in w for w in out),'비비노',sum('v' in w for w in out),'가격 출처 없음',sum('s' not in w for w in out),'메모',[(w['n'],w['m']) for w in out if 'm' in w][:12])
