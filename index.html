@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-24-0010';
+  const POLL_MS = 15000, BUILD = '2026-12-24-0020';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -5397,7 +5397,7 @@ function bottleFind(m){const mw=m.naturalWidth||m.width,mh=m.naturalHeight||m.he
   /* 어깨가 몸통보다 넓거나 바닥이 더 넓으면 옅은 병의 옆선을 놓친 것이라 오리지 않는다 */
   const top=Math.max(...md.slice(0,Math.floor(h*.29)));
   /* 아래로 갈수록 살짝 좁아지는 병: 몸통에서 바닥까지 곧게 이어 계단이 생기지 않게 한다 */
-  const tp=bm>=bw*.86&&bm<bw*.985,i0=Math.floor(h*.42);if(tp)for(let i=i0;i<h*.975;i++){const l=bw+(bm-bw)*Math.min(1,(i-i0)/(h*.95-i0));md[i]=Math.max(l,Math.min(md[i],l*1.012))}
+  const i0=Math.floor(h*.42),tp=bm>=bw*.86&&bm<bw*.985&&md[i0]>bw*.96;if(tp)for(let i=i0;i<h*.975;i++){const l=bw+(bm-bw)*Math.min(1,(i-i0)/(h*.95-i0));md[i]=Math.max(l,Math.min(md[i],l*1.012))}
   let mxv=0;for(let i=Math.floor(h*.3);i<(tp?i0:h*.93);i++){md[i]=Math.min(md[i],bw*1.03);mxv=Math.max(mxv,md[i]);md[i]=mxv}
   const n=110,P=[];for(let i=0;i<=n;i++){const y=(h-1)*i/n,j=Math.floor(y),f=y-j;P.push(md[j]*(1-f)+(md[Math.min(h-1,j+1)])*f)}
   const mx=Math.max(...P)/h;/* 목이 몸통만큼 넓으면 병 하나가 아니다(선물 상자가 같이 찍힌 사진) */if(Math.max(P[6],P[14],P[20])/h>mx*.72||mx<.07||mx>.36||top>bw*1.08||P[n-2]>bw*1.06||P.some((v,i)=>i>2&&i<n-1&&v<h*.02))return null;return {c,cx,t,h,P,W,H}}
