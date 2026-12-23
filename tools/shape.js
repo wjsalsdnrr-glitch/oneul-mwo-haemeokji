@@ -19,6 +19,8 @@ function bottleFind(m){const mw=m.naturalWidth||m.width,mh=m.naturalHeight||m.he
   let h=md.length;const body=md.slice(Math.floor(h*.5),Math.floor(h*.92)).sort((a,b)=>a-b),bw=body[Math.floor(body.length*.8)]||0;while(h>40&&md[h-1]<bw*.5)h--;md.length=h;
   /* 옅은 색 목은 흰 바탕에 묻혀 끊긴다. 너무 가는 줄은 위아래에서 제대로 잡힌 목 폭으로 메운다 */
   for(let i=Math.floor(h*.015),pw=0;i<h*.6;i++){if(md[i]>=bw*.26){pw=md[i];continue}let j=i;while(j<h*.6&&md[j]<bw*.26)j++;const nx=md[Math.min(j,h-1)],v=pw?Math.min(pw,nx,bw*.45):Math.min(nx,bw*.34);for(;i<j;i++)md[i]=v;i--}
+  /* 어깨가 몸통보다 넓거나 바닥이 더 넓으면 옅은 병의 옆선을 놓친 것이라 오리지 않는다 */
+  const top=Math.max(...md.slice(0,Math.floor(h*.29)));
   let mxv=0;for(let i=Math.floor(h*.3);i<h*.93;i++){md[i]=Math.min(md[i],bw*1.03);mxv=Math.max(mxv,md[i]);md[i]=mxv}
   const n=110,P=[];for(let i=0;i<=n;i++){const y=(h-1)*i/n,j=Math.floor(y),f=y-j;P.push(md[j]*(1-f)+(md[Math.min(h-1,j+1)])*f)}
-  const mx=Math.max(...P)/h;window._w='비율 '+[mx.toFixed(3),(Math.max(P[6],P[14],P[20])/h/mx).toFixed(2),h,W,H,cx,x0,x1,clear?1:0,bg.join('/'),P.filter((_,i)=>i%11==0).map(v=>v|0).join(' ')];/* 목이 몸통만큼 넓으면 병 하나가 아니다(선물 상자가 같이 찍힌 사진) */if(Math.max(P[6],P[14],P[20])/h>mx*.72||mx<.07||mx>.36||P.some((v,i)=>i>2&&i<n-1&&v<h*.02))return null;return {c,cx,t,h,P,W,H}}
+  const mx=Math.max(...P)/h;window._w='비율 '+[mx.toFixed(3),(Math.max(P[6],P[14],P[20])/h/mx).toFixed(2),h,W,H,cx,x0,x1,clear?1:0,bg.join('/'),P.filter((_,i)=>i%11==0).map(v=>v|0).join(' ')];/* 목이 몸통만큼 넓으면 병 하나가 아니다(선물 상자가 같이 찍힌 사진) */if(Math.max(P[6],P[14],P[20])/h>mx*.72||mx<.07||mx>.36||top>bw*1.08||P[n-2]>bw*1.06||P.some((v,i)=>i>2&&i<n-1&&v<h*.02))return null;return {c,cx,t,h,P,W,H}}

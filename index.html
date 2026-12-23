@@ -5375,9 +5375,11 @@ function bottleFind(m){const mw=m.naturalWidth||m.width,mh=m.naturalHeight||m.he
   let h=md.length;const body=md.slice(Math.floor(h*.5),Math.floor(h*.92)).sort((a,b)=>a-b),bw=body[Math.floor(body.length*.8)]||0;while(h>40&&md[h-1]<bw*.5)h--;md.length=h;
   /* 옅은 색 목은 흰 바탕에 묻혀 끊긴다. 너무 가는 줄은 위아래에서 제대로 잡힌 목 폭으로 메운다 */
   for(let i=Math.floor(h*.015),pw=0;i<h*.6;i++){if(md[i]>=bw*.26){pw=md[i];continue}let j=i;while(j<h*.6&&md[j]<bw*.26)j++;const nx=md[Math.min(j,h-1)],v=pw?Math.min(pw,nx,bw*.45):Math.min(nx,bw*.34);for(;i<j;i++)md[i]=v;i--}
+  /* 어깨가 몸통보다 넓거나 바닥이 더 넓으면 옅은 병의 옆선을 놓친 것이라 오리지 않는다 */
+  const top=Math.max(...md.slice(0,Math.floor(h*.29)));
   let mxv=0;for(let i=Math.floor(h*.3);i<h*.93;i++){md[i]=Math.min(md[i],bw*1.03);mxv=Math.max(mxv,md[i]);md[i]=mxv}
   const n=110,P=[];for(let i=0;i<=n;i++){const y=(h-1)*i/n,j=Math.floor(y),f=y-j;P.push(md[j]*(1-f)+(md[Math.min(h-1,j+1)])*f)}
-  const mx=Math.max(...P)/h;/* 목이 몸통만큼 넓으면 병 하나가 아니다(선물 상자가 같이 찍힌 사진) */if(Math.max(P[6],P[14],P[20])/h>mx*.72||mx<.07||mx>.36||P.some((v,i)=>i>2&&i<n-1&&v<h*.02))return null;return {c,cx,t,h,P,W,H}}
+  const mx=Math.max(...P)/h;/* 목이 몸통만큼 넓으면 병 하나가 아니다(선물 상자가 같이 찍힌 사진) */if(Math.max(P[6],P[14],P[20])/h>mx*.72||mx<.07||mx>.36||top>bw*1.08||P[n-2]>bw*1.06||P.some((v,i)=>i>2&&i<n-1&&v<h*.02))return null;return {c,cx,t,h,P,W,H}}
 function bottle3d(b,m){const S=bottleShape(m);if(!S)return false;const cv=document.createElement('canvas');const g=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true});if(!g)return false;const tag=b.classList.contains('ex');b.innerHTML='';b.appendChild(cv);if(tag){const i=document.createElement('i');i.textContent='예시';b.appendChild(i)}
   const V=[],I=[],M=72,n=S.P.length-1,rows=[[0,0]];S.P.forEach((v,i)=>rows.push([i/n,v]));rows.push([1,0]);
   rows.forEach(([v,rad],k)=>{const p=Math.max(0,k-1),i=Math.min(n,p),a=S.P[Math.max(0,i-1)],c=S.P[Math.min(n,i+1)],ny=k===0?1:k===rows.length-1?-1:(c-a)/(S.h*2/n),r=rad/S.h;for(let j=0;j<=M;j++){const t=-Math.PI+j/M*2*Math.PI,lim=Math.PI/2-.16,tc=t>lim?lim:t<-lim?-lim:t,u=(S.cx+Math.sin(tc)*S.P[i]*.985*(rad?1:.4))/S.W,l=Math.hypot(1,ny),flat=k===0||k===rows.length-1;V.push(Math.sin(t)*r,.5-v,Math.cos(t)*r,flat?0:Math.sin(t)/l,flat?ny:ny/l,flat?0:Math.cos(t)/l,u,(S.t+Math.min(.997,Math.max(.003,v))*(S.h-1))/S.H)}});
