@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-23-1130';
+  const POLL_MS = 15000, BUILD = '2026-12-23-1200';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -52,7 +52,23 @@
   /* 저장된 열쇠가 아직 맞는지 화면이 다 내려오기 전에 먼저 묻는다. 답은 첫 difyStatus 호출이 그대로 쓴다 */
   window.__keyCheck = getFKey() ? run('difyStatus') : null;
   if (window.__keyCheck) window.__keyCheck.catch(() => {});
-  window.BUILD = BUILD; /* 피클 2026-12-17: 두 번째 스크립트의 setSync()·dbg가 BUILD를 읽을 수 있게 전역으로 노출 */
+  window.BUILD = BUILD;
+  /* 새 버전 확인 (2026-12-23): 폰이 예전 화면을 저장해 두고 쓰는 일이 잦아서, 열 때와 돌아올 때 새 판이 있는지 보고 바꾼다.
+     무언가 쓰거나 보고 있으면 멋대로 바꾸지 않고 버튼을 보여 준다 */
+  (function () {
+    const T0 = Date.now(); let at = 0;
+    const go = b => { const u = new URL(location.href); u.searchParams.set('v', b); location.replace(u.href); };
+    const busy = () => { const a = document.activeElement, rp = document.getElementById('rp'); return !!((a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || (rp && !rp.hidden) || document.querySelector('.ov.on,.ssw.on,.chatw.on,#cook:not([hidden]),.dicew.on')); };
+    const bar = b => { if (document.getElementById('newv')) return; const e = document.createElement('button'); e.id = 'newv'; e.type = 'button'; e.textContent = '새 버전이 나왔어요. 눌러서 바꾸기'; e.onclick = () => go(b); document.body.appendChild(e); };
+    const check = back => { if (document.hidden || Date.now() - at < 60000) return; at = Date.now();
+      fetch('version.json?t=' + at, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
+        const b = j && String(j.b || ''); if (!/^\d{4}(-\d\d){2}-\d{4}$/.test(b) || b <= BUILD) return;
+        let tried = ''; try { tried = sessionStorage.getItem('omh_upd') || ''; } catch (e) {}
+        if (tried !== b && (Date.now() - T0 < 6000 || back) && !busy()) { try { sessionStorage.setItem('omh_upd', b); } catch (e) { return bar(b); } go(b); } else bar(b);
+      }).catch(() => {}); };
+    window.__verCheck = check;
+    check(); document.addEventListener('visibilitychange', () => { if (!document.hidden) check(true); }); window.addEventListener('pageshow', e => { if (e.persisted) check(true); }); setInterval(check, 600000);
+  })(); /* 피클 2026-12-17: 두 번째 스크립트의 setSync()·dbg가 BUILD를 읽을 수 있게 전역으로 노출 */
   const clone = o => (o === undefined ? undefined : JSON.parse(JSON.stringify(o)));
   const later = f => Promise.resolve().then(f);
   const toB64 = b => new Promise((ok, no) => {
@@ -1956,10 +1972,10 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
 .wtx{flex:1;min-width:0;display:block}.wtx>b{display:block;font-size:16.5px;font-weight:700;line-height:1.35;letter-spacing:-.02em;word-break:keep-all}
 .wtx>small{display:block;margin-top:2px;font-size:13px;color:var(--mute);word-break:keep-all}
 .wpr{display:block;margin-top:4px;font-size:15px}.wpr b{font-weight:700}.wpr s{margin-left:4px;font-size:13px;color:var(--mute)}
-.wst{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:10px 0 0}
+.wst{display:grid;gap:6px;margin:10px 0 0}
 .wst div{display:flex;align-items:center;gap:6px;min-width:0}.wst dt{flex:none;font-size:13px;color:var(--mute)}
-.wst dd{display:flex;align-items:center;gap:3px;margin:0;font-size:13px;white-space:nowrap}.wst dd b{margin-left:3px;font-weight:700}.wst dd.un{color:var(--mute)}
-.wst i{width:7px;height:7px;border-radius:50%;background:#eaddd0}.wst i.on{background:#a93f3f}.wst i.half{background:linear-gradient(90deg,#a93f3f 50%,#eaddd0 50%)}
+.wst dd{display:flex;align-items:center;gap:3px;margin:0;font-size:13px;white-space:nowrap}.wst dd b{margin-left:6px;font-weight:700}.wst dd.un{color:var(--mute)}
+.wst i{width:9px;height:9px;border-radius:50%;background:#eaddd0}.wst i.on{background:#a93f3f}.wst i.half{background:linear-gradient(90deg,#a93f3f 50%,#eaddd0 50%)}
 .wmore{padding:2px 16px 16px}.wmore p{margin:10px 0 0;font-size:14px;line-height:1.5;color:var(--mute);word-break:keep-all}
 .wmore h3{margin:16px 0 8px;font-size:14px;font-weight:700}
 .wnt{margin:0;padding:12px 14px;border-radius:14px;background:var(--soft)}.wnt div{display:flex;gap:10px;font-size:14.5px;line-height:1.5}.wnt div+div{margin-top:4px}.wnt dt{flex:none;width:32px;color:var(--mute)}.wnt dd{margin:0;word-break:keep-all}
@@ -1980,9 +1996,10 @@ details.aioff>summary small{font-weight:600;color:var(--mute);font-size:12.5px}
 .wall,.wempty button{display:block;width:100%;min-height:50px;margin:12px 0 0;border:0;border-radius:14px;background:#f6ebdf;color:#4a382c;font-family:inherit;font-size:15px;font-weight:700}
 .wempty{padding:36px 16px;text-align:center;border-radius:20px;background:var(--surface)}.wempty p{margin:0;font-size:15.5px;color:var(--mute)}
 .wskel i{display:block;height:148px;margin:0 0 12px;border-radius:20px;background:var(--soft);animation:wsk 1.2s ease-in-out infinite alternate}@keyframes wsk{to{opacity:.55}}
-@media (max-width:360px){.wtop,.wmini{gap:12px;padding:14px 12px}.wst{grid-template-columns:1fr}.wsort{gap:6px}.wsort button{padding:0 11px}.tl{font-size:11px;letter-spacing:-.03em}}
+@media (max-width:360px){.wtop,.wmini{gap:12px;padding:14px 12px}.wsort{gap:6px}.wsort button{padding:0 11px}.tl{font-size:11px;letter-spacing:-.03em}}
 @media (prefers-reduced-motion:reduce){.wskel i{animation:none}}
 </style>
+<style id="newv-20261223">#newv{position:fixed;left:50%;bottom:calc(96px + var(--sb,0px));transform:translateX(-50%);z-index:70;min-height:48px;max-width:calc(100vw - 32px);padding:0 20px;border:0;border-radius:999px;background:#4a2e22;color:#fff;font-family:inherit;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 8px 24px rgba(60,30,20,.28)}</style>
 <style id="feat-20261222">.qrow{display:flex;gap:8px;margin:12px 0}.qrow button,.saybtn{flex:1;min-height:44px;border:0;border-radius:14px;background:#f6ebdf;color:#4a382c;font:600 14px/1.2 inherit;font-family:inherit;white-space:nowrap;transition:background-color .2s,transform .12s}.qrow button[aria-pressed=true],.saybtn[aria-pressed=true]{background:#c2533a;color:#fff}.qrow button:active,.saybtn:active{transform:scale(.97)}.saybtn{display:block;width:calc(100% - 40px);margin:12px 20px}.lastmemo{margin:10px 0;padding:10px 12px;border-radius:12px;background:#f9f1e7;font-size:13.5px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}.meas{margin:10px 2px 0;font-size:12px;color:#8a7568;word-break:keep-all}.wqsec ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.wqsec li{display:flex;gap:6px}.wqsec button{min-height:44px;border:0;border-radius:14px;background:#fff;padding:0 14px;font-family:inherit;font-size:15px;font-weight:600}.wqsec li button:first-child{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wqsec .x{font-size:13px;font-weight:500;color:#8a7568}.shopby{margin:10px 0}</style>
 <style id="kind-20261222">.irow .sub .kd{color:#8a5a3c}.irow .sub .kd.r{font-weight:700}.shtx small.shkd{display:block;color:#8a5a3c;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}.pcta [data-act="buy"]{white-space:nowrap}</style>
 </head>
@@ -5133,9 +5150,16 @@ const QL=(k,on)=>k==='wq'?(on?'해먹을 것에 담음<small>누르면 빼요</s
 /* 와인 (2026-12-23). 자료는 wines.json 하나이고, 와인 탭과 레시피 추천이 같이 쓴다.
    뮤즈가 시트 '와인' 탭을 채우면 work/wines.py로 wines.json을 다시 만든다. 처음 쓸 때 한 번만 받아 온다 */
 let WINES=null,WP=null,WERR=false,WDAY='';
-const wineLoad=()=>WINES?Promise.resolve(WINES):WP||(WERR=false,WP=fetch('wines.json?v=2026-12-23-1130').then(r=>{if(!r.ok)throw new Error('wines '+r.status);return r.json()}).then(j=>{WDAY=j.d;return WINES=j.w}).catch(e=>{WP=null;WERR=true;throw e}));
+let WAT=0;
+/* 뮤즈가 더 넣은 와인이 바로 보이게, 10분이 지나면 조용히 다시 받아 온다 */
+const wineLoad=()=>WINES&&Date.now()-WAT<6e5?Promise.resolve(WINES):WP||(WERR=false,WP=fetch('wines.json?t='+Math.floor(Date.now()/3e5),{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('wines '+r.status);return r.json()}).then(j=>{WDAY=j.d;WAT=Date.now();WP=null;return WINES=j.w}).catch(e=>{WP=null;if(WINES){WAT=Date.now();return WINES}WERR=true;throw e}));
 const WINE_AX=['단맛','산미','타닌','바디'];
-const WINE_K={beef:['소고기','타닌이 있는 레드와인은 기름진 소고기와 잘 어울려요.'],ragu:['고기 파스타','산미가 고기 소스의 느끼함을 덜어 줘요.'],pork:['돼지고기','너무 무겁지 않은 와인이 돼지고기와 균형이 맞아요.'],sea:['해산물','달지 않고 산뜻한 와인이 해산물과 잘 어울려요.'],spicy:['매운 음식','타닌이 약한 와인이 매운맛과 덜 부딪혀요.'],sweet:['디저트','디저트만큼 달콤한 와인을 곁들이면 신맛이 튀지 않아요.']};
+const WINE_K={beef:['소고기','타닌이 있는 레드와인은 기름진 소고기와 잘 어울려요.'],ragu:['고기 파스타','산미가 고기 소스의 느끼함을 덜어 줘요.'],pork:['돼지고기','너무 무겁지 않은 와인이 돼지고기와 균형이 맞아요.'],sea:['해산물','달지 않고 산뜻한 와인이 해산물과 잘 어울려요.'],spicy:['매운 음식','타닌이 약한 와인이 매운맛과 덜 부딪혀요.'],sweet:['디저트','디저트만큼 달콤한 와인을 곁들이면 신맛이 튀지 않아요.'],
+  chick:['닭고기','타닌이 약한 레드나 달지 않은 화이트가 담백한 닭고기와 잘 맞아요.',(w,p)=>p[0]<=2&&(w.y==='화이트'||w.y==='레드'&&p[2]<=3&&p[3]<=3)],
+  veg:['채소·두부·계란','산뜻하고 달지 않은 와인이 담백한 맛을 살려 줘요.',(w,p)=>p[0]<=2&&p[1]>=3&&w.y!=='레드'],
+  etc:['밥·면·빵','무겁지 않고 산뜻한 와인은 여러 맛과 두루 어울려요.',(w,p)=>p[0]<=2&&p[3]<=3&&w.y!=='레드']};
+/* 시트에 적힌 어울리는 요리, 또는(닭고기·채소·밥처럼 시트에 없는 것은) 확인된 맛 점수로 고른다 */
+const wineHas=(w,k)=>{const t=WINE_K[k][2];if(!t)return (w.k||[]).includes(k);const p=w.p&&w.p.map(wv);return !!p&&p.every(x=>x!=null)&&t(w,p)};
 const wv=v=>v==null?null:Array.isArray(v)?(v[0]+v[1])/2:v;
 /* 요리 성격. 와인이 안 어울리는 요리에는 붙이지 않는다(빈 글자) */
 const wineKind=r=>{const n=String(r&&r.n||'').replace(/\s/g,'');if(!n||r.hidden)return '';const I=[...(r.need||[]),...(r.base||[])].join(' ');
@@ -5151,41 +5175,55 @@ const wineKind=r=>{const n=String(r&&r.n||'').replace(/\s/g,'');if(!n||r.hidden)
   if(/부르기뇽|비프웰링턴|채끝스테이크/.test(n)&&!/갈비/.test(n))return 'beef';
   if(/스테이크/.test(n)&&!other.test(n)&&!/함박|햄버그|돈테키|목살|돼지|크림(?!스테이크$)/.test(n))return /소고기|채끝|안심|등심|부채살|립아이|토마호크|티본/.test(I)&&!/돼지|닭/.test(I)?'beef':'';
   return ''};
-const WFIT={beef:p=>p[0]<=2&&p[2]>=3,ragu:p=>p[0]<=2&&p[1]>=3,pork:p=>p[0]<=2,sea:p=>p[0]<=2,spicy:p=>p[2]<=3,sweet:p=>p[0]>=3};
+/* 모든 레시피에 추천이 나오도록, 위에서 못 정한 요리는 주재료로 나눈다 */
+const wineKindAll=r=>{const s=wineKind(r);if(s)return s;if(!r||r.hidden)return '';const n=String(r.n||'').replace(/\s/g,''),N=(r.need||[]).join(' ').replace(/새우젓|참치\s*액젓?|굴\s*소스|멸치\s*(액젓|육수|다시)|(닭|치킨|소고기|돼지|사골|해물|조개|황태)\s*(육수|스톡|파우더|다시다|맛\s*다시|분말|엑기스)|다시다/g,''),t=re=>re.test(n),g=re=>re.test(n)||re.test(N);
+  if(t(/맛탕|모찌|도라야|브라우니|티라미수|휘낭시에|피낭시에|마들렌|포레누아|쇼콜라|초콜릿|커스터드|멜론빵|소보로빵|크루아상|인절미|빙수|유빙|캐러멜|카라멜|브륄레|브릴레|무스케이크|프렌치토스트|허니브레드|황과|판나코타|젤라또|셔벗|소르베|수정과|식혜|단호박라떼|붕어빵|츄로스|바나나튀김|바나나빵|파운드|아포가토|아인슈페너|로쿰|마시멜로|쿨리치|바움쿠헨|에클레어|슈크림/)&&!t(/고기|새우|치킨|닭|파스타|어니언|양파|샐러드|햄|잠봉|연어|베이컨|밥|식사/)||t(/케이크|쿠키|스무디|라떼|음료|주스|에이드|셰이크|쉐이크|푸딩|젤리|잼$|청$|빙수|요거트|초코|말차|호떡|마카롱|도넛|도너츠|타르트|크림빵|단팥|시나몬|와플|팬케이크|핫케이크|크로플|츄러스|약과|강정|탕후루|양갱|달고나|아이스|사고$|스콘|머핀|모카|커피|밀크티|카스테라|파르페|화채|맛탕/)&&!t(/김치|치킨|고기|새우|참치|감자|햄|소시지|소세지|마늘|피자|샐러드|닭|스시|드레싱|딥|소스|목살|삼겹|두부|떡강정|어묵|파스타/))return 'sweet';
+  if(t(/매운|매콤|얼큰|불닭|김치|고추장|닭볶음탕|닭도리탕|육개장|짬뽕|마라|낙지볶음|제육|비빔|순두부찌개|부대찌개|청양|칠리|커리|카레|탄탄/)||t(/떡볶이/)&&!t(/궁중|간장|짜장|크림/)||/고추장/.test(N))return 'spicy';
+  if(g(/새우|연어|관자|가리비|조개|바지락|홍합|문어|오징어|낙지|쭈꾸미|주꾸미|굴(?!소스)|게살|꽃게|대게|랍스터|가자미|대구살|광어|농어|도미|전복|명란|참치|고등어|갈치|삼치|참돔|볼락|도루묵|민어|우럭|굴비|참조기|조기(?:조림|구이|찜|매운탕)|동태|명태|코다리|황태|북어|멸치볶음|장어|아귀|회덮밥|초밥|스시|어묵|해물|해산물|생선|날치알|꼬막|골뱅이|미역/)&&!t(/소고기|돼지|삼겹|닭|치킨/))return 'sea';
+  if(t(/소고기|쇠고기|한우|차돌|육회|스테이크|우삼겹|사태|양지|소갈비|갈비찜|갈비탕|불고기|규동|비프|함박|햄버그|부르기뇽|송아지|양갈비|양고기|볼로네제|LA갈비|찜갈비|꼬리찜|꼬리곰탕|채끝|앙트레코트|징기스칸|스지/i)&&!t(/돼지|닭|두부|목살/)||/소고기|차돌박이|우삼겹/.test(N)&&!t(/돼지|닭/))return 'beef';
+  if(t(/돈까스|돈가스|돈카츠|가츠동|카츠동/)||g(/돼지|삼겹|목살|수육|보쌈|족발|돈까스|돈가스|돈카츠|돈테키|항정|등갈비|대패|베이컨|소시지|소세지|스팸|햄(?!버거)|제육|순대|차슈/)&&!t(/닭|치킨|두부|계란/))return 'pork';
+  if(g(/닭|치킨|오리|칠면조/))return 'chick';
+  if(g(/두부|계란|달걀|버섯|가지|애호박|호박|감자|고구마|브로콜리|양배추|시금치|콩나물|숙주|샐러드|나물|배추|상추|오이|당근|토마토|아보카도|치즈/)&&!t(/밥|면|국수|파스타|빵|토스트|라면|우동|김밥|만두|피자|샌드/))return 'veg';
+  return 'etc'};
+const WFIT={beef:p=>p[0]<=2&&p[2]>=3,ragu:p=>p[0]<=2&&p[1]>=3,pork:p=>p[0]<=2,sea:p=>p[0]<=2,spicy:p=>p[2]<=3,sweet:p=>p[0]>=3,chick:()=>true,veg:()=>true,etc:()=>true};
 const wHash=t=>{let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h};
 /* 그 요리에 맞는 것 중 맛 점수가 확인된 것 먼저, 5만원 이하 먼저. 요리마다 조금씩 다른 와인이 나온다 */
-function winesFor(r,k,n){const rank=w=>{const p=w.p&&w.p.map(wv);if(p&&p.every(x=>x!=null)){if(!WFIT[k](p))return 9;return w.w&&w.w<=50000?0:1}if(p&&p.some((x,i)=>x!=null&&!WFIT[k](p.map((y,j)=>y!=null?y:k==='sweet'&&j===0?5:j===2&&k==='spicy'?1:j===0?1:3))))return 9;return w.w&&w.w<=50000?2:3};
-  return WINES.filter(w=>(w.k||[]).includes(k)).map(w=>[rank(w),wHash(w.id+r.n),w]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,n).map(x=>x[2])}
-const wonF=n=>n.toLocaleString('ko-KR')+'원';
+function winesFor(r,k,n){const rank=w=>{const p=w.p&&w.p.map(wv);if(p&&p.every(x=>x!=null)){if(!WFIT[k](p))return 9;return wLo(w)<=50000?0:1}if(p&&p.some((x,i)=>x!=null&&!WFIT[k](p.map((y,j)=>y!=null?y:k==='sweet'&&j===0?5:j===2&&k==='spicy'?1:j===0?1:3))))return 9;return wLo(w)<=50000?2:3};
+  return WINES.filter(w=>wineHas(w,k)).map(w=>[rank(w),wHash(w.id+r.n),w]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,n).map(x=>x[2])}
+/* 값은 사이트마다 달라서 가격대로만 보여 준다: 확인한 값이 들어가는 구간(여러 곳이면 가장 싼 곳~비싼 곳) */
+const wLo=w=>Array.isArray(w.w)?w.w[0]:w.w||1e9,WBE=[0,1,2,3,5,7,10,15,20,30,50,100];
+const wBand=w=>{if(!w.w)return '';const [a,b]=(Array.isArray(w.w)?w.w:[w.w,w.w]).map(x=>x/1e4),lo=WBE.filter(e=>e<=a).pop(),hi=WBE.find(e=>e>b);return hi==null?(lo>=100?'100만원 이상':lo+'만원 이상'):lo===0?hi+'만원 이하':hi===lo+1?lo+'만원대':lo+'~'+hi+'만원대'};
 const WCOL={레드:['#6b1f33','#4a2140','#7a2a2a','#8c2f3c','#5c1a26'],화이트:['#c9b458','#b9a94e','#8d9a4f'],로제:['#e09a92','#d9837f'],스파클링:['#3f5a3c','#55683a','#2f4a45']};
 const bottleSVG=w=>{const L=WCOL[w.y]||WCOL.레드,c=L[parseInt(w.id.slice(0,4),16)%L.length],sp=w.y==='스파클링';return `<svg class="wbt" viewBox="0 0 40 112" aria-hidden="true"><path d="M15 3h10v29c0 7 9 10 9 21v50a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V53c0-11 9-14 9-21z" fill="${c}"/><path d="M14.5 3h11v${sp?27:17}h-11z" fill="${sp?'#d8b25a':'#2f2420'}"/><path d="M6 62h28v28H6z" fill="#fbf3e8"/><path d="M12 71h16M15 78h10" stroke="${c}" stroke-width="2" stroke-linecap="round"/><path d="M11 50v48" stroke="#fff" stroke-opacity=".22" stroke-width="2.5" stroke-linecap="round"/></svg>`};
+/* 점수를 말로 풀어 쓴다. 3.5나 3~4는 두 말을 이어 쓴다 */
+const WWORD=[['달지 않음','달지 않음','살짝 단맛','적당히 달콤','달콤함','아주 달콤함'],['없음','아주 약함','약함','보통','강함','아주 강함'],['없음','아주 약함','약함','보통','강함','아주 강함'],['아주 가벼움','아주 가벼움','가벼움','보통','묵직함','아주 묵직함']];
 const wineStars=w=>w.p?`<dl class="wst">${WINE_AX.map((l,i)=>{const v=w.p[i];if(v==null)return `<div><dt>${l}</dt><dd class="un">미확인</dd></div>`;
-  const [a,b]=Array.isArray(v)?v:[v,v],t=a===b?a:a+'~'+b;return `<div><dt>${l}</dt><dd role="img" aria-label="5점 중 ${t}점">${[1,2,3,4,5].map(i=>`<i class="${i<=a?'on':i<=b||i-.5<=a?'half':''}"></i>`).join('')}<b class="num">${t}</b></dd></div>`}).join('')}</dl>`:'<span class="wun">맛 점수 미확인</span>';
-const winePrice=w=>w.w?`<span class="wpr"><b class="num">${wonF(w.w)}</b>${w.l?` <s class="num">${wonF(w.l)}</s>`:''}</span>`:'';
-function winePickHTML(r){const k=wineKind(r);if(!k)return '';
+  const [a,b]=Array.isArray(v)?v:[v,v],x=WWORD[i][Math.floor(a)],y=WWORD[i][Math.ceil(b)],t=x===y?x:x.replace('함','')+'~'+y;return `<div><dt>${l}</dt><dd role="img" aria-label="${t}, 5점 중 ${a===b?a:a+'~'+b}점">${[1,2,3,4,5].map(i=>`<i class="${i<=a?'on':i<=b||i-.5<=a?'half':''}"></i>`).join('')}<b>${t}</b></dd></div>`}).join('')}</dl>`:'<span class="wun">맛 점수 미확인</span>';
+const winePrice=w=>w.w?`<span class="wpr"><b>${wBand(w)}</b></span>`:'';
+function winePickHTML(r){const k=wineKindAll(r);if(!k)return '';
   if(!WINES){wineLoad().then(()=>document.querySelectorAll('.wpwait').forEach(e=>{const x=R.find(y=>y.n===e.dataset.n&&!y.hidden);e.outerHTML=x?winePickHTML(x):''})).catch(()=>{});return `<div class="wpwait" data-n="${esc(r.n)}"></div>`}
-  const L=winesFor(r,k,3);if(!L.length)return '';const all=WINES.filter(w=>(w.k||[]).includes(k)).length;
-  return `<section class="wpick" aria-labelledby="wp-h"><h2 id="wp-h">같이 마시기 좋은 와인</h2><p>${WINE_K[k][1]}</p>${L.map(w=>`<button type="button" class="wmini" data-act="winego" data-w="${w.id}">${bottleSVG(w)}<span class="wtx"><b>${esc(w.n)}</b>${winePrice(w)}${wineStars(w)}</span></button>`).join('')}<button type="button" class="wall" data-act="winego" data-k="${k}">${WINE_K[k][0]}에 어울리는 와인 ${all}종 보기</button><p class="wfoot">가격은 ${WDAY}에 확인했어요. 병은 그림이에요. 술은 만 19세부터 마실 수 있어요.</p></section>`}
+  const L=winesFor(r,k,3);if(!L.length)return '';const all=WINES.filter(w=>wineHas(w,k)).length;
+  return `<section class="wpick" aria-labelledby="wp-h"><h2 id="wp-h">어울리는 와인 추천</h2><p>${WINE_K[k][1]}</p>${L.map(w=>`<button type="button" class="wmini" data-act="winego" data-w="${w.id}">${bottleSVG(w)}<span class="wtx"><b>${esc(w.n)}</b>${winePrice(w)}${wineStars(w)}</span></button>`).join('')}<button type="button" class="wall" data-act="winego" data-k="${k}">${WINE_K[k][0]}에 어울리는 와인 ${all}종 보기</button><p class="wfoot">가격대는 ${WDAY}에 확인했고 사는 곳마다 달라요. 병은 그림이에요. 술은 만 19세부터 마실 수 있어요.</p></section>`}
 let WSORT='all',WOPEN='',WTY='',WDISH='',WQT='',WSHOW=30;
 const WSORTS=[['all','기본 순'],['price','가격 낮은 순'],['dear','가격 높은 순'],['dry','달지 않은 순'],['sweet','달콤한 순'],['tan','타닌 약한 순'],['body','묵직한 순']];
 const wnk=t=>String(t||'').toLowerCase().replace(/[\s·,.'’\-]/g,'');
-function wineFind(){const q=wnk(WQT),L=WINES.filter(w=>(!WTY||w.y===WTY)&&(!WDISH||(w.k||[]).includes(WDISH))&&(!q||wnk([w.n,w.f,w.g,w.a,w.t].join(' ')).includes(q)));
+function wineFind(){const q=wnk(WQT),L=WINES.filter(w=>(!WTY||w.y===WTY)&&(!WDISH||wineHas(w,WDISH))&&(!q||wnk([w.n,w.f,w.g,w.a,w.t].join(' ')).includes(q)));
   const by=(i,d)=>(a,b)=>{const x=a.p?wv(a.p[i]):null,y=b.p?wv(b.p[i]):null;return x==null?y==null?0:1:y==null?-1:(x-y)*d};
-  const S={price:(a,b)=>(a.w||1e9)-(b.w||1e9),dear:(a,b)=>(b.w||0)-(a.w||0),dry:by(0,1),sweet:by(0,-1),tan:by(2,1),body:by(3,-1)}[WSORT];return S?L.sort(S):L}
+  const S={price:(a,b)=>wLo(a)-wLo(b),dear:(a,b)=>(b.w?wLo(b):0)-(a.w?wLo(a):0),dry:by(0,1),sweet:by(0,-1),tan:by(2,1),body:by(3,-1)}[WSORT];return S?L.sort(S):L}
 function wineCard(w){const on=WOPEN===w.id,K=w.k||[],rs=on&&K.length?K.flatMap(k=>R.filter(r=>!r.tmp&&!r.hidden&&!r._gone&&wineKind(r)===k).sort((a,b)=>(b.lk||0)-(a.lk||0)).slice(0,K.length>1?3:6)).slice(0,6):[];
   const [ps,pu]=w.s||[];
-  return `<article class="wcard${on?' on':''}" id="w-${w.id}"><button type="button" class="wtop" data-act="wineopen" data-w="${w.id}" aria-expanded="${on}">${bottleSVG(w)}<span class="wtx"><b>${esc(w.n)}</b><small>${esc([w.y,w.f].filter(Boolean).join(' · '))}</small>${winePrice(w)}${K.length?`<span class="wtg">${K.map(k=>`<em>${WINE_K[k][0]}</em>`).join('')}</span>`:''}${wineStars(w)}</span></button>${on?`<div class="wmore"><dl class="wnt">${[['품종',w.g],['향',w.a],['맛',w.t],['여운',w.e]].filter(x=>x[1]).map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${w.m?`<p>${esc(w.m)}</p>`:''}${rs.length?`<h3>어울리는 레시피</h3><div class="wrs">${rs.map(r=>`<button type="button" data-act="winer" data-n="${esc(r.n)}">${esc(r.n)}</button>`).join('')}</div>`:''}<p class="wsrc">출처 ${w.r.map(([n,u])=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`:`<span>${esc(n)}</span>`).join('')}<small>가격은 ${esc(w.d)}에 ${ps?esc(ps)+'에서 ':''}확인했어요</small></p></div>`:''}</article>`}
+  return `<article class="wcard${on?' on':''}" id="w-${w.id}"><button type="button" class="wtop" data-act="wineopen" data-w="${w.id}" aria-expanded="${on}">${bottleSVG(w)}<span class="wtx"><b>${esc(w.n)}</b><small>${esc([w.y,w.f].filter(Boolean).join(' · '))}</small>${winePrice(w)}${K.length?`<span class="wtg">${K.map(k=>`<em>${WINE_K[k][0]}</em>`).join('')}</span>`:''}${wineStars(w)}</span></button>${on?`<div class="wmore"><dl class="wnt">${[['품종',w.g],['향',w.a],['맛',w.t],['여운',w.e]].filter(x=>x[1]).map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${w.m?`<p>${esc(w.m)}</p>`:''}${rs.length?`<h3>어울리는 레시피</h3><div class="wrs">${rs.map(r=>`<button type="button" data-act="winer" data-n="${esc(r.n)}">${esc(r.n)}</button>`).join('')}</div>`:''}<p class="wsrc">출처 ${w.r.map(([n,u])=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`:`<span>${esc(n)}</span>`).join('')}<small>가격대는 ${esc(w.d)}에 ${ps?esc(ps)+' 등에서 ':''}확인했어요. 사는 곳마다 달라요.</small></p></div>`:''}</article>`}
 function wineListHTML(){if(WERR)return `<div class="wempty"><p>와인 목록을 불러오지 못했어요.</p><button type="button" data-act="wineretry">다시 불러오기</button></div>`;
   if(!WINES)return `<div class="wskel" role="status" aria-label="와인을 불러오는 중">${'<i></i>'.repeat(4)}</div>`;
   const L=wineFind();if(!L.length)return `<div class="wempty"><p>조건에 맞는 와인이 없어요.</p><button type="button" data-act="winereset">조건 지우기</button></div>`;
   return `<p class="wcnt" role="status"><b class="num">${L.length.toLocaleString('ko-KR')}</b>종</p>${L.slice(0,WSHOW).map(wineCard).join('')}${L.length>WSHOW?`<button type="button" class="wall" data-act="winemore">${Math.min(30,L.length-WSHOW)}종 더 보기</button>`:''}`}
 const wsel=(id,label,L,v)=>`<label class="wsel"><span>${label}</span><select id="${id}">${L.map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('')}</select></label>`;
-function wineTabHTML(){if(!WINES&&!WERR)wineLoad().then(()=>{if(tab==='wine')render()},()=>{if(tab==='wine')winePaint()});
+function wineTabHTML(){if((!WINES||Date.now()-WAT>6e5)&&!WERR)wineLoad().then(()=>{if(tab==='wine')render()},()=>{if(tab==='wine')winePaint()});
   return `<div class="lt-b"><h1 class="lt">와인 <span class="ltc num">${WINES?WINES.length.toLocaleString('ko-KR'):''}</span></h1></div>
   <div class="sbox"><div class="sfield">${IC.search20}<input id="wsq" type="search" enterkeyhint="search" autocomplete="off" placeholder="이름·나라·품종·향" value="${esc(WQT)}" aria-label="와인 검색"></div></div>
   <div class="wsort" role="group" aria-label="와인 종류">${['','레드','화이트','로제','스파클링'].map(t=>`<button type="button" data-act="winetype" data-k="${t}" aria-pressed="${WTY===t}">${t||'전체'}</button>`).join('')}</div>
   <div class="wsels">${wsel('wdish','요리',[['','모든 요리'],...Object.entries(WINE_K).map(([k,v])=>[k,v[0]])],WDISH)}${wsel('wsortS','순서',WSORTS,WSORT)}</div>
-  <div id="wlist">${wineListHTML()}</div><p class="wfoot">가격은 적힌 날에 확인한 값이라 지금과 다를 수 있어요. 출처에서 숫자를 확인하지 못한 맛은 미확인으로 적었어요. 만든 해가 다르면 맛도 달라져요. 병은 그림이에요. 술은 만 19세부터 마실 수 있어요.</p>`}
+  <div id="wlist">${wineListHTML()}</div><p class="wfoot">가격은 사이트마다 달라서 가격대로 적었어요. 맛은 출처에 나온 점수를 말로 옮긴 것이고, 점수가 없으면 미확인이에요. 만든 해가 다르면 맛도 달라져요. 병은 그림이에요. 술은 만 19세부터 마실 수 있어요.</p>`}
 const winePaint=()=>{const l=byId('wlist');if(l)l.innerHTML=wineListHTML()};
 document.addEventListener('input',e=>{if(e.target.id==='wsq'){WQT=e.target.value;WSHOW=30;winePaint()}});
 document.addEventListener('change',e=>{const i=e.target.id;if(i==='wdish')WDISH=e.target.value;else if(i==='wsortS')WSORT=e.target.value;else return;WSHOW=30;winePaint()});

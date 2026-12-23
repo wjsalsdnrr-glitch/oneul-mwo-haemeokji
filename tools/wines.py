@@ -1,0 +1,67 @@
+# 뮤즈가 채운 시트 '와인' 탭(JSON) → 앱이 읽는 wines.json. 쓰는 법: python3 wines.py 시트.json ../pub/wines.json
+import json,re,sys,hashlib,collections
+COLS=['이름','종류','나라','품종','판매가','정가','가격 확인일','가격 주소','단맛','산미','타닌','바디','향','맛','여운','어울리는 요리','출처','확인일','주의']
+def load(f):
+    J=json.load(open(f,encoding='utf-8'))
+    if isinstance(J,list) and J and isinstance(J[0],dict):return J
+    R=J['values'] if isinstance(J,dict) else J
+    h=[str(x).strip() for x in R[0]];miss=[c for c in COLS if c not in h]
+    if miss:sys.exit(f'멈춤: 시트 첫 줄에 {miss} 칸이 없어요')
+    return [v for v in ({c:str(r[h.index(c)]) if h.index(c)<len(r) else '' for c in COLS} for r in R[1:]) if v['이름'].strip()]
+V=load(sys.argv[1])
+SITE=[('kihya.com','키햐'),('dailyshot.co','데일리샷'),('rudawine.com','루다와인'),('bottlebunker','보틀벙커'),('wine21.com','와인21'),('wadossi.com','와도씨')]
+KIND={'소고기':'beef','고기 파스타':'ragu','돼지고기':'pork','해산물':'sea','매운 음식':'spicy','디저트':'sweet'}
+# 클로드가 데일리샷 막대를 직접 재서 확인한 값(2026-12-23). 시트가 미확인이거나 한 곳 값만 있을 때 쓴다
+FIX={'킬리카눈더래키쉬라즈':[1,[2,3],[3,4],[3,4]],'1865셀렉티드빈야드메를로':[1,3,3,4],'엠샤푸티에마리우스루즈':[1,3,3,3]}
+NOTE={'몬테스알파메를로':'타닌 점수는 높지만 질감은 부드럽다고 소개돼 있어요.','킬리카눈더래키쉬라즈':'산미, 타닌, 바디는 두 곳의 점수가 달라 범위로 적었어요. 데일리샷은 산미가 낮다고 소개해요.','롱반캘리포니아까베르네소비뇽':'2019년산을 달다고 적은 시음평이 있어요. 달지 않은 와인을 찾는다면 확인해 보세요.'}
+# 사이트마다 값이 다른 것을 클로드가 직접 확인한 경우(가격대 계산용)
+PRICE={'몬테스알파메를로':[31900,40900],'킬리카눈더래키쉬라즈':[19900,29900]}
+key=lambda n:re.sub(r'[\W_]','',n).lower()
+site=lambda u:next((n for h,n in SITE if h in u),'')
+def clean(u):
+    u=u.strip()
+    if not re.fullmatch(r'https://[A-Za-z0-9.-]+/[^\s"<>]*',u):return ''
+    b,_,q=u.partition('?');q='&'.join(x for x in q.split('&') if x and not x.startswith('utm_'));return b+('?'+q if q else '')
+def num(x):
+    x=x.strip().replace('∼','~').replace('-','~')
+    m=re.fullmatch(r'(\d(?:\.5)?)(?:~(\d(?:\.5)?))?',x)
+    if not m:return None
+    a=float(m[1]);b=float(m[2]) if m[2] else a
+    if not(0<=a<=b<=5):return None
+    i=lambda v:int(v) if v==int(v) else v
+    return i(a) if a==b else [i(a),i(b)]
+out=[];seen={};bad=[]
+for v in V:
+    n=v['이름'].strip();k=key(n)
+    if k in seen:bad.append(('같은 이름',n));continue
+    if v['종류'] not in('레드','화이트','로제','스파클링'):bad.append(('종류',n));continue
+    ps0=[int(x.replace(',','')) for x in re.findall(r'\d{1,3}(?:,\d{3})+|\d{4,}',v['판매가']) if 3000<=int(x.replace(',',''))<=9900000]+PRICE.get(k,[]);src=[]
+    for x in v['출처'].split('|'):
+        a,_,u=x.strip().partition('=');u=clean(u)
+        if a:src.append([a.strip(),u] if u else [a.strip()])
+    if not src:bad.append(('출처 없음',n));continue
+    w={'id':hashlib.md5(k.encode()).hexdigest()[:8],'n':n,'y':v['종류'],'f':v['나라'].strip(),'g':v['품종'].strip()}
+    if ps0:w['w']=ps0[0] if min(ps0)==max(ps0) else [min(ps0),max(ps0)]
+    pu=clean(v['가격 주소']);ps=site(pu) or (re.search(r'가격 확인처: *([^;.,]+)',v['주의']) or [0,''])[1].strip() or ('보틀벙커' if '보틀벙커' in v['주의'] else '')
+    if ps:w['s']=[ps,pu] if pu else [ps]
+    w['d']=next((x.strip() for x in(v['가격 확인일'],v['확인일']) if re.fullmatch(r'20\d\d-\d\d-\d\d',x.strip())),'')
+    if not w['d']:bad.append(('확인일',n));continue
+    p=FIX.get(k) or [num(v[x]) for x in('단맛','산미','타닌','바디')]
+    # 산미·바디 0은 '없다'가 아니라 출처에서 안 적은 것이다. 그런 와인은 다른 0도 믿지 않는다
+    if 0 in(p[1],p[3]):p=[None if x==0 else x for x in p]
+    if any(x is not None for x in p):w['p']=p
+    for a,b in(('a','향'),('t','맛'),('e','여운')):
+        if v[b].strip() and v[b].strip()!='미확인':w[a]=v[b].strip()
+    K=[KIND[x.strip()] for x in v['어울리는 요리'].split(',') if x.strip() in KIND]
+    if K:w['k']=K
+    w['r']=src;out.append(w);seen[k]=1
+    # 알아 둘 말만 남긴다(확인 과정 메모는 뺀다)
+    m=[x.strip() for x in re.split(r'(?<=[^\d])[.;]\s*',v['주의']) if x.strip() and not re.search(r'확인|숫자|품절|표기|제시|그림|판매처|재고|가격대',x)]
+    if k in NOTE:w['m']=NOTE[k]
+    elif m:w['m']='. '.join(m)
+old=0
+try:old=len(json.load(open(sys.argv[2],encoding='utf-8'))['w'])
+except Exception:pass
+if len(out)<max(1,old*.9):sys.exit(f'멈춤: 와인이 {old}종에서 {len(out)}종으로 줄었어요. 시트를 확인해 주세요')
+json.dump({'d':max(w['d'] for w in out),'w':out},open(sys.argv[2],'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+print(len(out),'종, 뺀 것',bad,'점수',sum('p' in w for w in out),'가격 출처 없음',sum('s' not in w for w in out),'메모',[(w['n'],w['m']) for w in out if 'm' in w][:12])
