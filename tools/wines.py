@@ -11,7 +11,7 @@ def load(f):
     R=J['values'] if isinstance(J,dict) else J
     h=[str(x).strip() for x in R[0]];miss=[c for c in COLS if c not in h]
     if miss:sys.exit(f'멈춤: 시트 첫 줄에 {miss} 칸이 없어요')
-    return [v for v in ({c:str(r[h.index(c)]) if h.index(c)<len(r) else '' for c in COLS} for r in R[1:]) if v['이름'].strip()]
+    return [v for v in ({c:str(r[h.index(c)]) if c in h and h.index(c)<len(r) else '' for c in COLS+['사진']} for r in R[1:]) if v['이름'].strip()]
 V=load(sys.argv[1])
 SITE=[('kihya.com','키햐'),('dailyshot.co','데일리샷'),('rudawine.com','루다와인'),('bottlebunker','보틀벙커'),('wine21.com','와인21'),('wadossi.com','와도씨')]
 KIND={'소고기':'beef','고기 파스타':'ragu','돼지고기':'pork','해산물':'sea','매운 음식':'spicy','디저트':'sweet'}
@@ -59,9 +59,14 @@ for v in V:
         if v[b].strip() and v[b].strip()!='미확인':w[a]=v[b].strip()
     K=[KIND[x.strip()] for x in v['어울리는 요리'].split(',') if x.strip() in KIND]
     if K:w['k']=K
+    # 사진: 뮤즈가 만든 그림의 드라이브 주소. 드라이브 주소가 아니면 쓰지 않는다
+    ph=v.get('사진','').strip();m=re.match(r'https://drive\.google\.com/(?:thumbnail\?(?:[^#]*&)?id=|file/d/|uc\?(?:[^#]*&)?id=|open\?id=)([\w-]{20,60})',ph)
+    if m:w['i']=m[1]
+    elif re.fullmatch(r'https://[A-Za-z0-9.-]+/[^\s"<>\\]{4,400}',ph) and not re.search(r'goods_view|/m/item/|\.html?($|\?)',ph):w['i']=ph
+    elif ph:bad.append(('사진 주소',n))
     w['r']=src;out.append(w);seen[k]=1
     # 알아 둘 말만 남긴다(확인 과정 메모는 뺀다)
-    m=[x.strip() for x in re.split(r'(?<=[^\d])[.;]\s*',v['주의']) if x.strip() and not re.search(r'확인|숫자|품절|표기|제시|그림|판매처|재고|가격대',x)]
+    m=[x.strip() for x in re.split(r'(?<=[^\d])[.;]\s*',v['주의']) if x.strip() and not re.search(r'확인|숫자|품절|표기|제시|그림|판매처|재고|가격대|대체|부족분|과 다름|와 다름',x)]
     if k in NOTE:w['m']=NOTE[k]
     elif m:w['m']='. '.join(m)
 # 점수가 없는 칸은 같은 종류·품종(3종 이상), 없으면 같은 종류의 확인된 점수 가운데값을 '예상'(x)으로 따로 넣는다
@@ -82,9 +87,35 @@ for w in out:
     p=w.get('p') or [None]*4
     x=[guess(w,i) if p[i] is None and not(i==2 and w['y']!='레드') else None for i in range(4)]
     if any(a is not None for a in x):w['x']=x
+# 어울리는 요리: 맛 점수(없으면 예상)·종류·품종을 tools/pairing.py의 기준과 견준다. 시트에 적힌 요리는 같은 묶음에 점수를 더한다
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from pairing import D,HINT
+def norm(t):
+    for a,b in [('카베르네','까베르네'),('피노누아','피노 누아'),('샤도네이','샤르도네'),('시라','쉬라즈'),('쇼비뇽','소비뇽'),('쇼비농','소비뇽'),('소비뇽블랑','소비뇽 블랑'),('템프라뇨','템프라니요'),('피노그리','피노 그리'),('그리지오','그리'),('멀롯','메를로'),('멜롯','메를로'),('멜로','메를로'),('슈넹','슈냉'),('포르토','포트'),('블랑드블랑','블랑 드 블랑')]:t=t.replace(a,b)
+    return t
+T={'레드':'R','화이트':'W','로제':'O','스파클링':'S'}
+def pair(w,ease=1):
+    p=w.get('p') or [None]*4;x=w.get('x') or [None]*4;v=[mid(a) if a is not None else mid(b) if b is not None else None for a,b in zip(p,x)]
+    if v[2] is None and w['y']!='레드':v[2]=1
+    name=norm(w['n']+' '+w['g']);hint={HINT[k] for k in w.get('k',[])};L=[]
+    for i,(c,g,_,ty,sw,ac,ta,bo,gr,_) in enumerate(D):
+        if T[w['y']] not in ty:continue
+        d=[0 if q is None or a is None else max(0,q[0]-a,a-q[1]) for q,a in zip((sw,ac,ta,bo),v)]
+        gm=bool(re.search(gr,name));lim=(1 if gm else .5)*ease
+        if max(d)>lim or d[0]>.5*ease or sum(d)>1.5*ease:continue
+        L.append((-(3-sum(d)*1.4+(1.6 if gm else 0)+(.9 if g in hint else 0)-.25*ty.index(T[w['y']])),i,c,g))
+    L.sort();o=[];n=collections.Counter()
+    for _,_,c,g in L:
+        if n[g]<4 and len(o)<12:o.append(c);n[g]+=1
+    return o
+for w in out:
+    c=pair(w)
+    for e in (1.6,2.4,4):
+        if len(c)<3:c=pair(w,e)   # 점수가 유난한 와인은 기준을 조금씩 풀어 가장 가까운 요리를 찾는다
+    if c:w['c']=c
 old=0
 try:old=len(json.load(open(sys.argv[2],encoding='utf-8'))['w'])
 except Exception:pass
 if len(out)<max(1,old*.9):sys.exit(f'멈춤: 와인이 {old}종에서 {len(out)}종으로 줄었어요. 시트를 확인해 주세요')
-json.dump({'d':max(w['d'] for w in out),'w':out},open(sys.argv[2],'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
-print(len(out),'종, 뺀 것',bad,'점수',sum('p' in w for w in out),'가격 출처 없음',sum('s' not in w for w in out),'메모',[(w['n'],w['m']) for w in out if 'm' in w][:12])
+json.dump({'d':max(w['d'] for w in out),'D':[[d[0],d[1],d[2],d[9]] for d in D],'w':out},open(sys.argv[2],'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+print(len(out),'종, 뺀 것',bad,'점수',sum('p' in w for w in out),'요리 없음',[w['n'] for w in out if 'c' not in w][:30],'사진',sum('i' in w for w in out),'가격 출처 없음',sum('s' not in w for w in out),'메모',[(w['n'],w['m']) for w in out if 'm' in w][:12])
