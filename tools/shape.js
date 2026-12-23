@@ -18,7 +18,7 @@ function bottleFind(m){const mw=m.naturalWidth||m.width,mh=m.naturalHeight||m.he
   /* 어깨 아래로는 병이 좁아지지 않는다. 흰 바탕의 흰 라벨에서 가장자리를 놓쳐도 폭을 지킨다 */
   let h=md.length;const body=md.slice(Math.floor(h*.5),Math.floor(h*.92)).sort((a,b)=>a-b),B0=body[Math.floor(body.length*.8)]||0;let bw=B0;while(h>40&&md[h-1]<bw*.5)h--;md.length=h;
   /* 바닥이 몸통보다 넓게 잡혔으면 옅은 몸통의 옆선을 놓친 것. 바닥 폭으로 맞춘다 */
-  const bt=md.slice(Math.floor(h*.93),Math.floor(h*.98)).sort((a,b)=>a-b),bm=bt[bt.length>>1]||0;if(bm>bw*1.03&&bm<bw*1.6){bw=bm;for(let i=Math.floor(h*.42);i<h*.98;i++)md[i]=Math.max(md[i],bw)}
+  const bt=md.slice(Math.floor(h*.93),Math.floor(h*.98)).sort((a,b)=>a-b),bm=bt[bt.length>>1]||0;if(bm>bw*1.03&&bm<bw*1.25&&body[Math.floor(body.length*.85)]<body[Math.floor(body.length*.15)]*1.15){bw=bm;for(let i=Math.floor(h*.42);i<h*.98;i++)md[i]=Math.max(md[i],bw)}
   /* 옅은 색 목은 흰 바탕에 묻혀 끊긴다. 너무 가는 줄은 위아래에서 제대로 잡힌 목 폭으로 메운다 */
   for(let i=Math.floor(h*.015),pw=0;i<h*.6;i++){if(md[i]>=bw*.26){pw=md[i];continue}let j=i;while(j<h*.6&&md[j]<bw*.26)j++;const nx=md[Math.min(j,h-1)],v=pw?Math.min(pw,nx,bw*.45):Math.min(nx,bw*.34);for(;i<j;i++)md[i]=v;i--}
   /* 어깨가 몸통보다 넓거나 바닥이 더 넓으면 옅은 병의 옆선을 놓친 것이라 오리지 않는다 */
