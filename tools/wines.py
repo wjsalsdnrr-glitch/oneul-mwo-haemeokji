@@ -1,6 +1,10 @@
 # 뮤즈가 채운 시트 '와인' 탭(JSON) → 앱이 읽는 wines.json. 쓰는 법: python3 wines.py 시트.json ../pub/wines.json
 import json,re,sys,hashlib,collections
 COLS=['이름','종류','나라','품종','판매가','정가','가격 확인일','가격 주소','단맛','산미','타닌','바디','향','맛','여운','어울리는 요리','출처','확인일','주의']
+import os,statistics
+# 클로드가 데일리샷 맛 막대를 재서 얻은 점수. 시트가 비어 있는 칸에만 쓴다
+BAR=os.path.join(os.path.dirname(os.path.abspath(__file__)),'taste.json')
+BAR=json.load(open(BAR,encoding='utf-8')) if os.path.exists(BAR) else {}
 def load(f):
     J=json.load(open(f,encoding='utf-8'))
     if isinstance(J,list) and J and isinstance(J[0],dict):return J
@@ -49,6 +53,7 @@ for v in V:
     p=FIX.get(k) or [num(v[x]) for x in('단맛','산미','타닌','바디')]
     # 산미·바디 0은 '없다'가 아니라 출처에서 안 적은 것이다. 그런 와인은 다른 0도 믿지 않는다
     if 0 in(p[1],p[3]):p=[None if x==0 else x for x in p]
+    if k not in FIX and k in BAR:p=[b if a is None else a for a,b in zip(p,BAR[k])]
     if any(x is not None for x in p):w['p']=p
     for a,b in(('a','향'),('t','맛'),('e','여운')):
         if v[b].strip() and v[b].strip()!='미확인':w[a]=v[b].strip()
@@ -59,6 +64,24 @@ for v in V:
     m=[x.strip() for x in re.split(r'(?<=[^\d])[.;]\s*',v['주의']) if x.strip() and not re.search(r'확인|숫자|품절|표기|제시|그림|판매처|재고|가격대',x)]
     if k in NOTE:w['m']=NOTE[k]
     elif m:w['m']='. '.join(m)
+# 점수가 없는 칸은 같은 종류·품종(3종 이상), 없으면 같은 종류의 확인된 점수 가운데값을 '예상'(x)으로 따로 넣는다
+mid=lambda x:sum(x)/2 if isinstance(x,list) else x
+NM=['모스카토','소비뇽 블랑','까베르네','메를로','쉬라즈','말벡','샤르도네','리슬링','피노 누아','템프라니요','산지오베제','진판델','브라케토']
+def grape(w):
+    n=lambda t:t.replace('카베르네','까베르네').replace('피노누아','피노 누아').replace('샤도네이','샤르도네').replace('시라','쉬라즈').replace('쇼비뇽','소비뇽').replace('쇼비농','소비뇽').replace('소비뇽블랑','소비뇽 블랑').replace('템프라뇨','템프라니요').replace('까베르네소비뇽','까베르네').replace('까베르네 소비뇽','까베르네')
+    return re.split(r'[,(/]',n(w['g']))[0].strip() or next((x for x in NM if x in n(w['n'])),'')
+# 단 와인과 달지 않은 와인은 서로의 점수로 짐작하지 않는다
+sweet=lambda w:bool(re.search('모스카토|브라케토|스위트|드미|아마빌레|달콤|달달',' '.join([w['n'],w['g'],w.get('t',''),w.get('e','')])))
+def guess(w,i):
+    A=[o for o in out if o['y']==w['y'] and sweet(o)==sweet(w) and o.get('p') and o['p'][i] is not None]
+    G=[mid(o['p'][i]) for o in A if grape(w) and grape(o)==grape(w)]
+    if len(G)<3:G=[mid(o['p'][i]) for o in A]
+    if len(G)<3:return None
+    v=int(statistics.median(G)*2+.5)/2;return int(v) if v==int(v) else v
+for w in out:
+    p=w.get('p') or [None]*4
+    x=[guess(w,i) if p[i] is None and not(i==2 and w['y']!='레드') else None for i in range(4)]
+    if any(a is not None for a in x):w['x']=x
 old=0
 try:old=len(json.load(open(sys.argv[2],encoding='utf-8'))['w'])
 except Exception:pass
