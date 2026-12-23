@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-24-0310';
+  const POLL_MS = 15000, BUILD = '2026-12-24-0730';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -5453,10 +5453,10 @@ function bottleFind(m){const mw=m.naturalWidth||m.width,mh=m.naturalHeight||m.he
   const i0=Math.floor(h*.42),tp=bm>=bw*.86&&bm<bw*.985&&md[i0]>bw*.96;if(tp)for(let i=i0;i<h*.975;i++){const l=bw+(bm-bw)*Math.min(1,(i-i0)/(h*.95-i0));md[i]=Math.max(l,Math.min(md[i],l*1.012))}
   let mxv=0;for(let i=Math.floor(h*.3);i<(tp?i0:h*.93);i++){md[i]=Math.min(md[i],bw*1.03);mxv=Math.max(mxv,md[i]);md[i]=mxv}
   const n=110,P=[];for(let i=0;i<=n;i++){const y=(h-1)*i/n,j=Math.floor(y),f=y-j;P.push(md[j]*(1-f)+(md[Math.min(h-1,j+1)])*f)}
-  const mx=Math.max(...P)/h;/* 목이 몸통만큼 넓으면 병 하나가 아니다(선물 상자가 같이 찍힌 사진) */if(Math.max(P[6],P[14],P[20])/h>mx*.72||mx<.07||mx>.36||top>bw*1.08||P[n-2]>bw*1.06||P.some((v,i)=>i>2&&i<n-1&&v<h*.02))return null;return {c,cx,t,h,P,W,H}}
+  const mx=Math.max(...P)/h;/* 목이 몸통만큼 넓으면 병 하나가 아니다(선물 상자가 같이 찍힌 사진) */if(Math.max(P[6],P[14],P[20])/h>mx*.72||mx<.07||mx>.36||top>bw*1.08||P[n-2]>bw*1.06||P.some((v,i)=>i>2&&i<n-1&&v<h*.02))return null;const Q=P.slice();for(let r=0;r<2;r++){const o=P.slice();for(let i=2;i<n-3;i++){const v=[o[i-2],o[i-1],o[i],o[i+1],o[i+2]];if(Math.max(...v)-Math.min(...v)<mx*h*.16)P[i]=(v[0]+v[1]*2+v[2]*3+v[3]*2+v[4])/9}}return {c,cx,t,h,P,Q,W,H}}
 function bottle3d(b,m,S0){const S=S0||bottleShape(m),CR=S&&S.r||[0,0,1,1];if(!S)return false;const cv=document.createElement('canvas');const g=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true});if(!g)return false;const tag=b.classList.contains('ex');b.innerHTML='';b.appendChild(cv);if(tag){const i=document.createElement('i');i.textContent='예시';b.appendChild(i)}
   const V=[],I=[],M=72,n=S.P.length-1,rows=[[0,0]];S.P.forEach((v,i)=>rows.push([i/n,v]));rows.push([1,0]);
-  rows.forEach(([v,rad],k)=>{const p=Math.max(0,k-1),i=Math.min(n,p),a=S.P[Math.max(0,i-1)],c=S.P[Math.min(n,i+1)],ny=k===0?1:k===rows.length-1?-1:(c-a)/(S.h*2/n),r=rad/S.h;for(let j=0;j<=M;j++){const t=-Math.PI+j/M*2*Math.PI,lim=Math.PI/2-.16,tc=t>lim?lim:t<-lim?-lim:t,u=(S.cx+Math.sin(tc)*S.P[i]*.985*(rad?1:.4))/S.W,l=Math.hypot(1,ny),flat=k===0||k===rows.length-1;V.push(Math.sin(t)*r,.5-v,Math.cos(t)*r,flat?0:Math.sin(t)/l,flat?ny:ny/l,flat?0:Math.cos(t)/l,CR[0]+u*CR[2],CR[1]+(S.t+Math.min(.997,Math.max(.003,v))*(S.h-1))/S.H*CR[3])}});
+  rows.forEach(([v,rad],k)=>{const p=Math.max(0,k-1),i=Math.min(n,p),a=S.P[Math.max(0,i-1)],c=S.P[Math.min(n,i+1)],ny=k===0?1:k===rows.length-1?-1:(c-a)/(S.h*2/n),r=rad/S.h;for(let j=0;j<=M;j++){const t=-Math.PI+j/M*2*Math.PI,lim=Math.PI/2-.16,tc=t>lim?lim:t<-lim?-lim:t,u=(S.cx+Math.sin(tc)*Math.min(S.P[i],S.Q[i])*.985*(rad?1:.4))/S.W,l=Math.hypot(1,ny),flat=k===0||k===rows.length-1;V.push(Math.sin(t)*r,.5-v,Math.cos(t)*r,flat?0:Math.sin(t)/l,flat?ny:ny/l,flat?0:Math.cos(t)/l,CR[0]+u*CR[2],CR[1]+(S.t+Math.min(.997,Math.max(.003,v))*(S.h-1))/S.H*CR[3])}});
   for(let i=0;i<rows.length-1;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,c=a+M+1;I.push(a,c,a+1,a+1,c,c+1)}
   const sh=(t,q)=>{const o=g.createShader(t);g.shaderSource(o,q);g.compileShader(o);return o},p=g.createProgram();
   g.attachShader(p,sh(g.VERTEX_SHADER,'attribute vec3 P,N;attribute vec2 T;uniform vec2 A,Z;uniform float R;varying vec2 t;varying vec3 n;varying vec3 o;void main(){float c=cos(A.x),s=sin(A.x),d=cos(A.y),e=sin(A.y);vec3 q=vec3(P.x*c+P.z*s,P.y,-P.x*s+P.z*c);q=vec3(q.x,q.y*d-q.z*e,q.y*e+q.z*d);vec3 m=vec3(N.x*c+N.z*s,N.y,-N.x*s+N.z*c);n=vec3(m.x,m.y*d-m.z*e,m.y*e+m.z*d);o=N;t=T;float w=1.-q.z*.32;gl_Position=vec4(q.x*1.86*Z.x/R,(q.y+Z.y)*1.86*Z.x,-q.z*.5,w);}'));
@@ -5475,7 +5475,7 @@ function bottle3d(b,m,S0){const S=S0||bottleShape(m),CR=S&&S.r||[0,0,1,1];if(!S)
   /* 라벨 확대: 라벨이 화면 폭에 차게. 예시 병은 라벨 자리를 알고, 실제 사진은 병 아래쪽 2/5 지점을 본다 */
   const wd=Math.max(...S.P)*2/S.h,zmx=Math.max(.6,Math.min(1.9,W/H*.96/(wd*1.0)/1-1)),lb=m.lines&&WLB[wAi((WINES||[]).find(x=>x.id===b.dataset.w)).slice(5,-5)],zmy=lb?((lb.n[2]+lb.i[1])/2/600-.5):.06;
   b.zoom=z=>{zt=z?1:0;t0=performance.now();if(reduce()){zm=zt;draw(a,.05)}};if(window.IntersectionObserver)new IntersectionObserver(e=>{vis=e[e.length-1].isIntersecting}).observe(b);let zv=0;
-  const loop=t=>{if(!cv.isConnected){const e=g.getExtension('WEBGL_lose_context');if(e)e.loseContext();return}if(!reduce()||hold)requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(.001,(t-(last||t))/1000));last=t;if(document.hidden||!vis)return;const goal=hold?a:reduce()?a:Math.sin((t-t0)/1700)*(.62-.3*zt);if(!hold)a+=(goal-a)*(1-Math.exp(-dt*4));zv+=(zt-zv)*(1-Math.exp(-dt*12));zm+=(zv-zm)*(1-Math.exp(-dt*12));draw(a,.05*(1-zm))};
+  const loop=t=>{if(!cv.isConnected){const e=g.getExtension('WEBGL_lose_context');if(e)e.loseContext();return}if(!reduce()||hold)requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(.001,(t-(last||t))/1000));last=t;if(document.hidden||!vis)return;const goal=hold?a:reduce()?a:Math.sin((t-t0)/1700)*(lb?.24:.62-.3*zt);if(!hold)a+=(goal-a)*(1-Math.exp(-dt*4));zv+=(zt-zv)*(1-Math.exp(-dt*12));zm+=(zv-zm)*(1-Math.exp(-dt*12));draw(a,.05*(1-zm))};
   if(reduce())draw(a,.05);else requestAnimationFrame(loop);
   b.addEventListener('pointerdown',e=>{hold=[e.clientX,a];moved=false;if(reduce())requestAnimationFrame(loop);try{b.setPointerCapture(e.pointerId)}catch(_){}});
   b.addEventListener('pointermove',e=>{if(!hold)return;if(Math.abs(e.clientX-hold[0])>5)moved=true;a=Math.max(-1.25,Math.min(1.25,hold[1]+(e.clientX-hold[0])/70))});
@@ -5516,7 +5516,7 @@ const wineAlikeHTML=w=>`<div class="wsm"><span>비슷한 와인</span><div class
 const wineActs=w=>`<div class="wac"><button type="button" data-act="ckadd" data-w="${w.id}">${CKI}마셨어요${WDR.get(w.id)?` <em>${WDR.get(w.id)}</em>`:''}</button><button type="button" data-act="winecmp" data-w="${w.id}" aria-pressed="${WCP===w.id}">${IC_CMP}비교하기</button></div>`;
 const IC_CMP='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h3v4l1 2v11H6V9l1-2zM16 3h2v5l1 2v10h-4V10l1-2z"/></svg>',CKI='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l-.7 5 .7 13H8l.7-13z"/><path d="M11 12h2M10.5 16h1.5"/></svg>';
 /* 두 병 비교 */
-function cmpBar(){let b=byId('wcbar');const w=WCP&&(WINES||[]).find(x=>x.id===WCP);if(!w){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='wcbar';b.setAttribute('role','status');document.body.appendChild(b)}b.innerHTML=`<p><b>${esc(w.n)}</b><span>다른 와인에서 '비교하기'를 눌러 주세요</span></p><button type="button" data-act="winecmpx">그만두기</button>`}
+function cmpBar(){let b=byId('wcbar');const w=WCP&&(WINES||[]).find(x=>x.id===WCP);if(!w){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='wcbar';b.setAttribute('role','status');document.body.appendChild(b)}b.innerHTML=`<p><b>${esc(w.n)}</b><span>다른 와인도 '비교하기'를 눌러요</span></p><button type="button" data-act="winecmpx">그만두기</button>`}
 function wineCmp(id){if(!WCP||WCP===id){WCP=WCP===id?'':id;cmpBar();document.querySelectorAll('[data-act=winecmp]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.w===WCP)));return}
   const a=WINES.find(x=>x.id===WCP),b=WINES.find(x=>x.id===id);WCP='';cmpBar();if(!a||!b)return;openSheet();const P=[a,b],dot=(w,i)=>{const v=w.p&&wv(w.p[i]);return v==null?(i===2&&w.y!=='레드'?'<em>없음</em>':'<em>미확인</em>'):`<span class="cdt" role="img" aria-label="5점 중 ${v}점">${[1,2,3,4,5].map(n=>`<i class="${n<=v+.25?'on':''}"></i>`).join('')}</span>`},row=(l,f)=>`<div class="cr"><div>${f(a)}</div><span>${l}</span><div>${f(b)}</div></div>`,both=(a.c||[]).filter(k=>(b.c||[]).includes(k)).slice(0,6);
   modal.innerHTML=`<h2>두 병 비교</h2><div class="cmp"><div class="ch">${P.map(w=>`<button type="button" data-act="ckgo" data-w="${w.id}">${wineImg(w)}<b>${esc(w.n)}</b></button>`).join('')}</div>${row('가격',w=>wBand(w)||'<em>정보 없음</em>')}${row('비비노',w=>w.v?`<b class="cv">${w.v[0].toFixed(1)}</b>`:'<em>미확인</em>')}${WINE_AX.map((l,i)=>row(l,w=>dot(w,i))).join('')}${row('종류',w=>esc(w.y))}${row('나라',w=>esc(w.f)||'<em>미확인</em>')}${row('품종',w=>esc(w.g)||'<em>미확인</em>')}${row('향',w=>esc(w.a||'')||'<em>미확인</em>')}</div>${both.length?`<p class="cb"><span>둘 다 어울리는 요리</span>${both.map(k=>`<em>${wdName(k)}</em>`).join('')}</p>`:''}<button class="pri wide" data-act="close">닫기</button>`}
@@ -11734,4 +11734,24 @@ body[data-tab=wine] #view .lt-b h1.lt .ltc{display:none}.wsml b{overflow-wrap:an
 @media(max-width:350px){html.zoomed .plb>i{display:none}}
 @media(prefers-reduced-motion:reduce){.kkg i b,.pgn>i b{transition:none}}
 </style>
+<style id="dock-20261224">
+/* 아래쪽에 뜨는 것은 모두 하단 메뉴 바로 위에서 시작해 차례로 위로 쌓인다(--dk 는 dockSync 가 정한다) */
+:root{--dkb:88px}html.pg{--dkb:100px}
+#wcbar,.fselbar,#tdone,#newv,#obpill,.rcpill,.toast,html.pg .toast,html.pg .rcpill{bottom:calc(var(--dkb) + var(--sb,0px) + var(--dk,0px))}
+.ux-top{bottom:calc(var(--dkb) + var(--sb,0px));min-height:44px;height:44px;padding:0 15px}
+html.docked .ux-top{opacity:0!important;pointer-events:none!important}
+#wcbar{padding:6px 6px 6px 16px;border-radius:18px}#wcbar b{font-size:14px;line-height:1.3}#wcbar span{font-size:12.5px;line-height:1.35}
+/* 떠 있는 것이 있을 때는 그만큼 더 내려 볼 수 있게 한다 */
+html.docked body{padding-bottom:var(--dkh,0px)}
+</style>
+<script>
+/* 떠 있는 것끼리 겹치지 않게 차례로 쌓는다. 아래부터 고르기 막대, 비교 막대, 타이머, 새 버전, 알림 */
+(function(){let q=0;const S=['.fselbar','#wcbar','#tdone','#newv','.toast','#obpill','.rcpill'],on=e=>e.matches('.toast,#obpill,.rcpill')?e.classList.contains('on'):e.getClientRects().length>0;
+  window.dockSync=()=>{q=0;let y=0,keep=0;S.forEach(k=>{const e=document.querySelector(k);if(!e||!on(e))return;const v=y+'px';if(e.style.getPropertyValue('--dk')!==v)e.style.setProperty('--dk',v);y+=e.offsetHeight+8;if(!e.matches('.toast,#obpill,.rcpill'))keep=y});
+    const h=document.documentElement;h.classList.toggle('docked',y>0);h.style.setProperty('--dkh',keep+'px')};
+  const go=()=>{if(!q)q=requestAnimationFrame(window.dockSync)};
+  const start=()=>{const b=document.body,seen=new WeakSet(),A=new MutationObserver(go),look=()=>{document.querySelectorAll('.toast,#obpill,.rcpill').forEach(e=>{if(!seen.has(e)){seen.add(e);A.observe(e,{attributes:true,attributeFilter:['class'],childList:true,subtree:true})}});go()};
+    new MutationObserver(look).observe(b,{childList:true});const v=document.getElementById('view');if(v)new MutationObserver(go).observe(v,{childList:true,subtree:true});addEventListener('resize',go);look()};
+  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',start):start()})();
+</script>
 </body></html>
