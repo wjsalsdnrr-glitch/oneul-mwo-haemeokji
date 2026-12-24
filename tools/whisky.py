@@ -29,6 +29,8 @@ for g in G:
         WHY.setdefault(c,g[2])
 # 시트에 사진이 없거나 틀린 것: id → 주소(빈 값이면 시트 사진을 쓰지 않는다)
 PHOTO=os.path.join(os.path.dirname(os.path.abspath(__file__)),'whisky_photo.json');PHOTO=json.load(open(PHOTO,encoding='utf-8')) if os.path.exists(PHOTO) else {}
+# 상자와 함께 찍힌 병을 오리는 법: [병이 있는 쪽, 직접 재어 준 값]
+CUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'whisky_cut.json');CUT=json.load(open(CUT,encoding='utf-8')) if os.path.exists(CUT) else {}
 def clean(u):
     if not re.fullmatch(r'https://[A-Za-z0-9.-]+/[^\s"<>]*',u):return ''
     b,_,q=u.partition('?');q='&'.join(x for x in q.split('&') if x and not x.startswith('utm_'));return b+('?'+q if q else '')
@@ -76,6 +78,7 @@ for v in V:
     if m:w['i']=m[1]
     elif re.fullmatch(r'https://[A-Za-z0-9.-]+/[^\s"<>\\]{4,1200}',u) and not re.search(r'/m/item/|goods_view|\.html?($|\?)',u):w['i']=u
     elif u:bad.append(('사진 주소',n))
+    if w['id'] in CUT and 'i' in w:w['h']=CUT[w['id']]
     b=re.sub(r'^https?://(?:www\.)?bottlebunker\.co\.kr/(?:products/|product\?(?:[^#]*&)?item_cd=)(\d+).*',r'https://www.bottlebunker.co.kr/product?item_cd=\1',v['보틀벙커'])
     if re.fullmatch(r'https://www\.bottlebunker\.co\.kr/product\?item_cd=\d{6,14}',b):w['b']=b
     a,c=v['별점'],re.sub(r'[,\s명개]','',v['리뷰 수'])
