@@ -100,8 +100,8 @@ for v in V:
     u=v['사진'].replace(' ','%20');m=re.match(r'https://drive\.google\.com/(?:thumbnail\?(?:[^#]*&)?id=|file/d/|uc\?(?:[^#]*&)?id=|open\?id=)([\w-]{20,60})',u)
     if m:w['i']=m[1]
     elif re.fullmatch(r'https://[A-Za-z0-9.-]+/[^\s"<>\\]{4,1200}',u) and not re.search(r'/m/item/|goods_view|\.html?($|\?)',u):w['i']=u
-    if w.get('i') in BADP or re.match(r'https://(?:media\.danmurphys\.com\.au|www\.elpalaciodehierro\.com|www\.icheers\.tw|contenthandler-raleys\.fieldera\.com)/',w.get('i','')):bad.append(n);w.pop('i')
     elif u:bad.append(('사진 주소',n))
+    if w.get('i') in BADP or re.match(r'https://(?:media\.danmurphys\.com\.au|www\.elpalaciodehierro\.com|www\.icheers\.tw|contenthandler-raleys\.fieldera\.com)/',w.get('i','')):bad.append(n);w.pop('i')
     b=re.sub(r'^https?://(?:www\.)?bottlebunker\.co\.kr/(?:products/|product\?(?:[^#]*&)?item_cd=)(\d+).*',r'https://www.bottlebunker.co.kr/product?item_cd=\1',v['보틀벙커'])
     if re.fullmatch(r'https://www\.bottlebunker\.co\.kr/product\?item_cd=\d{6,14}',b):w['b']=b
     a,c=v['별점'],re.sub(r'[,\s명개]','',v['리뷰 수'])
