@@ -11,7 +11,8 @@ h=[str(x).strip() for x in R[0]];miss=[c for c in COLS if c not in h]
 if miss:sys.exit(f'멈춤: 시트 첫 줄에 {miss} 칸이 없어요')
 V=[{c:str(r[h.index(c)]).strip() if h.index(c)<len(r) else '' for c in COLS} for r in R[1:]];V=[v for v in V if v['이름']]
 # 같은 술이 다른 표기로 두 번 든 것: 뒤엣것을 앞엣것에 합치고 앞엣것의 빈칸만 채운다
-SAME={'듀어스 더블 더블 21년':'듀어스 21년','베이즐 헤이든':'바질헤이든','토고우치 프리미엄':'토고우치 블렌디드 프리미엄 위스키','에반 윌리엄스 보틀드 인 본드':'에반 윌리엄스 바틀 인 본드','카드후 12년':'카듀 12년','올드 포레스터 1910':'올드 포레스터 1910 올드 파인 위스키','1792 바틀 인 본드':'1792 보틀드 인 본드','믹터스 US*1 토스티드 배럴 피니시 버번':'믹터스 토스티드 배럴 피니시 버번','앤젤스 엔비 트리플 오크':'엔젤스 엔비 트리플 오크','엔젤스 엔비 포트 캐스크 피니시':'앤젤스 엔비 포트 캐스크 피니시','우드포드 리저브 켄터키 스트레이트 휘트 위스키':'우드포드 리저브 휘트','안녹 12년':'아녹 12년','1792 스윗 위트':'1792 스위트 위트','옐로 스팟 12년':'옐로우 스팟 12년','라프로익 오크 셀렉트':'라프로익 셀렉트','글렌스코샤 빅토리아나 CS':'글렌스코시아 빅토리아나','글렌스코샤 더블 캐스크':'글렌스코시아 더블 캐스크','틸링 싱글몰트 아이리시 위스키':'틸링 싱글몰트','티모러스 비스티':'티머러스 비스티','산토리 로얄':'산토리 로얄 위스키','켄터키 아울 콘피스케이티드':'켄터키 아울 컨피스케이티드'}
+BADP=set(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'whisky_bad.json'))).values())
+SAME={'듀어스 더블 더블 21년':'듀어스 21년','베이즐 헤이든':'바질헤이든','토고우치 프리미엄':'토고우치 블렌디드 프리미엄 위스키','에반 윌리엄스 보틀드 인 본드':'에반 윌리엄스 바틀 인 본드','카드후 12년':'카듀 12년','올드 포레스터 1910':'올드 포레스터 1910 올드 파인 위스키','1792 바틀 인 본드':'1792 보틀드 인 본드','믹터스 US*1 토스티드 배럴 피니시 버번':'믹터스 토스티드 배럴 피니시 버번','앤젤스 엔비 트리플 오크':'엔젤스 엔비 트리플 오크','엔젤스 엔비 포트 캐스크 피니시':'앤젤스 엔비 포트 캐스크 피니시','우드포드 리저브 켄터키 스트레이트 휘트 위스키':'우드포드 리저브 휘트','안녹 12년':'아녹 12년','1792 스윗 위트':'1792 스위트 위트','옐로 스팟 12년':'옐로우 스팟 12년','라프로익 오크 셀렉트':'라프로익 셀렉트','글렌스코샤 빅토리아나 CS':'글렌스코시아 빅토리아나','글렌스코샤 더블 캐스크':'글렌스코시아 더블 캐스크','틸링 싱글몰트 아이리시 위스키':'틸링 싱글몰트','티모러스 비스티':'티머러스 비스티','산토리 로얄':'산토리 로얄 위스키','켄터키 아울 콘피스케이티드':'켄터키 아울 컨피스케이티드','글렌피딕 23년 그랑 크루':'글렌피딕 그랑 크루 23년','에즈라 브룩스 99':'에즈라 99','시바스리갈 XV':'시바스리갈 15년','헨리 맥케나 10년 싱글배럴':'헨리 맥케나 10년','믹터스 토스티드 배럴 피니시':'믹터스 토스티드 배럴 피니시 버번','잭 다니엘스 본디드':'잭 다니엘스 100 프루프 보틀 인 본드'}
 BY={v['이름']:v for v in V};PAIR=(('판매가','가격 확인일','가격 주소','용량'),('별점','리뷰 수'));merged=[]
 for a,b in SAME.items():
     if a in BY and b in BY:
@@ -98,8 +99,8 @@ for v in V:
         if S:w['c']=sorted(S,key=lambda c:-S[c])[:26]
     u=v['사진'].replace(' ','%20');m=re.match(r'https://drive\.google\.com/(?:thumbnail\?(?:[^#]*&)?id=|file/d/|uc\?(?:[^#]*&)?id=|open\?id=)([\w-]{20,60})',u)
     if m:w['i']=m[1]
-    elif re.match(r'https://(?:media\.danmurphys\.com\.au|www\.elpalaciodehierro\.com|www\.icheers\.tw|contenthandler-raleys\.fieldera\.com)/',u):bad.append(('밖에서 못 여는 사진',n))
     elif re.fullmatch(r'https://[A-Za-z0-9.-]+/[^\s"<>\\]{4,1200}',u) and not re.search(r'/m/item/|goods_view|\.html?($|\?)',u):w['i']=u
+    if w.get('i') in BADP or re.match(r'https://(?:media\.danmurphys\.com\.au|www\.elpalaciodehierro\.com|www\.icheers\.tw|contenthandler-raleys\.fieldera\.com)/',w.get('i','')):bad.append(n);w.pop('i')
     elif u:bad.append(('사진 주소',n))
     b=re.sub(r'^https?://(?:www\.)?bottlebunker\.co\.kr/(?:products/|product\?(?:[^#]*&)?item_cd=)(\d+).*',r'https://www.bottlebunker.co.kr/product?item_cd=\1',v['보틀벙커'])
     if re.fullmatch(r'https://www\.bottlebunker\.co\.kr/product\?item_cd=\d{6,14}',b):w['b']=b
