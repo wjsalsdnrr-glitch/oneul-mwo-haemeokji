@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-28-1440';
+  const POLL_MS = 15000, BUILD = '2026-12-28-1610';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -7302,15 +7302,10 @@ function tbRender(){const urg=st.pantry.filter(p=>left(p).d<=0).length,sh=st.sho
   function kCalc(){const ml=KN1*KV[KU1][1],st1=KU1===4?10:.5;return `<section class="kc" id="k-calc"><h3>계량 바꾸기</h3><div class="kq"><button type="button" data-act="kstep" data-v="${-st1}" aria-label="줄이기">−</button><b class="num" aria-live="polite">${kNum(KN1)}</b><button type="button" data-act="kstep" data-v="${st1}" aria-label="늘리기">+</button></div><div class="kun" role="group" aria-label="단위">${KV.map((u,i)=>`<button type="button" data-act="kunit" data-v="${i}" aria-pressed="${i===KU1}">${u[0]}</button>`).join('')}</div><ul class="kr">${KV.map((u,i)=>i===KU1?'':`<li><span>${u[0]}</span><b class="num">${kNum(ml/u[1])}${u[0]==='ml'?'ml':u[0]==='종이컵'||u[0]==='계량컵'?'컵':''}</b></li>`).join('')}</ul><p class="kn">큰술 15ml, 작은술 5ml, 종이컵 180ml, 계량컵 200ml로 계산해요. 가루와 장은 무게가 달라요.</p></section>`}
   function kHome(){const nO=st.pantry.filter(p=>{const d=left(p).d;return d<=1}).length,nS=st.shop.filter(x=>!x.done).length;
     return `<div class="kug"><h3>급할 때</h3><div class="kub">${KU.map(x=>`<button type="button" data-act="kgo" data-v="${x.id}">${x.t}</button>`).join('')}<a href="tel:119">119 전화</a></div></div>
-    <h3 class="kh">살림이 헷갈릴 때</h3><div class="kgr">${[['calc','계량 바꾸기','큰술·종이컵·ml'],['waste','버리는 법','동대문구 기준·요일'],['temp','익히는 온도','고기·생선·계란'],['thaw,freeze','해동과 얼리기','우리 집 냉동실은?'],['left','남은 음식','언제까지 괜찮아?'],['date','날짜 보는 법','소비기한·유통기한'],['shop,apart','장보기와 과일','담는 순서·따로 둘 것'],['clean','도마·수세미','씻기·바꾸기']].map(([k,a,b])=>`<button type="button" data-act="kgo" data-v="${k}"><b>${a}</b><span>${b}</span></button>`).join('')}</div>
+    <h3 class="kh">살림이 헷갈릴 때</h3><div class="kgr">${[['calc','계량 바꾸기','큰술·종이컵·ml'],['waste','버리는 법','동대문구 기준'],['temp','익히는 온도','고기·생선·계란'],['thaw,freeze','해동과 얼리기','우리 집 냉동실은?'],['left','남은 음식','언제까지 괜찮아?'],['date','날짜 보는 법','소비기한·유통기한'],['shop,apart','장보기와 과일','담는 순서·따로 둘 것'],['clean','도마·수세미','씻기·바꾸기']].map(([k,a,b])=>`<button type="button" data-act="kgo" data-v="${k}"><b>${a}</b><span>${b}</span></button>`).join('')}</div>
     <button type="button" class="knr" data-act="kgo" data-v="near"><b>가까운 곳 찾기</b><span>마트·약국·맛집, 도착 알림</span>${IC.chev16}</button><h3 class="kh">재료 이름으로 찾아봐요</h3><div class="kch">${[...new Set([...st.pantry.slice().sort((a,b)=>left(a).d-left(b).d).map(p=>p.n).slice(0,5),'계란','감자','삼겹살'])].slice(0,7).map(n=>`<button type="button" data-act="kset" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>`}
-  /* 동대문구 배출 요일 (구청 안내, 2026-12-28 확인): 저녁 6시~9시. a 월수금, b 일화목. 비닐·투명 페트병은 a 금, b 목 */
-  const KDG={a:['용신동','전농2동','답십리1동','장안2동','회기동','휘경1동','휘경2동'],b:['제기동','전농1동','답십리2동','장안1동','청량리동','이문1동','이문2동']},KDD={a:[1,3,5],b:[0,2,4]};
-  const kDong=()=>{try{return localStorage.getItem('omh_dong')||''}catch(e){return''}},kGrp=()=>{const d=kDong();return KDG.a.includes(d)?'a':KDG.b.includes(d)?'b':''},kWd=n=>(new Date(TODAY+'T12:00:00').getDay()+n)%7;let KDO=false;
-  const kOut=()=>{const g=kGrp();if(!g)return null;let n=0;const h=new Date().getHours();if(h>=21)n=1;while(!KDD[g].includes(kWd(n)))n++;return{g,n,w:kWd(n),v:kWd(n)===(g==='a'?5:4)}};
-  function kDay1(){const o=kOut();if(!o||KDO)return `<section class="kc" id="k-dong"><h3>우리 동을 골라요</h3><p class="kn kn0">내놓는 요일을 알려 드려요. 이 휴대폰에만 저장돼요.</p><div class="kch kdg">${KDG.a.concat(KDG.b).sort((x,y)=>x.localeCompare(y,'ko')).map(d=>`<button type="button" data-act="kdong" data-v="${d}" aria-pressed="${d===kDong()}">${d}</button>`).join('')}</div></section>`;
-    const W='일월화수목금토';return `<section class="kc" id="k-dong"><h3>${o.n===0?'오늘':o.n===1?'내일':W[o.w]+'요일'} 저녁 6시~9시에 내놔요</h3><ul class="kw"><li><span>일반 쓰레기</span><b class="g1">흰색 종량제 봉투</b></li><li><span>음식물 쓰레기</span><b class="g0">노란색 종량제 봉투</b></li><li><span>${o.v?'비닐·투명 페트병':'종이·캔·병·플라스틱'}</span><b class="g1">${o.v?'각각 투명 봉투':'투명 봉투'}</b></li></ul><p class="kn">${esc(kDong())}은 ${o.g==='a'?'월·수·금':'일·화·목'}이에요. 비닐과 투명 페트병은 ${o.g==='a'?'금요일':'목요일'}에만 내놔요. 주택 기준이라 아파트는 단지 안내를 따라요.</p><button type="button" class="kad" data-act="kdongx">동 바꾸기</button></section>`}
-  const kWaste=()=>`${kDay1()}<section class="kc" id="k-waste"><h3>버리는 법</h3><ul class="kw">${KW.slice().sort((a,b)=>b[1]-a[1]).map(kTr).join('')}</ul><p class="kn">음식물은 물기를 빼고 버려요. 동대문구청과 서울시 기준이에요.</p>${KSRC('ws,ws3,ws2')}</section>`;
+  try{localStorage.removeItem('omh_dong')}catch(e){}
+  const kWaste=()=>`<section class="kc" id="k-waste"><h3>버리는 법</h3><ul class="kw">${KW.slice().sort((a,b)=>b[1]-a[1]).map(kTr).join('')}</ul><p class="kn">음식물은 물기를 빼고 버려요. 동대문구청과 서울시 기준이에요.</p>${KSRC('ws,ws3,ws2')}</section>`;
   function kFind(q){const w=q.trim(),n=w.replace(/\s+/g,''),strip=w.replace(/\s*(보관법?|버리는\s*법|버리기|쓰레기|껍질|껍데기|온도|삶는\s*법|굽는\s*법|요리|레시피|어떻게|몇\s*분)\s*/g,' ').trim()||w,key=strip.replace(/\s+/g,'');
     const U=KU.filter(x=>x.k.test(n)||x.t.replace(/\s/g,'').includes(n)),H=KH.filter(x=>x.k.test(n)||x.t.replace(/\s/g,'').includes(n));let h='';
     h+=U.map(x=>kCard(x)).join('');
@@ -7320,7 +7315,7 @@ function tbRender(){const urg=st.pantry.filter(p=>left(p).d<=0).length,sh=st.sho
     const known=have.length||kStore(strip)||kTrash(strip).length||R.some(r=>r.need&&r.need.some(x=>canon(x)===canon(strip)));
     if(!U.length&&known){const sv=kStore(strip),ck=kCook(strip),tr=kTrash(strip),sb=SUB[strip]||SUB[canon(strip)];
       h+=`<section class="kc"><h3>${esc(strip)}</h3><dl class="kdl"><div><dt>우리 집</dt><dd>${have.length?have.map(p=>{const d=left(p).d;return `<b>${esc(p.n)} ${p.q||1}개</b> · ${esc(p.loc||'냉장')}${d>=9999?'':d<0?' · <em>기한 지남</em>':d===0?' · <em>오늘까지</em>':` · ${d}일 남음`}`}).join('<br>'):`지금은 없어요 <button type="button" class="kad" data-act="kshop" data-v="${esc(strip)}">장보기에 담기</button>`}</dd></div>${sv?`<div><dt>보관</dt><dd>${sv[0]}</dd></div>`:''}${ck?`<div><dt>익히기</dt><dd>${ck}</dd></div>`:''}${sb?`<div><dt>대신</dt><dd>${esc(typeof sb==='string'?sb:String(sb))}</dd></div>`:''}${tr.length?`<div><dt>버리기</dt><dd><ul class="kw">${tr.map(kTr).join('')}</ul></dd></div>`:''}</dl><p class="ksrs"><span>출처</span>${KSRS([...new Set([sv&&sv[1],ck&&(/계란|달걀/.test(strip)?'eg':'fd'),tr.length&&'ws,ws2'].filter(Boolean).join(',').split(','))].join(','))}</p></section>`}
-    else if(/버리|쓰레기|분리|재활용|비닐|페트|종량제|배출|요일/.test(n))h+=kWaste();
+    else if(/버리|쓰레기|분리|재활용|비닐|페트|종량제|배출/.test(n))h+=kWaste();
     h+=H.filter(x=>!(x.id==='apart'&&known&&!/따로|에틸렌/.test(n))).map(x=>kCard(x)).join('');
     if(!U.length&&(known||!h)){const T=(known?strip:w).split(/\s+/).map(t=>N(t).toLowerCase()).filter(Boolean);const L=T.length?allScored().map(o=>{const ix=rix(o.r);let s=0;for(const t of T){const v=termScoreSyn(ix,t);if(!v)return null;s+=v}return{r:o.r,a:o.a,s}}).filter(Boolean).sort((a,b)=>a.a.miss.length-b.a.miss.length||b.s-a.s):[];
       if(L.length)h+=`<section class="kc"><h3>이걸로 할 수 있는 요리 <small class="num">${L.length}</small></h3><div class="krs">${L.slice(0,4).map(o=>`<button type="button" data-act="krec" data-i="${o.r.id}"><b>${esc(o.r.n)}</b><span>${o.a.miss.length?`${esc(o.a.miss[0])}${o.a.miss.length>1?` 말고 ${o.a.miss.length-1}개 더`:''} 필요`:'재료 다 있어요'}</span></button>`).join('')}</div>${L.length>4?`<button type="button" class="kmore" data-act="kmore" data-v="${esc(known?strip:w)}">${L.length}개 다 보기</button>`:''}</section>`}
@@ -7339,8 +7334,6 @@ function tbRender(){const urg=st.pantry.filter(p=>left(p).d<=0).length,sh=st.sho
     else if(act==='kunit'){KU1=+v;KN1=KU1===4?100:1;const o=byId('k-calc');if(o){o.outerHTML=kCalc();const f=document.querySelector(`#k-calc [data-act=kunit][data-v="${v}"]`);if(f)f.focus({preventScroll:true})}}
     else if(act==='kshop'){addShop([v]);b.textContent='담았어요';b.disabled=true}
     else if(act==='kmove'){const it=st.pantry.find(p=>p.id===b.dataset.id);if(it){P.upd(it,{loc:'실온'});render();feView();toast(`${it.n} 실온으로 옮겨 적었어요`,()=>{P.upd(it,{loc:'냉장'});render()})}}
-    else if(act==='kdong'){try{localStorage.setItem('omh_dong',v)}catch(e){}KDO=false;kPaint();const c=document.querySelector('#helpS .ssc');if(c)c.scrollTop=0}
-    else if(act==='kdongx'){KDO=true;kPaint()}
     else if(act==='krec'){const o=R[+b.dataset.i];sClose('helpS');setTimeout(()=>openR(o,b),240)}
     else if(act==='kmore'){sClose('helpS');setTimeout(()=>{SQ=v;RMODE='all';segSet('recipes');SF.have='all';sRemember();goTab('recipes',{top:true,force:true})},60)}
     else if(act==='kask'){const q=KQ;sClose('helpS');setTimeout(()=>{chatOpen();chatSend(q)},260)}
@@ -7353,7 +7346,7 @@ function tbRender(){const urg=st.pantry.filter(p=>left(p).d<=0).length,sh=st.sho
   const kFe=it=>{const X=left(it).d<0,a=X?null:kStore(it.n),c=X?'':kCook(it.n),t=kTrash(it.n).slice(0,2);return X||a||c||t.length?`<div class="kfe">${X?'<p class="kx"><b>날짜</b><span>지났어요. 유통기한이든 소비기한이든 되도록 먹지 않아요.</span></p>':''}${a?`<p><b>보관</b>${a[0]}</p>`:''}${a&&/실온|서늘/.test(a[0])&&(it.loc||'냉장')==='냉장'?`<button type="button" class="kad" data-act="kmove" data-id="${esc(it.id)}">실온으로 옮겨 적기</button>`:''}${c?`<p><b>익히기</b>${c}</p>`:''}${t.length?`<p><b>버리기</b>${t.map(w=>`${w[0]}는 ${w[1]?'일반 쓰레기':'음식물 쓰레기'}`).join(', ')}</p>`:''}</div>`:''};
   /* 홈 한 줄: 우리 집 냉장고를 보고 먼저 말해 준다. 한 번 눌러 본 말은 이레 동안 쉰다. 없으면 기본 문구 */
   const kSeen=()=>{try{return JSON.parse(localStorage.getItem('omh_kn')||'{}')}catch(e){return{}}},kDay=()=>Math.floor(Date.parse(TODAY)/864e5);
-  const kNudge=()=>{const S=kSeen(),D=kDay(),A=[],o=kOut(),hh=new Date().getHours(),G=gNudge(S,D);if(G)return G;if(o&&!gFar()&&o.n===0&&hh>=15&&hh<21&&S.waste!==D)return{id:'waste',b:'오늘 저녁, 쓰레기 내놓는 날',s:`6시~9시${o.v?' · 비닐·투명 페트병도':''}`,v:'waste'};st.pantry.forEach(p=>{if(D-(S[p.id]||-99)<7)return;const m=kLim(p.n);
+  const kNudge=()=>{const S=kSeen(),D=kDay(),A=[],G=gNudge(S,D);if(G)return G;st.pantry.forEach(p=>{if(D-(S[p.id]||-99)<7)return;const m=kLim(p.n);
       if(p.loc==='냉동'&&p.add&&m&&(Date.parse(TODAY)-Date.parse(p.add))/864e5>m)A.push({id:p.id,b:`${esc(p.n)}, 냉동실에 오래 있었어요`,s:'얼려 두는 기간 보기',v:'freeze'});
       else if((p.loc||'냉장')==='냉장'&&kRaw(p.n)&&/냉장고 말고/.test((kStore(p.n)||[''])[0]))A.push({id:p.id,b:`${esc(p.n)}, 냉장고에서 꺼내요`,s:'통째라면 실온이 더 잘 맞아요',q:p.n})});return A.length?A[D%A.length]:null};
   const kBar=()=>{const k=kNudge();return `<button type="button" class="kbar${k&&k.a?' go':''}" ${k&&k.a?k.a:'data-act="kopen"'}${k&&!k.a?` data-id="${esc(k.id)}"`+(k.v?` data-v="${k.v}"`:` data-q="${esc(k.q)}"`):''}>${IC.search20}<span><b>${k?k.b:'부엌에서 막히면 여기!'}</b><small>${k?k.s:'보관·버리기·계량·데었을 때까지'}</small></span></button>`};
@@ -7383,7 +7376,7 @@ function tbRender(){const urg=st.pantry.filter(p=>left(p).d<=0).length,sh=st.sho
   const gTrip=()=>{const g=gFresh(),h=gLoad().home;if(!g||!h||gDist(g,h)<4e4)return null;const L=GF.map(c=>({n:c[0],f:c[3],m:gDist(g,{lat:c[1],lon:c[2]})})).filter(x=>x.m<(x.n==='제주'?5e4:35e3)).sort((a,b)=>a.m-b.m);return L[0]||{n:'',f:[],m:0}};
   /* 오차가 300m를 넘으면 도착했다고 보지 않는다. 집과 마트가 겹치면 '왔네요'라고 단정하지 않는다 */
   let GMU=0;document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.kbar.go'))GMU=Date.now()},true);
-  const gNear=(a,r)=>{const g=gFresh();return !!(g&&a&&(g.acc||0)<=300&&gDist(g,a)<r+Math.min(150,g.acc||0))},gHome=()=>gNear(gLoad().home,200),gMart=()=>gLoad().marts.find(m=>gNear(m,250))||null,gFar=()=>{const g=gFresh(),h=gLoad().home;return !!(g&&h&&gDist(g,h)>2e4)};
+  const gNear=(a,r)=>{const g=gFresh();return !!(g&&a&&(g.acc||0)<=300&&gDist(g,a)<r+Math.min(150,g.acc||0))},gHome=()=>gNear(gLoad().home,200),gMart=()=>gLoad().marts.find(m=>gNear(m,250))||null;
   /* 홈 한 줄에서 위치가 먼저 말할 것 */
   function gNudge(S,D){const sh=st.shop.filter(x=>!x.done).length,dn=st.shop.filter(x=>x.done).length,hm=gHome(),m=Date.now()-GMU<36e5?null:gMart();
     if(m&&sh)return{a:`data-act="tab" data-t="shop"`,e:'🛒',b:hm?`살 것 ${sh}개 남았어요`:`${esc(m.n)}에 왔네요!`,s:hm?'장보기 보기':`살 것 ${sh}개 보기`};
@@ -12897,7 +12890,7 @@ label.tog input:checked{background-position:0 0,0 0}label.tog input:checked::aft
 .kfz{margin-top:16px;padding:14px 16px;border-radius:16px;background:#fff}.kfz h4{margin:0 0 4px;font-size:15px;font-weight:700}.kfz .kn{margin:4px 0 0}.kw .g2{background:#FFE5E0;color:#B3271A}
 .kfe .kx,.kfe .kx b{color:#B3271A;font-weight:600}
 #dntrash .kw{margin-top:8px}
-.kn0{margin:-6px 0 12px}.kdg button{background:#fff}.kdg button[aria-pressed=true]{background:var(--greenbg);color:var(--greenink)}
+.kn0{margin:-6px 0 12px}
 .hgo{margin-top:14px}
 #view .hgo .hqs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;padding:0;background:none;border-radius:0;overflow:visible}
 #view .hgo .hq{display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;gap:0 10px;min-height:76px;padding:12px;border-radius:20px;background:#fff;text-align:left;cursor:pointer}
