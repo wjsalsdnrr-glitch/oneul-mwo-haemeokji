@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-29-1045';
+  const POLL_MS = 15000, BUILD = '2026-12-29-1100';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -5746,7 +5746,7 @@ const dayRO=()=>{if(DB&&!canWrite){toast('보기 전용이라 바꿀 수 없어�
 const josa=(w,a,b)=>{const c=String(w).charCodeAt(String(w).length-1)-44032;return c>=0&&c<11172&&c%28?a:b};
 const dayMeals=d=>(st.meals||[]).filter(m=>m&&m.at&&dKey(m.at)===d).sort((a,b)=>a.at-b.at);
 const OUTN=new Set(['외식','배달']);
-function mealAdd(m){st.meals=(st.meals||[]).concat(m);if(DB&&canWrite)wr('meals/'+m.id,()=>DB.doc('meals/'+m.id).set(mealDoc(m)));else save()}
+function mealAdd(m){pgFix();st.meals=(st.meals||[]).concat(m);if(DB&&canWrite)wr('meals/'+m.id,()=>DB.doc('meals/'+m.id).set(mealDoc(m)));else save()}
 function mealDel(id){st.meals=(st.meals||[]).filter(x=>x.id!==id);pgFix();if(DB&&canWrite)wr('meals/'+id,()=>DB.doc('meals/'+id).delete());else save()}
 
 /* ── 저녁거리 고르기: 간식·소스·밑반찬은 빼고, 기한이 가까운 재료와 바로 되는 요리를 앞에 둔다 ── */
@@ -6002,7 +6002,7 @@ const pigDress=(w=HB?{f:PIGW.f}:PIGW)=>{const L=['b','f','h'].map(k=>pigOn(w[k])
 const pigFP=()=>{const M={};(st.meals||[]).forEach(m=>{if(m&&m.at&&m.r){const d=dKey(m.at);M[d]=Math.min(3,(M[d]||0)+1)}});return Object.values(M).reduce((a,b)=>a+b,0)};
 let FED=(()=>{try{const v=localStorage.getItem('omh_fed');return v===null?-1:+v||0}catch(e){return -1}})(),PIGT=0;
 const fedSet=v=>{FED=v;lsSet('omh_fed',String(v))};
-const pigLast=()=>(st.meals||[]).filter(m=>m&&m.at&&m.r&&m.at<=Date.now()).reduce((a,m)=>!a||m.at>a.at?m:a,null);
+const pigLast=()=>(st.meals||[]).filter(m=>m&&m.at&&m.r&&dKey(m.at)<=TODAY).reduce((a,m)=>!a||m.at>a.at?m:a,null);
 function pigSay(){const l=pigLast();if(!l)return'첫 끼를 기다리는 중…';const h=(Date.now()-l.at)/36e5;return h<4?`냠냠, ${l.r} 맛있었어요`:h<=26?'':h<48?'꼬르륵… 오늘은 뭐 먹어요?':h<168?`${Math.floor(h/24)}일째 굶었어요. 꼬르르륵…`:'기다렸어요! 오늘은 뭐 먹어요?'}
 const pigNext=f=>{const i=PIGG.findIndex(g=>g[3]>f),a=i>0?PIGG[i-1][3]:0;return i<0?{p:100,t:'옷장이 꽉 찼어요!'}:{g:PIGG[i],p:Math.round((f-a)/(PIGG[i][3]-a)*100),t:`선물까지 ${PIGG[i][3]-f}끼`}};
 const kkgHTML=()=>{const L=pgLv(),b=pgBelly(),t=!pgAll().some(m=>+m.s>0)&&pgBowl()?`밥 ${pgBowl()}그릇이 왔어요! 먹여 볼까요?`:`Lv.${L.l} ${b<20?'꼬르륵 소리가 나요':b<55?'조금 출출해요':'배불러요'}`;return `<button type="button" class="kkg" data-act="pigopen" aria-label="따지 키우기, ${t}"><i><b style="width:${L.p}%"></b></i><span>${t}</span>${IC.chev16}</button>`};
@@ -6027,7 +6027,9 @@ const GIFTI='<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="17" widt
 let PGD=ckLoad('omh_pigc',{}),PRM='',PRW=0,PRL=0,PRT=0;
 const pgMine=()=>{const m=Object.assign({x:0,e:0,s:0,bl:0,bt:0,d:'',c:{},pl:0,w:''},PGD[DEV]);if(m.d!==TODAY){m.d=TODAY;m.c={};m.pl=0}m.c=Object.assign({},m.c);return m};
 const pgAll=()=>Object.values(PGD).filter(x=>x&&typeof x==='object');
-let PGT=0;const pgPut=m=>{PGD=Object.assign({},PGD,{[DEV]:m});lsSet('omh_pigc',PGD);if(DB&&canWrite){clearTimeout(PGT);PGT=setTimeout(()=>wr('pigc/'+DEV,()=>DB.doc('pigc/'+DEV).set(PGD[DEV])),500)}};
+let PGT=0;const pgPut=m=>{PGD=Object.assign({},PGD,{[DEV]:m});lsSet('omh_pigc',PGD);if(DB&&canWrite){clearTimeout(PGT);PGT=setTimeout(pgSend,500)}};
+/* 0.5초 안에 앱을 닫아도 다른 폰에 보이게 바로 보낸다 */
+const pgSend=()=>{clearTimeout(PGT);PGT=0;wr('pigc/'+DEV,()=>DB.doc('pigc/'+DEV).set(PGD[DEV]))};document.addEventListener('visibilitychange',()=>{if(document.hidden&&PGT)pgSend()});
 function pigSub(db){db.collection('pigc').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const v=d.data();if(v&&typeof v==='object')o[d.id]=v});const a=PGD[DEV],b=o[DEV];if(a&&(!b||(+a.x||0)+(+a.e||0)+(+a.s||0)>(+b.x||0)+(+b.e||0)+(+b.s||0)))o[DEV]=a;PGD=o;lsSet('omh_pigc',PGD);if(modal.querySelector('.pr3')&&!PRM)prSync();const g=document.querySelector('.kkg');if(g)g.outerHTML=kkgHTML()},()=>{})}
 /* 기록이 곧 밥: 이 날부터 적은 날마다 집밥은 세 그릇, 외식은 한 그릇. 기록에서 바로 세니 두 번 받는 일이 없다 */
 const PG0='2026-12-29',pgRec=()=>{const M={};(st.meals||[]).forEach(m=>{if(!m||!m.at||!m.r)return;const d=dKey(m.at);if(d<PG0||d>TODAY)return;M[d]=Math.max(M[d]||0,OUTN.has(m.r)?1:3)});return M},pgRice=()=>Object.values(pgRec()).reduce((a,b)=>a+b,0);
@@ -7343,7 +7345,7 @@ document.addEventListener('click',async e=>{
  else if(act==='ladd'){const h=new Date().getHours();LADD={d:LOG.sel,star:0,slot:LOG.sel===TODAY?(h<10?'아침':h<15?'점심':h<17?'간식':'저녁'):'저녁',n:'',memo:''};laddView();openSheet()}
  else if(act==='lstar3'){if(LADD){laddKeep();LADD.star=+b.dataset.v===LADD.star?0:+b.dataset.v;laddView()}}
  else if(act==='lslot'){if(LADD){laddKeep();LADD.slot=b.dataset.v;laddView()}}
- else if(act==='laddok'){if(!LADD)return;const fp=LADD.pr,g0=pgBowl();laddKeep();const n=String(LADD.n||'').trim().slice(0,40);if(!n){toast('요리 이름을 적어 주세요');const i=document.getElementById('laddn');if(i)i.focus();return}
+ else if(act==='laddok'){if(!LADD)return;pgFix();const fp=LADD.pr,g0=pgBowl();laddKeep();const n=String(LADD.n||'').trim().slice(0,40);if(!n){toast('요리 이름을 적어 주세요');const i=document.getElementById('laddn');if(i)i.focus();return}
   const [y,mo,d]=LADD.d.split('-').map(Number),H={아침:8,점심:12,간식:15,저녁:19}[LADD.slot]||19;
   const m={id:rid(),r:n,at:new Date(y,mo-1,d,H).getTime(),star:LADD.star||0,memo:((w,o)=>w?`📍${w}${o?` · ${o}`:''}`:o)(String(LADD.where||'').replace(/[·📍]/gu,' ').replace(/\s+/g,' ').trim().slice(0,24),String(LADD.memo||'').trim()).slice(0,60),manual:true,by:DEV};
   st.meals=(st.meals||[]).concat(m);if(DB&&canWrite)wr('meals/'+m.id,()=>DB.doc('meals/'+m.id).set(mealDoc(m)));else save();
