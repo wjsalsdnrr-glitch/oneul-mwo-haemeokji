@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-29-1100';
+  const POLL_MS = 15000, BUILD = '2026-12-29-1140';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -5798,7 +5798,7 @@ function dayEnsure(){if(tab!=='home'||!HOMES.day||starterOn()||dayState().k!=='p
 function dayState(){const D=DAYS[TODAY]||{},M=dayMeals(TODAY),l=M.filter(m=>new Date(m.at).getHours()>=15).pop()||(D.p&&!D.re&&M.find(m=>m.r===D.p));if(l)return{k:'done',m:l};const r=dayRec(D.p);return r?{k:'set',r}:{k:'pick'}}
 const dayNeed=r=>{const a=an(r),L=[...new Set(hardMiss(r,a).concat(a.short.map(s=>s.n)))];return{L,out:L.filter(n=>!inShop(n))}};
 const dayImg=(r,big)=>{const ph=PHOTOS.find(x=>x.r===r.n);return ph?`<img src="${blob(ph.a,big?undefined:1)}" alt="">`:wImg(r,big?1:0)};
-const mealImg=m=>{const r=recOf(m.r),ph=m.ph||(PHOTOS.find(p=>p.m===m.id)||{}).a;return ph?`<img src="${blob(ph,1)}" alt="">`:r?dayImg(r):OUTN.has(m.r)?`<i class="emx" data-e="${m.r==='배달'?'🥡':'🍽️'}"></i>`:'<img src="'+PGF()+'" alt="">'};
+const mealImg=m=>{const r=recOf(m.r),ph=m.ph||(PHOTOS.find(p=>p.m===m.id)||{}).a;return MPL[m.id]?`<img src="${MPL[m.id]}" alt="">`:ph?`<img src="${blob(ph,1)}" alt="">`:r?dayImg(r):OUTN.has(m.r)?`<i class="emx" data-e="${m.r==='배달'?'🥡':'🍽️'}"></i>`:'<img src="'+PGF()+'" alt="">'};
 const dayWho=n=>Object.keys(VOTES).filter(k=>VOTES[k].includes(n));
 
 /* ───── 넷이 정한 것: 고른 까닭 한 줄, 담기 질문 (2026-12-24) ───── */
@@ -6087,7 +6087,7 @@ const prHat=()=>({chef:15,crown:9}[PIGW.h]??(PIGW.h&&PIGW.h!=='ribbon'?9:PIGW.h?
 const prAte=()=>{const M=new Map();(st.meals||[]).forEach(m=>{if(m&&m.at&&m.r&&!OUTN.has(m.r)){const o=M.get(m.r)||{n:0,m,at:0};o.n++;if(m.at>o.at){o.at=m.at;if(m.ph||!o.m.ph)o.m=m}M.set(m.r,o)}});const A=[...M].sort((a,b)=>b[1].n-a[1].n||b[1].at-a[1].at),t=A.reduce((a,x)=>a+x[1].n,0);
   return A.length?`<section class="prc"><h2>따지가 먹은 집밥</h2><p><b>${t}끼</b> · ${A.length}가지</p><div class="prme" role="list">${A.slice(0,12).map(([n,o])=>`<span role="listitem" class="${o.n>=10?'g':o.n>=5?'s':o.n>=3?'z':''}"><i>${mealImg(o.m)}</i><b>${esc(n)}</b><small>${o.n}번</small></span>`).join('')}</div>${A[0][1].n<10?`<p class="hint">${A[0][1].n<3?'같은 요리를 세 번 하면 동메달이 생겨요':A[0][1].n<5?'다섯 번이면 은메달이에요':'열 번이면 금메달이에요'}</p>`:''}</section>`:''};
 /* 요즘 일주일: 빈 날을 누르면 그날 기록, 채운 날을 누르면 달력의 그날로 간다 */
-const prWeek=()=>{const D=[-6,-5,-4,-3,-2,-1,0].map(plus),n=D.filter(d=>dayMeals(d).length).length;return `<section class="prc"><div class="hh"><h2>요즘 뭐 먹었어요?</h2><button type="button" class="lnk" data-act="prlog" data-d="${TODAY}">기록 보기</button></div><p>${n===7?'일주일이 꽉 찼어요!':`빈 날을 누르면 바로 적을 수 있어요`}</p><div class="prwk">${D.map(d=>{const L=dayMeals(d),m=L.slice().reverse().find(x=>x.ph)||L[L.length-1],w=d===TODAY?'오늘':WKC[new Date(d+'T12:00').getDay()];return `<button type="button" class="${L.length?'on':''}${d===TODAY?' td':''}" data-act="${L.length?'prlog':'prday'}" data-d="${d}" aria-label="${+d.slice(5,7)}월 ${+d.slice(8)}일, ${L.length?esc(L.map(x=>x.r).join(', ')):'비었어요. 적기'}"><i>${m?mealImg(m):'+'}</i><small>${w}</small></button>`}).join('')}</div></section>`};
+const prWeek=()=>{const D=[-6,-5,-4,-3,-2,-1,0].map(plus),n=D.filter(d=>dayMeals(d).length).length;return `<section class="prc"><div class="hh"><h2>요즘 뭐 먹었어요?</h2><button type="button" class="lnk" data-act="prlog" data-d="${TODAY}">기록 보기</button></div><p>${n===7?'일주일이 꽉 찼어요!':`빈 날을 누르면 바로 적을 수 있어요`}</p><div class="prwk">${D.map(d=>{const L=dayMeals(d),m=L.slice().reverse().find(x=>x.ph||MPL[x.id]||PHOTOS.some(p=>p.m===x.id))||L[L.length-1],w=d===TODAY?'오늘':WKC[new Date(d+'T12:00').getDay()];return `<button type="button" class="${L.length?'on':''}${d===TODAY?' td':''}" data-act="${L.length?'prlog':'prday'}" data-d="${d}" aria-label="${+d.slice(5,7)}월 ${+d.slice(8)}일, ${L.length?esc(L.map(x=>x.r).join(', ')):'비었어요. 적기'}"><i>${m?mealImg(m):'+'}</i><small>${w}</small></button>`}).join('')}</div></section>`};
 /* 기록에서 다시 해 먹을 요리 하나: 열흘 넘게 안 먹은 것 중 별이 많고 자주 먹은 것부터 */
 const pgAgain=()=>{const M=new Map();(st.meals||[]).forEach(m=>{if(!m||!m.at||!m.r||OUTN.has(m.r)||!recOf(m.r))return;const o=M.get(m.r)||{n:0,s:0,at:0,m};o.n++;o.s=Math.max(o.s,+m.star||0);if(m.star===1)o.x=1;if(m.at>o.at){o.at=m.at;o.m=m}M.set(m.r,o)});const now=Date.now(),L=[...M].map(([n,o])=>({...o,k:o.n,n,d:Math.floor((now-o.at)/864e5)})).filter(o=>o.d>=10&&!o.x).sort((a,b)=>b.s*2+b.k-(a.s*2+a.k)||b.d-a.d).slice(0,5);return L.length&&!(DAYS[TODAY]||{}).p?L[new Date(TODAY).getDate()%L.length]:null};
 const prAgain=()=>{const o=pgAgain();if(!o)return'';const r=recOf(o.n);
@@ -6099,6 +6099,12 @@ const prDish=()=>{const l=pigLast();return l&&Date.now()-l.at<13e7&&!OUTN.has(l.
 function prGot(n,g){if(!prQ('.pr3'))return;prHop();buzz();const[x,y]=prAt(.5,.3);prFx(8,x,y,HRT);prSay(g>0?`${n}! 밥 ${g}그릇이 생겼어요`:`${n}! 맛있었겠다`,5200)}
 /* 기록 탭의 따지: 도장판 자리 */
 const prRecHTML=()=>{const b=pgBowl(),l=dayMeals(TODAY).length;return `<button type="button" class="prrec" data-act="pigopen"><img src="${PGF()}" alt=""><span><b>${b?`따지 밥 ${b}그릇`:'따지 밥그릇이 비었어요'}</b><small>${b?'먹이러 갈까요?':l?'내일도 적으면 또 생겨요':'오늘 먹은 걸 적으면 밥이 생겨요'}</small></span><em>Lv.${pgLv().l}</em>${IC.chev16}</button>`};
+/* 사진이 늦게 올라와도 열어 둔 방에 바로 보이게 */
+const prFresh=()=>{if(modal.querySelector('.pr3')&&!PRM)prSync(0)};
+/* 올리다 앱을 닫아도 사진을 잃지 않게: 작게 줄인 사진을 이 폰에 잠깐 두고, 다음에 켜면 이어서 올린다 */
+const phqGet=()=>{const q=ckLoad('omh_phq',{});return q&&typeof q==='object'?q:{}},phqSet=(id,v)=>{const q=phqGet();if(v)q[id]=v;else delete q[id];try{localStorage.setItem('omh_phq',JSON.stringify(q))}catch(e){}};
+async function phqKeep(m,f){try{const b=await shrink(f,900);const u=await new Promise((r,j)=>{const x=new FileReader();x.onload=()=>r(x.result);x.onerror=j;x.readAsDataURL(b)});if(!m.ph&&u.length<9e5&&Object.keys(phqGet()).length<3)phqSet(m.id,{u,t:Date.now()})}catch(e){}}
+let PHQ=0;async function phqRun(){if(PHQ||!canPh())return;PHQ=1;for(const [id,o] of Object.entries(phqGet())){const m=(st.meals||[]).find(x=>x.id===id);if(!m||m.ph||Date.now()-o.t>6048e5){if(m||Date.now()-o.t>6048e5)phqSet(id);continue}try{const b=await(await fetch(o.u)).blob();await upMealPhoto(m,b,false)}catch(e){}}}
 const prQ=s=>modal.querySelector(s);
 /* 움직이는 것은 그대로 두고 숫자와 단추만 바꾼다 */
 function prSync(o){const r=prQ('.pr3');if(!r)return;const d=document.createElement('div');d.innerHTML=pigRoomHTML();const n=d.firstChild,y=modal.scrollTop;[...n.children].forEach((c,i)=>{if(i)r.children[i].replaceWith(c)});const a=prQ('.prt'),b=n.querySelector('.prt');if(a&&b){a.querySelector('em').style.width=b.querySelector('em').style.width;a.querySelector('b').textContent=b.querySelector('b').textContent;a.querySelector('span').textContent=b.querySelector('span').textContent}
@@ -6827,11 +6833,12 @@ function laddView(){
  <div class="sheetbar"><button class="pri" data-act="laddok">기록하기</button><button data-act="close">취소</button></div>`;
 }
 const laddKeep=()=>{if(!LADD)return;LADD.n=(document.getElementById('laddn')||{}).value??LADD.n;LADD.memo=(document.getElementById('laddm')||{}).value??LADD.memo;LADD.where=(document.getElementById('laddw')||{}).value??LADD.where};
+const MPL={};
 async function upMealPhoto(m,f,quiet){
- if(!canPh())return;if(!quiet)toast('사진을 올리는 중이에요…');
- try{try{run('dbg','start '+(f&&f.size)+' '+(f&&f.type)+' gs='+HAS_GS);}catch(e){}const b=HAS_GS?await shrink(f):f;const res=await ASSETS.upload(b);m.ph=res.id;const mm=(st.meals||[]).find(x=>x.id===m.id);if(mm)mm.ph=res.id;
+ if(!canPh())return;try{MPL[m.id]=MPL[m.id]||URL.createObjectURL(f)}catch(e){}const kp=phqGet()[m.id]?null:phqKeep(m,f);prFresh();if(!quiet)toast('사진을 올리는 중이에요…');
+ try{const res=await ASSETS.upload(f);m.ph=res.id;const mm=(st.meals||[]).find(x=>x.id===m.id);if(mm)mm.ph=res.id;
   wr('meals/'+m.id,()=>DB.doc('meals/'+m.id).set(mealDoc(m)));
-  await DB.collection('photos').doc(rid()).set({r:m.r,a:res.id,at:Date.now(),m:m.id});
+  if(kp)await kp;phqSet(m.id);await DB.collection('photos').doc(rid()).set({r:m.r,a:res.id,at:Date.now(),m:m.id});prFresh();
   toast('찰칵! 이제 이 사진이 레시피에 보여요')}catch(err){fail(err)}
 }
 const dropAsset=a=>{try{if(ASSETS&&ASSETS.delete&&DB&&canWrite)ASSETS.delete(a).catch(()=>{})}catch(_){}};
@@ -6842,7 +6849,7 @@ function logDel(id){
  PHOTOS=PHOTOS.filter(p=>!pids.includes(p.id));toast('기록을 지웠어요');LANIM={t:'day'};render();
 }
 function photoDel(a){
- const pids=PHOTOS.filter(p=>p.a===a).map(p=>p.id);dropAsset(a);if(DB&&canWrite)pids.forEach(pid=>DB.doc('photos/'+pid).delete().catch(fail));PHOTOS=PHOTOS.filter(p=>p.a!==a);
+ const pids=PHOTOS.filter(p=>p.a===a).map(p=>p.id);dropAsset(a);if(DB&&canWrite)pids.forEach(pid=>DB.doc('photos/'+pid).delete().catch(fail));PHOTOS=PHOTOS.filter(p=>p.a!==a);(st.meals||[]).forEach(m=>{if(m.ph===a)delete MPL[m.id]});
  (st.meals||[]).filter(m=>m.ph===a).forEach(m=>{delete m.ph;if(DB&&canWrite)wr('meals/'+m.id,()=>DB.doc('meals/'+m.id).set(mealDoc(m)))});
  toast('사진을 지웠어요');render();
 }
@@ -7422,12 +7429,12 @@ async function initDB(){
   const err=e=>{clearTimeout(timer);if(e&&e.code==='revoked'){DB=null;syncState='local'}else syncState='slow';setSync()};
   try{ASSETS=await window.claude.use('assets')}catch(e){ASSETS=null}
   db.collection('videos').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const v=d.data();if(v&&/^[A-Za-z0-9_-]{11}$/.test(v.v||''))o[d.id]=v});VIDS=o;if(openId!=null&&!document.getElementById('rp').hidden&&VPIN===null)openR(R[openId])},()=>{});
-  db.collection('photos').onSnapshot(s=>{PHOTOS=s.docs.map(d=>Object.assign({},d.data(),{id:d.id})).filter(x=>x.r&&x.a).sort((a,b)=>(b.at||0)-(a.at||0));if(openId!=null&&!document.getElementById('rp').hidden)openR(R[openId]);render()},()=>{});
+  db.collection('photos').onSnapshot(s=>{PHOTOS=s.docs.map(d=>Object.assign({},d.data(),{id:d.id})).filter(x=>x.r&&x.a).sort((a,b)=>(b.at||0)-(a.at||0));if(openId!=null&&!document.getElementById('rp').hidden)openR(R[openId]);render();prFresh()},()=>{});
   try{db.doc('settings/basics').onSnapshot(d=>{if(d.exists){const v=d.data()||{};let ch=false;if(Array.isArray(v.on)){setBasics(v.on);ch=true}if(typeof v.urg!=='undefined'){setUrg(v.urg);ch=true}if(v.home&&typeof v.home==='object'){setHome(v.home);ch=true}if(ch)render()}},()=>{});}catch(e){}
   try{db.doc('settings/kitchen').onSnapshot(d=>{if(d.exists){const v=d.data();st.kit=Object.fromEntries(KITS.map(([k])=>[k,!!v[k]]));render()}},()=>{});}catch(e){}
   db.collection('sauceinfo').onSnapshot(s=>{s.docs.forEach(d=>{const v=d.data();if(v&&v.name)SINFO[sKey(v.name)]=v})},()=>{});
   db.collection('airecipes').onSnapshot(s=>{s.docs.forEach(d=>{if((d.data().at||0)<1797161400000)return;const r=addAIRecipe(d.data(),false,d.id);if(r){r.tmp=false;r.hidden=false;r.aid=d.id}});render()},()=>{});
-  db.collection('meals').onSnapshot(s=>{st.meals=s.docs.map(d=>Object.assign({},d.data(),{id:d.id})).filter(x=>x.r).map(x=>(RENAMED[x.r]&&(x.r=RENAMED[x.r]),x));render()},()=>{});
+  db.collection('meals').onSnapshot(s=>{st.meals=s.docs.map(d=>Object.assign({},d.data(),{id:d.id})).filter(x=>x.r).map(x=>(RENAMED[x.r]&&(x.r=RENAMED[x.r]),x));render();prFresh();if(!PHQ)setTimeout(phqRun,5000)},()=>{});
   ckSubscribe(db);
   daySubscribe(db);famSubscribe(db);
   let firstP=true,firstS=true;
