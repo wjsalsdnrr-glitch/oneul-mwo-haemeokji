@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-30-1140';
+  const POLL_MS = 15000, BUILD = '2026-12-30-1250';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -6534,7 +6534,7 @@ const orDot=(()=>{const C={};return (t,b)=>{const id=t+(b||'');if(C[id])return C
 const orSky=(c,W,H,d)=>{c.width=W*d;c.height=H*d;const x=c.getContext('2d');x.scale(d,d);let h=11;const R=()=>(h=(h*16807)%2147483647)/2147483647;for(let i=0,n=Math.round(W*H/2600);i<n;i++){const q=R(),y=R();x.globalAlpha=(.1+R()*.4)*(1-y*.6);x.fillStyle=q>.75?'#ffdcc4':'#fff';x.beginPath();x.arc(R()*W,y*H,q>.95?1.2:.6,0,7);x.fill()}};
 const IC_RST='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
 const orPref=()=>`<div class="orp"><p><b>내 입맛에 맞춰 보세요</b><button type="button" data-act="wineprefx" aria-label="맛, 가격, 검색, 요리, 종류 모두 초기화">${IC_RST}초기화</button></p><div class="wpf">${WPX.map((l,i)=>`<label class="wpr1${i===4?' wpx':''}"><span>${l} <b>${wpWord(i,WPF[i])}</b></span><span class="wpt"><input type="range" min="0" max="${wMx(i)}" step="1" value="${WPF[i]}" data-ax="${i}" aria-label="${l}" aria-valuetext="${wpWord(i,WPF[i])}" style="--f:${WPF[i]/wMx(i)}" class="${WPF[i]?'':'off'}"><i aria-hidden="true">${Array.from({length:wMx(i)+1},(_,n)=>`<u>${i===4?WPT[n]:isW()?WWORD[i][n]||'–':n||'–'}</u>`).join('')}</i></span></label>`).join('')}</div></div>`;
-function orbitHTML(){return `<div class="orlw"><button type="button" class="tdb" data-act="winetoday">오늘 요리</button><div id="orl" class="orl" role="group" aria-label="요리 묶음"></div></div><div id="ors" class="orl ors"></div><div class="orb"><canvas id="orsky" aria-hidden="true"></canvas><div class="orv"><canvas id="orc" role="img" aria-label="와인을 둥글게 놓은 그림. 인기 많은 와인일수록 안쪽에 있어요. 위 버튼으로 요리를 고르거나 목록으로 볼 수 있어요"></canvas><div class="orzc"><button type="button" data-act="orbz" data-k="1" aria-label="가까이">＋</button><button type="button" data-act="orbz" data-k="-1" aria-label="멀리">－</button></div><button type="button" id="orzb" data-act="orbz" data-k="0" hidden>전체 보기</button></div><button type="button" id="orh" class="orh" data-act="orbn" disabled></button><div id="orcard" aria-live="polite"></div>${orPref()}<div class="orz"><button type="button" class="pri" data-act="orbr">딱 맞는 한 병!</button></div></div>`}
+function orbitHTML(){return `<div class="orlw"><button type="button" class="tdb" data-act="winetoday">오늘 요리</button><div id="orl" class="orl" role="group" aria-label="요리 묶음"></div></div><div id="ors" class="orl ors"></div><div class="orb"><canvas id="orsky" aria-hidden="true"></canvas><div class="orv"><canvas id="orc" role="img" aria-label="와인을 둥글게 놓은 그림. 인기 많은 와인일수록 안쪽에 있어요. 위 버튼으로 요리를 고르거나 목록으로 볼 수 있어요"></canvas><span id="orsrt" hidden>평점 높은 순</span><div class="orzc"><button type="button" data-act="orbz" data-k="1" aria-label="가까이">＋</button><button type="button" data-act="orbz" data-k="-1" aria-label="멀리">－</button></div><button type="button" id="orzb" data-act="orbz" data-k="0" hidden>전체 보기</button></div><button type="button" id="orh" class="orh" data-act="orbn" disabled></button><div id="orcard" aria-live="polite"></div>${orPref()}<div class="orz"><button type="button" class="pri" data-act="orbr">딱 맞는 한 병!</button></div></div>`}
 function orbitSync(){const o=ORB;if(!o||!byId('orc'))return;const f=wineFind(true);o.seen=performance.now();o.all=!WTY&&!WDISH&&!WQT&&!WMK&&!wpOn();o.on=new Set(f.map(w=>w.id));
   /* 요리 숫자: 맛·가격·종류·검색은 따지고, 고른 요리는 빼고 센다. 여러 요리에 어울리는 와인은 요리마다 센다 */
   const dw=WDISH;WDISH='';const base=dw?wineFind(true):f;WDISH=dw;const c={},cs={};base.forEach(w=>{new Set((w.c||[]).map(k=>WDT[k]&&WDT[k][0])).forEach(k=>{if(k)c[k]=(c[k]||0)+1});(w.c||[]).forEach(k=>cs[k]=(cs[k]||0)+1)});o.K.forEach(g=>g.m=c[g.k]||0);if(ORK!=null&&!o.K.some(g=>g.k===ORK))ORK=null;
@@ -6595,13 +6595,13 @@ let ORLOST=0;function orbitMount(){const cv=byId('orc');if(!cv||cv.dataset.on||!
   const keep=was&&was.lq===LQ&&(!was.dead||was.lost)?was.view():null;cv.dataset.on=1;if(ORB){ORB.dead=true;if(ORB.end)ORB.end()}
   const G=orbitGL(cv);if(!G){WVIEW='list';byId('view').innerHTML=wineTabHTML();return}
   const o=ORB=Object.assign(orbitLayout(),{cv,src:WINES,lq:LQ,rot:keep?keep.rot:0,auto:keep?keep.auto:0,av:0,z:1,x:0,y:0,v:0,vt:0,px:0,py:0,dirty:true,vis:true,born:reduce()||keep?0:performance.now(),seen:performance.now(),end:G.end}),P=new Map();let W=0,H=0,fit=1,last=0,anim=null,tap=null,pd=0,fr=0,ink=false,A0=null,okey='',focus='',ft=0,ms=[],ringK='',ringV=null,mf=0,pz=null,wz=0;
-  wFonts().then(()=>{ink=true;okey='';o.dirty=true});
+  wFonts().then(()=>{ink=true;okey='';o.dirty=true;if(!o.dead&&A0)atlas(!!o.ak)});
   /* 그림판 0: 빈 병 12가지와 빛 */
-  const AK=Object.entries(WAK).filter(([y])=>LC().ty.includes(y)).flatMap(([y,k])=>Array.from({length:WAI[y]},(_,i)=>k+(i+1)));Promise.all(AK.map(k=>new Promise(r=>{const m=orImg(`wine/${k}.webp`);if(m.ok)r();else{m.addEventListener('load',()=>r(),{once:true});m.addEventListener('error',()=>r(),{once:true})}}))).then(()=>{if(!o.dead)atlas(true)});
+  const AK=Object.entries(WAK).filter(([y])=>LC().ty.includes(y)).flatMap(([y,k])=>Array.from({length:WAI[y]},(_,i)=>k+(i+1)));Promise.all(AK.map(k=>new Promise(r=>{const m=orImg(`wine/${k}.webp`);if(m.ok)r();else{m.addEventListener('load',()=>r(),{once:true});m.addEventListener('error',()=>r(),{once:true})}}))).then(()=>{if(!o.dead){o.ak=1;atlas(true)}});
   const atlas=full=>{const c=document.createElement('canvas');c.width=2048;c.height=1024;const x=c.getContext('2d'),U={};x.imageSmoothingQuality='high';let X=16;if(full)AK.forEach(k=>{const m=orImg(`wine/${k}.webp`);if(!m.ok)return;const h=480,w=Math.round(h*m.naturalWidth/m.naturalHeight);x.drawImage(m,X,16,w,h);U[k]={u:[X/2048,16/1024,(X+w)/2048,496/1024],r:w/h};X+=w+16});
     X=16;const dot=(id,s,q)=>{x.drawImage(s,X,560,q,q);U[id]={u:[X/2048,560/1024,(X+q)/2048,(560+q)/1024]};X+=q+16};LC().ty.forEach(y=>{dot(y,orDot(y),64);dot('g'+y,orDot(y,48),128)});dot('gold',orDot('gold',96),256);dot('ruby',orDot('ruby',96),256);
     const l=x.createLinearGradient(0,560,0,624);l.addColorStop(0,'rgba(255,255,255,0)');l.addColorStop(.5,'#fff');l.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=l;x.fillRect(X,560,48,64);U.line={u:[(X+20)/2048,560/1024,(X+28)/2048,624/1024]};X+=64;
-    const s=x.createRadialGradient(X+64,624,0,X+64,624,64);s.addColorStop(0,'rgba(0,0,0,.6)');s.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=s;x.fillRect(X,560,128,128);U.shade={u:[X/2048,560/1024,(X+128)/2048,688/1024]};G.put(0,0,0,c);A0=U;o.dirty=true};atlas(false);
+    const s=x.createRadialGradient(X+64,624,0,X+64,624,64);s.addColorStop(0,'rgba(0,0,0,.6)');s.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=s;x.fillRect(X,560,128,128);U.shade={u:[X/2048,560/1024,(X+128)/2048,688/1024]};{const K=[...new Set(WINES.map(w=>w.v?w.v[0].toFixed(1):'-'))].slice(0,45);x.textAlign='center';x.textBaseline='middle';K.forEach((k,i)=>{const X=8+i%15*134,Y=834+Math.floor(i/15)*62;x.font=`700 ${k==='-'?25:36}px "Pretendard Variable",Pretendard,sans-serif`;x.fillStyle=k==='-'?'#6B7684':'#a33f27';x.fillText(k==='-'?'평점 없음':'★'+k,X+63,Y+28);U['r'+k]={u:[X/2048,Y/1024,(X+126)/2048,(Y+54)/1024]}})}G.put(0,0,0,c);A0=U;o.dirty=true};atlas(false);
   /* 그림판 1: 이름이 인쇄된 병 200칸. 그림판 3: 가까이서 보는 큰 병 48칸. 오래 안 쓴 칸부터 비운다 */
   const BK=[{u:1,w:OCW,h:OCH,n:OCN,r:OCR},{u:3,w:OBW,h:OBH,n:OBN,r:OBR}].map(b=>Object.assign(b,{cells:new Map(),free:Array.from({length:b.n*b.r},(_,i)=>i),want:new Map(),wait:[],full:false}));
   o.cells=BK[0].cells;o.cells2=BK[1].cells;o.fresh=id=>BK.forEach(b=>{const c=b.cells.get(id);if(c){c.old=1;o.dirty=true}});
@@ -6619,34 +6619,40 @@ let ORLOST=0;function orbitMount(){const cv=byId('orc');if(!cv||cv.dataset.on||!
   /* 멀리서는 비스듬히 누운 원반(앞은 크고 뒤는 작다). 다가가면 고리가 풀리면서 병이 진열장처럼 나란히 선다.
      병 높이(tall)는 다가갈수록 커지기만 하고, 병 사이도 그 높이에 맞춰 벌어져서 겹치지 않는다.
      전에는 다가가면 큰 병을 반으로 줄이고 가운데 구슬만 키워서 술이 오히려 안 보였다 (2026-12-29) */
-  const LX=.43,LY=1.07,flat=z=>{const k=Math.min(1,Math.max(0,(z-1)/1.3));return k*k*(3-2*k)},cap=()=>H*.62,
+  /* 진열장 (2026-12-30): 다가가면 평점 높은 술부터 왼쪽 위에서 오른쪽으로, 줄 맞춰 선다. 한 줄은 늘 화면 폭에 꼭 맞고 위아래로만 넘긴다 */
+  const flat=z=>{const k=Math.min(1,Math.max(0,(z-1)/1.3));return k*k*(3-2*k)},cap=()=>Math.max(60,Math.min(H*.62,H-108)),
     tall=z=>Math.min(cap(),Math.max(H*.35*z/4.8,o.big*1.54*Math.pow(z,.35))),
     zM=()=>Math.max(2.6,Math.min(9,4.8*.62/.35,Math.pow(cap()/(o.big*1.54),1/.35))),
     pj=(wx,wy,z,f=flat(z))=>{const s=fit*z,q=Math.hypot(wx,wy)||1,k=1+(1-f)*.24*wy/Math.max(q,o.R*.55);return [wx*s*k,wy*s*(.68+.32*f)*k,k]};
-  const cyy=(z=o.z)=>H*(.4+.1*flat(z)),lim=()=>{const f=flat(o.z),r=o.R*fit*(o.z-1)*(1-f),t=tall(o.z)*f;return [r+(o.lw||0)*t,r+(o.lh||0)*t]};
+  const cyy=(z=o.z)=>H*(.4+.1*flat(z)),colN=z=>(W-8)/(tall(z)*.62),sx=()=>(W-8)/(o.N||6),sy=z=>tall(z)+40,
+    yr=(z=o.z)=>{const T=tall(z),a=62+T/2-cyy(z);return [Math.min(a,H-46-T/2-((o.rows||1)-1)*sy(z)-cyy(z)),a]};
   /* 병 하나의 높이. 멀리서 크게 보이던 병은 더 커지고, 별빛이던 병은 진열장 크기로 자란다 */
   const high=(d,wx,wy,z=o.z,f=flat(z),T=tall(z))=>{const c=1+.24*wy/Math.max(Math.hypot(wx,wy)||1,o.R*.55),g0=d.h*o.big*c*c*(.55+.45*Math.min(1,d.v)),g=Math.max(g0,Math.min(cap(),g0*Math.pow(z,.35)));return g*(1-f)+f*Math.max(g,T)};
-  const hint=()=>{cv.style.touchAction=o.z>1.05?'none':'pan-y';const h=byId('orh'),t=byId('orzb');if(t&&t.hidden!==o.z<=1.05)t.hidden=o.z<=1.05;if(!h)return;const w=o.z>1.6&&focus?o.D.find(d=>d.w.id===focus):null,q=w?`<b>${esc(w.w.n)}</b><span>${w.w.v?`<b class="wvs">★ ${w.w.v[0].toFixed(1)}</b> · `:''}${esc([w.w.y,w.w.z||w.w.f,wBand(w.w)].filter(Boolean).join(' · '))}</span>`:o.z>1.05?lqT('병을 콕 누르면 정체가 나와요'):'콕 누르면 가까이, 휙 밀면 빙글';if(h._q!==q){h._q=q;h.innerHTML=q;h.dataset.w=w?w.w.id:'';h.disabled=!w;h.classList.toggle('on',!!w);if(w)wPre(w.w);if(w&&h.animate&&!reduce())h.firstChild.animate([{opacity:.25},{opacity:1}],{duration:200,easing:'ease-out'})}};
-  /* 밀 수 있는 끝: 나란히 섰을 때는 화면 가운데가 가장 가까운 병에서 멀어지지 않는다(모서리의 빈 곳으로 밀려나지 않게) */
-  const bound=(x,y)=>{const [m,n]=lim();x=Math.max(-m,Math.min(m,x));y=Math.max(-n,Math.min(n,y));if(flat(o.z)>.9){const T=tall(o.z),u=-x/T,v=-y/T;let b=null,q=1e9;for(const d of o.D){if(!d.ts||d.xt==null)continue;const r=((u-d.xt)/.5)**2+((v-d.yt)/.7)**2;if(r<q){q=r;b=d}}if(q>1&&b){const k=1/Math.sqrt(q);x=-(b.xt+(u-b.xt)*k)*T;y=-(b.yt+(v-b.yt)*k)*T}}return [x,y]};
+  const hint=()=>{cv.style.touchAction=o.z>1.05?'none':'pan-y';const h=byId('orh'),t=byId('orzb');if(t&&t.hidden!==o.z<=1.05)t.hidden=o.z<=1.05;{const q=byId('orsrt');if(q&&q.hidden!==o.z<=1.05)q.hidden=o.z<=1.05}if(!h)return;const w=o.z>1.6&&focus?o.D.find(d=>d.w.id===focus):null,q=w?`<b>${esc(w.w.n)}</b><span>${w.w.v?`<b class="wvs">★ ${w.w.v[0].toFixed(1)}</b> · `:''}${esc([w.w.y,w.w.z||w.w.f,wBand(w.w)].filter(Boolean).join(' · '))}</span>`:o.z>1.05?lqT('병을 콕 누르면 정체가 나와요'):'콕 누르면 가까이, 휙 밀면 빙글';if(h._q!==q){h._q=q;h.innerHTML=q;h.dataset.w=w?w.w.id:'';h.disabled=!w;h.classList.toggle('on',!!w);if(w)wPre(w.w);if(w&&h.animate&&!reduce())h.firstChild.animate([{opacity:.25},{opacity:1}],{duration:200,easing:'ease-out'})}};
+  /* 밀 수 있는 끝: 첫 줄은 위 단추 아래, 마지막 줄은 바닥 위에서 멈춘다 */
+  const bound=(x,y)=>{const f=flat(o.z),q=o.R*fit*(o.z-1)*(1-f),[a,b]=yr();return [Math.max(-q,Math.min(q,x)),Math.max(a*f-q,Math.min(b*f+q,y))]};
   const clamp=()=>{o.z=Math.min(zM(),Math.max(1,o.z));[o.x,o.y]=bound(o.x,o.y);if(o.z<=1.01)o.x=o.y=0};
   const bn=g=>{if(!o.born)return 1;const k=Math.max(0,Math.min(1,(performance.now()-o.born-g*70)/1100));return 1-(1-k)**4};
   const wpos=(d,b=bn(d.g))=>{const a=(d.ca==null?d.a:d.ca)+o.rot+o.auto*(d.g%2?-1:1)*(1.25-d.g*.09)-(1-b)*1.6,q=(d.cr==null?d.r:d.cr)*(.3+.7*b)*(1+(1-(d.v>.13?1:d.v/.13||0))*.16);return [Math.cos(a)*q,Math.sin(a)*q]};
   /* 화면을 옮기지 않았을 때 병이 서는 자리 */
-  const raw=(d,z=o.z,f=flat(z))=>{const [a,b]=wpos(d),q=pj(a,b,z,f),y0=cyy(z);if(!f||d.lx==null)return [W/2+q[0],y0+q[1],q[2],b,a];const t=tall(z)*f;return [W/2+q[0]*(1-f)+d.lx*t,y0+q[1]*(1-f)+d.ly*t,q[2],b,a]};
+  const raw=(d,z=o.z,f=flat(z))=>{const [a,b]=wpos(d),q=pj(a,b,z,f),y0=cyy(z);if(!f||d.lx==null)return [W/2+q[0],y0+q[1],q[2],b,a];return [W/2+q[0]*(1-f)+d.lx*sx()*f,y0+q[1]*(1-f)+d.ly*sy(z)*f,q[2],b,a]};
   const pos=d=>{const p=raw(d);p[0]+=o.x;p[1]+=o.y;return p};
-  /* 다가갈 때 설 자리(병 높이를 1로 잰 좌표). 인기 많은 병이 가운데, 고리에서 있던 방향을 그대로 지킨다 */
-  const lay=now=>{const L=o.D.filter(d=>d.ts),n=L.length;let h=n;o.D.forEach((d,i)=>{if(d.ts)h=h*31+i|0});if(!now&&h===o.lk)return;o.lk=h;o.lw=o.lh=0;if(!n)return;
-    const e=Math.max(1,W/H),C=[];for(let r=Math.sqrt(n*LX*LY/Math.PI/e)+1.2;C.length<n;r+=1){C.length=0;for(let j=Math.ceil(-r/LY);j*LY<=r;j++){const v=j*LY,w=Math.sqrt(Math.max(0,r*r-v*v))*e,s=j&1?LX/2:0;for(let i=Math.ceil((-w-s)/LX);i*LX+s<=w;i++)C.push([i*LX+s,v])}}
-    C.sort((a,b)=>(a[0]/e)**2+a[1]**2-(b[0]/e)**2-b[1]**2);C.length=n;const mu=C.reduce((s,c)=>s+c[0],0)/n,mv=C.reduce((s,c)=>s+c[1],0)/n;C.forEach(c=>{c[0]-=mu;c[1]-=mv;o.lw=Math.max(o.lw,Math.abs(c[0]));o.lh=Math.max(o.lh,Math.abs(c[1]));c[2]=Math.atan2(c[1],c[0]/e)});
-    L.forEach(d=>{const p=wpos(d);d.an=Math.atan2(p[1],p[0])});let at=0;o.G.forEach((g,gi)=>{const X=L.filter(d=>d.g===gi).sort((a,b)=>a.an-b.an),Y=C.slice(at,at+=X.length).sort((a,b)=>a[2]-b[2]);X.forEach((d,i)=>{d.xt=Y[i][0];d.yt=Y[i][1];if(now||d.lx==null||d.s<.05){d.lx=d.x1=d.xt;d.ly=d.y1=d.yt}})})};o.lay=lay;
+  /* 설 자리: 평점 순서대로 칸을 채운다. 평점이 같으면 평가가 많은 술이 앞, 평점이 없는 술은 맨 뒤.
+     칸 수가 바뀌면 잡고 있던 병(A)은 그대로 두고 나머지가 미끄러져 새 자리로 간다 */
+  const byR=(a,b)=>{const x=a.w.v,y=b.w.v;return (y?y[0]:0)-(x?x[0]:0)||(y&&+y[1]||0)-(x&&+x[1]||0)||wHash(a.w.id)-wHash(b.w.id)};
+  const lay=(now,z=anim?anim.z1:o.z,A=null)=>{const L=o.D.filter(d=>d.ts),n=L.length;let h=n;o.D.forEach((d,i)=>{if(d.ts)h=h*31+i|0});const N=Math.max(3,Math.min(12,Math.round(colN(z)))),ch=h!==o.lk;if(!now&&!ch&&N===o.N)return;
+    const near=!now&&flat(o.z)>.97&&L.some(d=>d.lx!=null),old=near?L.map(d=>d.lx==null||d.s<.05?null:pos(d)):null,ay=A&&A.lx!=null?pos(A)[1]:0;o.lk=h;o.N=N;o.rows=Math.max(1,Math.ceil(n/N));if(!n)return;
+    const S=L.slice().sort(byR),c=(Math.min(n,N)-1)/2;S.forEach((d,i)=>{d.xt=i%N-c;d.yt=Math.floor(i/N)});o.first=S[0];
+    if(!near){L.forEach(d=>{d.lx=d.x1=d.xt;d.ly=d.y1=d.yt});return}
+    if(ch){o.fx=o.first;o.y=yr()[1]}else if(A)o.y=ay-cyy()-A.yt*sy(o.z);if(!anim)o.x=0;[,o.y]=bound(0,o.y);
+    L.forEach((d,i)=>{const q=old[i];if(d!==A&&q&&q[1]>-H*.5&&q[1]<H*1.5){d.lx=d.x1=(q[0]-W/2)/sx();d.ly=d.y1=(q[1]-cyy()-o.y)/sy(o.z)}else{d.lx=d.x1=d.xt;d.ly=d.y1=d.yt}});o.sim=Math.max(o.sim||0,performance.now()+900);o.dirty=true};o.lay=lay;
   /* 그 자리에서 가장 가까운 병, 손가락이 닿은 병 */
   const mid=(x,y)=>{let b=null,m=1e12;for(const d of o.D){if(!d.ts)continue;const p=pos(d),q=(p[0]-x)**2+(p[1]-y)**2;if(q<m){m=q;b=d}}return b};
   const hit=(x,y)=>{let b=null,m=1.25;const f=flat(o.z),T=tall(o.z);for(const d of o.D){if(!d.ts||d.v<.5)continue;const p=pos(d),h=high(d,p[4],p[3],o.z,f,T);if(h<9)continue;const q=Math.max(Math.abs(p[0]-x)/Math.max(14,h*.22),Math.abs(p[1]-y)/Math.max(18,h*.52));if(q<m){m=q;b=d}}return b};
   /* 다가가기: 고른 병(없으면 지금 가운데 있는 병)이 화면 가운데로 곧장 온다. 천천히 출발해 빠르게 붙고 부드럽게 멈춘다 */
   const glide=(a,e)=>{o.z=a.z0*Math.pow(a.z1/a.z0,e);if(a.d){const p=raw(a.d);o.x=a.sx+(a.ex-a.sx)*e-p[0];o.y=a.sy+(a.ey-a.sy)*e-p[1]}else{o.x=a.x*(1-e);o.y=a.y*(1-e)}};
-  const to=(z,id)=>{o.px=o.py=0;const z0=o.z,z1=Math.min(zM(),Math.max(1,z)),near=z1>1.05;if(z0<=1.05&&near)lay(true);if(!id&&z0<=1.05)id=ORS;let d=near&&id?o.D.find(d=>d.w.id===id&&d.ts):null;const own=!!d;if(!d&&near&&z0>1.05)d=mid(W/2,H/2);
-    const p=d&&pos(d),m=own||z1>z0,A={t:performance.now(),ms:own?1000:720,z0,z1,d,x:o.x,y:o.y};if(d){A.sx=p[0];A.sy=p[1];A.ex=m?W/2:p[0];A.ey=m?H/2:p[1]}if(reduce()){glide(A,1);clamp();hint();o.dirty=true;return}anim=A};o.to=to;
+  const to=(z,id)=>{o.px=o.py=0;const z0=o.z,z1=Math.min(zM(),Math.max(1,z)),near=z1>1.05;let d=null;if(near){const g=id?o.D.find(d=>d.w.id===id&&d.ts):null;if(z0<=1.05){lay(true,z1);d=g||(ORS&&o.D.find(d=>d.w.id===ORS&&d.ts))||o.first}else{const c=o.fx&&o.fx.ts?pos(o.fx)[1]:-1;d=g||(c>0&&c<H?o.fx:mid(W/2,H/2));if(flat(z1)>.97)lay(false,z1,d)}}o.fx=d||null;
+    const p=d&&pos(d),A={t:performance.now(),ms:id?1000:z0<=1.05?900:720,z0,z1,d,x:o.x,y:o.y};if(d){A.sx=p[0];A.sy=p[1];A.ex=W/2;A.ey=H/2;if(flat(z1)>.97){const [a,b]=yr(z1),y=d.yt*sy(z1)+cyy(z1);A.ex=W/2+d.xt*sx();A.ey=y+Math.max(a,Math.min(b,Math.max(H/2,62+tall(z1)/2)-y))}}if(reduce()){glide(A,1);clamp();hint();o.dirty=true;return}anim=A};o.to=to;
   /* ＋ － 한 번에 한 칸씩: 전체 → 여러 병 → 가까이 → 아주 가까이 */
   o.zs=k=>{const M=zM(),z=anim?anim.z1:o.z,S=[1,2.6,4.8,M].filter((x,i,a)=>x<=M&&a.indexOf(x)===i);return k>0?S.find(x=>x>z*1.12)||M:S.reverse().find(x=>x<z/1.12)||1};
   const ease=k=>(1-(1+7.5*k)*Math.exp(-7.5*k))/(1-8.5*Math.exp(-7.5));
@@ -6655,28 +6661,31 @@ let ORLOST=0;function orbitMount(){const cv=byId('orc');if(!cv||cv.dataset.on||!
     
     /* 고리: 옅은 빛띠와 가는 선. 뒤는 흐리고 앞은 또렷하다 */
     const N=72,rk=o.born?'':[o.z,cx,cy,ORK,W].join();if(f>.96){}else if(rk&&rk===ringK)G.paste(ringV);else{const m0=G.mark();o.G.forEach((g,i)=>{const b=bs[i],fb=b*(1-f),m=(g.r0+g.r1)/2*(.3+.7*b),hot=false,bw=(g.r1-g.r0)*(.5+.18*f),lw=hot?1.7:1.05;let q=null;for(let j=0;j<=N;j++){const a=j/N*2*Math.PI,c=Math.cos(a),e=Math.sin(a),p0=pj(c*(m-bw),e*(m-bw),o.z,f),p1=pj(c*(m+bw),e*(m+bw),o.z,f),p=pj(c*m,e*m,o.z,f),l=Math.hypot(p[0],p[1])||1,nx=p[0]/l*lw,ny=p[1]/l*lw,h=[cx+p0[0],cy+p0[1],cx+p1[0],cy+p1[1],cx+p[0]-nx,cy+p[1]-ny,cx+p[0]+nx,cy+p[1]+ny,(hot?.95:.36)*(.45+.55*(1+e)/2)*fb];if(q){const u=U.line.u,al=(hot?.17:.05)*fb;G.quad(q[0],q[1],q[2],q[3],h[0],h[1],h[2],h[3],u,0,.93,.82,.72,al*3,0);G.quad(q[4],q[5],q[6],q[7],h[4],h[5],h[6],h[7],u,0,.86,.68,.56,Math.min(1,h[8]*1.9),0)}q=h}});ringK=rk;if(rk)ringV=G.keep(m0)}
-    B.length=F.length=0;const T=tall(o.z),tf=T*f,mg=Math.max(90,T*.85),fe=Math.max(0,Math.min(1,(o.z-1.5)/.9))*(anim&&anim.z1<1.05?0:1),mx=W/2,my=H/2;let fb=null,fd=1e9,Sel=null;const back=[],front=[];
-    for(const d of o.D){if(d.v<.012)continue;const w=wpos(d,bs[d.g]),q=pj(w[0],w[1],o.z,f);let x=q[0],y=q[1];if(f&&d.lx!=null){x=x*(1-f)+d.lx*tf;y=y*(1-f)+d.ly*tf}x+=cx;y+=cy;if(x<-mg||x>W+mg||y<-mg||y>H+mg)continue;
+    B.length=F.length=0;const T=tall(o.z),mg=Math.max(90,T*.85),fe=Math.max(0,Math.min(1,(o.z-1.5)/.9))*(anim&&anim.z1<1.05?0:1),fp=o.fx&&o.fx.ts?pos(o.fx):0,mx=fp?fp[0]:W/2,my=fp?fp[1]:H/2,gx=sx()*f,gy=sy(o.z)*f,tg=Math.max(0,(f-.6)/.4);let fb=null,fd=1e9,Sel=null;const back=[],front=[];
+    for(const d of o.D){if(d.v<.012)continue;const w=wpos(d,bs[d.g]),q=pj(w[0],w[1],o.z,f);let x=q[0],y=q[1];if(f&&d.lx!=null){x=x*(1-f)+d.lx*gx;y=y*(1-f)+d.ly*gy}x+=cx;y+=cy;if(x<-mg||x>W+mg||y<-mg||y>H+mg)continue;
       /* vb: 별빛(0)에서 병(1)으로. 고르지 않은 술은 다가가면 사라진다 */
       const l=d.ts,sel=l&&d.w.id===ORS,bk=w[1]<0,al=d.v*(1-f*(1-d.s));let h=high(d,w[0],w[1],o.z,f,T);const vb=sel?1:Math.max(Math.min(1,d.h*3),d.s*Math.min(1,Math.max(0,(h-6)/8)));if(al<.012)continue;
       if(vb<.99){const e=(l?3.6:2.5)*q[2]*q[2]*(1+.3*Math.min(1,o.z-1));(bk?back:front).push(x,y,e*2,(l?(bk?.55:.92):.8)*al*(1-vb)*bs[d.g],d.w.y)}
-      if(vb>.02){const r=(x-mx)**2+(y-my)**2;if(fe&&l){h*=1+.14*fe*Math.exp(-r/(T*T*.16));if(r<fd){fd=r;fb=d}}const it={d,x,y,h,l,bk,a:al*vb,q:h-Math.sqrt(r)*.12};if(sel)Sel=it;else(bk?B:F).push(it)}}
+      if(vb>.02){const r=(x-mx)**2+(y-my)**2;if(fe&&l){if(r<fd){fd=r;fb=d}}const it={d,x,y,h,l,bk,a:al*vb,q:h-Math.sqrt(r)*.12};if(sel)Sel=it;else(bk?B:F).push(it)}}
     const dust=L=>{for(let i=0;i<L.length;i+=5)G.box(L[i],L[i+1],L[i+2],L[i+2],U[L[i+4]].u,0,L[i+3]*.55,0)};
-    const bottle=(p,gl)=>{const d=p.d,h=p.h,a=(p.l&&p.bk?.8+.2*Math.min(1,f*2):1)*Math.min(1,p.a)*bs[d.g];if(h<3)return;if(p.l&&gl){const e=h*1.5;G.box(p.x,p.y,e,e,U['g'+d.w.y].u,0,.2*a*(p.bk?.6+.4*f:1)*(1-f*.45),0);if(WDR.has(d.w.id)){const e2=h*1.75;G.box(p.x,p.y,e2,e2,U.gold.u,0,.7*a*(p.bk?.75:1),0)}}G.box(p.x,p.y+h*.49,h*.46,h*.13,U.shade.u,0,.55*a);
+    const bottle=(p,gl)=>{const d=p.d,h=p.h,a=(p.l&&p.bk?.8+.2*Math.min(1,f*2):1)*Math.min(1,p.a)*bs[d.g];if(h<3)return;if(p.l&&gl){const e=h*1.5;G.box(p.x,p.y,e,e,U['g'+d.w.y].u,0,.2*a*(p.bk?.6+.4*f:1)*(1-f*.45),0);if(WDR.has(d.w.id)){const e2=h*1.75;G.box(p.x,p.y,e2,e2,U.gold.u,0,.7*a*(p.bk?.75:1),0)}if(d===fb&&tg&&d.w.id!==ORS)G.box(p.x,p.y,h*1.5,h*1.5,U.gold.u,0,.6*tg,0)}G.box(p.x,p.y+h*.49,h*.46,h*.13,U.shade.u,0,.55*a);
       /* 라벨: 크게 보이면 큰 칸, 아니면 작은 칸. 새 칸이 올 때까지는 있던 그림 위에 겹쳐 가며 바꾼다 */
       const id=d.w.id,big=!ORLOST&&h*G.d>230,c2=use(BK[1],id),c1=use(BK[0],id),r2=BK[1].cells.get(id),r1=BK[0].cells.get(id);if(h>19){if(big&&!(BK[1].full&&!r2)){if(!r2||r2.old)BK[1].want.set(id,[d,p.q])}else if(r1?r1.old:!c2)BK[0].want.set(id,[d,p.q])}
       const t2=c2&&h>19?Math.min(1,(now-c2.t)/240):0,t1=c1&&h>19?Math.min(1,(now-c1.t)/240):0;if(t2<1){const S=U[wAi(d.w).slice(5,-5)];if(t1<1&&S)G.box(p.x,p.y,h*S.r,h,S.u,0,a*(1-t1*t1)*(1-t2*t2));if(t1)G.box(p.x,p.y,h/3,h*16/15,c1.u,1,a*t1*(1-t2*t2));if(c1&&t1<1||c2)o.dirty=true}if(t2)G.box(p.x,p.y,h/3,h*16/15,c2.u,3,a*t2)};
     B.sort((a,b)=>a.y-b.y);F.sort((a,b)=>a.y-b.y);dust(back);B.forEach(p=>bottle(p,1));
     const oa=b0*Math.max(0,1-f*2.4);if(oa>.01&&cx>-cr*2&&cx<W+cr*2&&cy>-cr*2&&cy<H+cr*2){orb(o.born?Math.round(o.num*b0):o.num);G.box(cx,cy,cr*2.17,cr*2.17,[0,0,1,1],2,oa)}
     dust(front);F.forEach(p=>bottle(p,1));
-    if(Sel){Sel.h=Math.max(Sel.h*1.12,o.big*1.2*(1-f),40);const e=Sel.h*2.3;G.box(Sel.x,Sel.y,e,e,U.gold.u,0,.9,0);bottle(Sel,0)}
+    if(Sel){Sel.h=Math.max(Sel.h*(1+.12*(1-f)),o.big*1.2*(1-f),40);const e=Sel.h*2.3;G.box(Sel.x,Sel.y,e,e,U.gold.u,0,.9,0);bottle(Sel,0)}
+    /* 선반과 평점표 */
+    if(tg&&U.line){const y0=cy+T/2+3,a=Math.max(0,Math.floor((-20-y0)/gy)),b=Math.min((o.rows||1)-1,Math.ceil((H+20-y0)/gy));for(let j=a;j<=b;j++){const y=y0+j*gy;G.quad(4,y-1.6,4,y+1.6,W-4,y-1.6,W-4,y+1.6,U.line.u,0,.86,.68,.56,.75*tg,0)}
+      const k=Math.min(1,(sx()-3)/42);for(const L of [B,F])for(const p of L){if(!p.l)continue;const v=p.d.w.v,q=U['r'+(v?v[0].toFixed(1):'-')];if(q)G.box(p.x,p.y+T/2+16,42*k,18*k,q.u,0,tg*p.d.s,0)}}
     /* 새 라벨은 여덟 장면마다 한꺼번에 다듬어 보여 준다 */const wl=BK.some(b=>b.wait.length),hold=wl&&BK.some(b=>b.want.size&&!b.full)&&fr-mf<8;G.flush(hold);if(!hold){mf=fr;if(wl){BK.forEach(b=>{b.wait.forEach(c=>c.t=now);b.wait=[]});o.dirty=true}}else o.dirty=true;bake();const id=fb?fb.w.id:'';if(id!==focus&&now-ft>90){focus=id;ft=now;hint()}else if(id!==focus)o.dirty=true};
   const step=(dt,t)=>{const hold=P.size>0,rm=reduce();
     if(anim){const k=Math.min(1,(t-anim.t)/anim.ms);glide(anim,ease(k));if(k>=1){anim=null;clamp()}o.dirty=true;hint()}
     if(o.sim){/* 두 번 거르기: 갑자기 튀지 않고 천천히 출발해 부드럽게 멈춘다 */const k=1-Math.exp(-dt*9);for(const d of o.D){d.v1+=(d.tv-d.v1)*k;d.v+=(d.v1-d.v)*k;d.h1+=(d.th-d.h1)*k;d.h+=(d.h1-d.h)*k;d.a1+=(d.ta-d.a1)*k;d.ca+=(d.a1-d.ca)*k;d.r1+=(d.tr-d.r1)*k;d.cr+=(d.r1-d.cr)*k;d.s+=(d.ts-d.s)*k;if(d.xt!=null){d.x1+=(d.xt-d.x1)*k;d.lx+=(d.x1-d.lx)*k;d.y1+=(d.yt-d.y1)*k;d.ly+=(d.y1-d.ly)*k}}o.b1+=(o.goal-o.b1)*k;o.big+=(o.b1-o.big)*k;o.dirty=true;if(t>o.sim){o.sim=0;for(const d of o.D){d.v=d.v1=d.tv;d.h=d.h1=d.th;d.ca=d.a1=d.ta;d.cr=d.r1=d.tr;d.s=d.ts;if(d.xt!=null){d.lx=d.x1=d.xt;d.ly=d.y1=d.yt}}o.big=o.b1=o.goal}}
     if(o.spin){const k=Math.min(1,(t-o.spin.t)/1500);o.rot=o.spin.from+ease(k)*7.4;o.dirty=true;if(k>=1)o.spin=null}
     if(!hold){o.vt*=Math.exp(-dt*2.6);if(Math.abs(o.vt)>.03)o.v+=(o.vt-o.v)*(1-Math.exp(-dt*7));else o.v*=Math.exp(-dt*1.9);if(Math.abs(o.v)>.004){o.rot+=o.v*dt;o.dirty=true}else o.v=0;
-      if(o.z>1.05&&!anim){const dc=Math.exp(-dt/.325),bk=1-Math.exp(-dt*11);['x','y'].forEach(a=>{const p='p'+a;o[a]+=o[p]*dt;o[p]*=dc;if(Math.abs(o[p])<6)o[p]=0;else o.dirty=true});const [gx,gy]=bound(o.x,o.y),dx=gx-o.x,dy=gy-o.y;if(Math.abs(dx)+Math.abs(dy)>.05){o.px*=.8;o.py*=.8;if(Math.abs(dx)+Math.abs(dy)<.5){o.x=gx;o.y=gy}else{o.x+=dx*bk;o.y+=dy*bk}o.dirty=true}}}
+      if(o.z>1.05&&!anim){const dc=Math.exp(-dt/.325),bk=1-Math.exp(-dt*11);['x','y'].forEach(a=>{const p='p'+a;o[a]+=o[p]*dt;o[p]*=dc;if(Math.abs(o[p])<6){if(o[p]&&a==='y'&&o.sn!=null){o.y=o.sn;o.sn=null;o.dirty=true}o[p]=0}else o.dirty=true});const [gx,gy]=bound(o.x,o.y),dx=gx-o.x,dy=gy-o.y;if(Math.abs(dx)+Math.abs(dy)>.05){o.px*=.8;o.py*=.8;if(Math.abs(dx)+Math.abs(dy)<.5){o.x=gx;o.y=gy}else{o.x+=dx*bk;o.y+=dy*bk}o.dirty=true}}}
     /* 가만히 두면 아주 천천히 돈다. 30초 동안 안 만지면 서서히 멈춘다(배터리) */
     const go=!rm&&!hold&&!anim&&o.z<1.05&&t-o.seen<30000?.045:0;o.av+=(go-o.av)*(1-Math.exp(-dt*2.2));if(o.av>.0008){o.auto+=o.av*dt;o.dirty=true}
     if(o.born){o.dirty=true;if(t-o.born>2000)o.born=0}};
@@ -6685,14 +6694,15 @@ let ORLOST=0;function orbitMount(){const cv=byId('orc');if(!cv||cv.dataset.on||!
   const at=e=>{const b=cv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
   /* 두 손가락: 손가락 사이에 있던 병을 붙잡고, 그 병이 손가락 밑에 머무른 채로 커지고 작아진다 */
   const grab=(x,y)=>{const d=hit(x,y)||mid(x,y),p=d&&pos(d);pz={d,z:o.z,v:d?[p[0]-x,p[1]-y]:[0,0]}},
-    hold=(x,y,z)=>{anim=null;z=Math.min(zM(),Math.max(1,z));if(o.z<=1.05&&z>1.05)lay(true);o.z=z;if(pz.d){const p=raw(pz.d),k=pz.z<1.6?(1-flat(z))/(1-flat(pz.z)):tall(z)/tall(pz.z);o.x=x+pz.v[0]*k-p[0];o.y=y+pz.v[1]*k-p[1]}clamp();hint();o.dirty=true};
+    hold=(x,y,z)=>{anim=null;z=Math.min(zM(),Math.max(1,z));if(o.z<=1.05&&z>1.05)lay(true,2.6);o.z=z;o.fx=pz.d;if(flat(z)>.97&&Math.abs(colN(z)-o.N)>.75)lay(false,z,pz.d);if(pz.d){const p=raw(pz.d),k=pz.z<1.6?(1-flat(z))/(1-flat(pz.z)):tall(z)/tall(pz.z);o.x=(x+pz.v[0]*k-p[0])*(1-flat(z));o.y=y+pz.v[1]*k-p[1]}clamp();hint();o.dirty=true};
   cv.addEventListener('pointerdown',e=>{if(o.busy)return;o.seen=performance.now();P.set(e.pointerId,at(e));o.v=o.vt=o.px=o.py=0;ms=[];if(anim){anim=null}tap=P.size===1?{p:at(e),t:performance.now(),mv:false}:null;if(P.size===2){const [a,b]=[...P.values()];grab((a[0]+b[0])/2,(a[1]+b[1])/2);pd=Math.hypot(a[0]-b[0],a[1]-b[1])||1}try{cv.setPointerCapture(e.pointerId)}catch(_){}});
   cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;o.seen=performance.now();const q=at(e),dx=q[0]-p[0],dy=q[1]-p[1];
     if(P.size>=2){P.set(e.pointerId,q);const [a,b]=[...P.values()],n=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pz)hold((a[0]+b[0])/2,(a[1]+b[1])/2,pz.z*n/pd);return}
     if(tap&&!tap.mv&&Math.hypot(q[0]-tap.p[0],q[1]-tap.p[1])<8)return;if(tap&&!tap.mv){tap.mv=true;P.set(e.pointerId,q);return}P.set(e.pointerId,q);const n=performance.now();
-    if(o.z>1.05){const [gx,gy]=bound(o.x,o.y);o.x+=dx*((o.x-gx)*dx>.5?.35:1);o.y+=dy*((o.y-gy)*dy>.5?.35:1);ms.push([n,dx,dy])}else{const d=(q[1]>cyy()?-1:1)*dx/(W*.42);o.rot+=d;ms.push([n,d,0])}while(ms.length&&n-ms[0][0]>90)ms.shift();o.dirty=true});
-  const up=e=>{const was=P.delete(e.pointerId);if(!was)return;const n=performance.now();o.seen=n;if(tap&&tap.mv&&ms.length>1&&n-ms[ms.length-1][0]<60&&!reduce()){const T=Math.max(16,n-ms[0][0])/1000,a=ms.reduce((s,m)=>s+m[1],0)/T,b=ms.reduce((s,m)=>s+m[2],0)/T;if(o.z>1.05){o.px=Math.max(-2600,Math.min(2600,a));o.py=Math.max(-2600,Math.min(2600,b))}else o.v=Math.max(-4,Math.min(4,a))}
-    if(e.type==='pointerup'&&tap&&!tap.mv&&n-tap.t<500){const [a,b]=tap.p,d=hit(a,b);if(d&&(o.z>=2||o.num<=70))orbitPick(d.w.id);else if(o.z<2){const c=d||mid(a,b);to(5.2,c&&c.w.id)}}tap=null;o.dirty=true};
+    if(o.z>1.05){const [gx,gy]=bound(o.x,o.y);o.fx=null;if(flat(o.z)<.97)o.x+=dx*((o.x-gx)*dx>.5?.35:1);o.y+=dy*((o.y-gy)*dy>.5?.35:1);ms.push([n,dx,dy])}else{const d=(q[1]>cyy()?-1:1)*dx/(W*.42);o.rot+=d;ms.push([n,d,0])}while(ms.length&&n-ms[0][0]>90)ms.shift();o.dirty=true});
+  const up=e=>{const was=P.delete(e.pointerId);if(!was)return;const n=performance.now();o.seen=n;if(tap&&tap.mv&&ms.length>1&&n-ms[ms.length-1][0]<60&&!reduce()){const T=Math.max(16,n-ms[0][0])/1000,a=ms.reduce((s,m)=>s+m[1],0)/T,b=ms.reduce((s,m)=>s+m[2],0)/T;if(o.z>1.05){o.px=flat(o.z)<.97?Math.max(-2600,Math.min(2600,a)):0;o.py=Math.max(-2600,Math.min(2600,b))}else o.v=Math.max(-4,Math.min(4,a))}
+    /* 놓으면 가장 가까운 줄에 딱 맞춰 멈춘다 */if(tap&&tap.mv&&o.z>1.05&&flat(o.z)>.97&&!P.size&&!reduce()){const [lo,hi]=yr(),q=sy(o.z),g=Math.max(lo,Math.min(hi,hi-Math.round((hi-o.y-o.py*.325)/q)*q));o.py=(g-o.y)/.325;o.sn=g}else o.sn=null;
+    if(e.type==='pointerup'&&tap&&!tap.mv&&n-tap.t<500){const [a,b]=tap.p,d=hit(a,b);if(d&&(o.z>=2||o.num<=70))orbitPick(d.w.id);else if(o.z<2){const c=d||mid(a,b);to(5.2,c&&c.w.id)}}tap=null;if(pz&&!P.size){pz=null;/* 어중간하게 놓으면 가까운 쪽으로 마저 간다 */if(o.z>1.05&&flat(o.z)<.97)to(o.z<1.5?1:2.6)}o.dirty=true};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const [a,b]=at(e),n=performance.now();if(n-wz>260||!pz)grab(a,b);wz=n;hold(a,b,o.z*Math.exp(-e.deltaY*.01))},{passive:false});
   if(window.ResizeObserver)new ResizeObserver(()=>{if(!o.dead)size()}).observe(cv);if(window.IntersectionObserver)new IntersectionObserver(e=>{o.vis=e[e.length-1].isIntersecting;o.dirty=true}).observe(cv);
@@ -6700,7 +6710,7 @@ let ORLOST=0;function orbitMount(){const cv=byId('orc');if(!cv||cv.dataset.on||!
   o.held=()=>P.size>0&&performance.now()-o.seen<4000;
   o.view=()=>{const d=o.z>1.05?mid(W/2,H/2):null,p=d&&pos(d);return {z:anim?anim.z1:o.z,rot:o.rot,auto:o.auto,id:anim&&anim.z1>1.05&&anim.d?anim.d.w.id:d?d.w.id:'',dx:!anim&&p?p[0]-W/2:0,dy:!anim&&p?p[1]-H/2:0}};
   o.back=()=>{P.clear();tap=pz=null;focus='';size();hint();orbitSync();o.dirty=true};
-  size();hint();orbitSync();if(keep&&keep.z>1.05){o.lay(true);o.z=Math.min(zM(),keep.z);const d=o.D.find(d=>d.w.id===keep.id&&d.ts);if(d){const p=raw(d);o.x=W/2+keep.dx-p[0];o.y=H/2+keep.dy-p[1]}clamp();hint()}requestAnimationFrame(t=>{last=t;loop(t)})}
+  size();hint();orbitSync();if(keep&&keep.z>1.05){o.z=Math.min(zM(),keep.z);o.lay(true,o.z);const d=o.D.find(d=>d.w.id===keep.id&&d.ts);if(d){const p=raw(d);o.x=W/2+keep.dx-p[0];o.y=H/2+keep.dy-p[1]}clamp();hint()}requestAnimationFrame(t=>{last=t;loop(t)})}
 document.addEventListener('input',e=>{if(e.target.id==='wsq'){WQT=e.target.value;WSHOW=30;winePaint()}});
 document.addEventListener('change',e=>{const i=e.target.id;if(i==='wdish')WDISH=e.target.value;else if(i==='wsortS')WSORT=e.target.value;else return;WSHOW=30;flipRun('.wcard',x=>x.id,winePaint)});
 function wqHTML(){const L=COOKQ.map(n=>R.find(r=>r.n===n&&!r.hidden&&!r.tmp)).filter(Boolean);if(!L.length)return '';
@@ -13692,5 +13702,6 @@ html.kb .djk{padding-bottom:10px}
 .uqb .uqa{background:#B4472F;color:#fff}
 .uqb{margin:16px 0 4px}
 #day .dyy{margin-bottom:16px}
+#orsrt{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;height:66px;padding-bottom:0;border-radius:20px 20px 0 0;background:linear-gradient(var(--surface) 82%,rgba(255,255,255,0));font-size:14px;font-weight:700;color:#4E5968;white-space:nowrap;pointer-events:none}#orsrt[hidden]{display:none}.orzc{display:flex;flex-direction:row-reverse}.orzc button+button{box-shadow:1px 0 rgba(78,89,104,.14)}
 </style>
 </body></html>
