@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-31-0430';
+  const POLL_MS = 15000, BUILD = '2026-12-31-0510';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -5169,7 +5169,7 @@ const ov=document.getElementById('ov'),modal=document.getElementById('modal');Ob
 let closeT,SHO=null;
 function zoomBack(){const m=document.getElementById('main');if(m)m.style.transformOrigin='50% '+(window.scrollY+innerHeight*.5)+'px'}
 function openSheet(){zoomBack();DIRTY=0;clearTimeout(closeT);const was=ov.classList.contains('on')&&!ov.classList.contains('closing');if(!was){const ms=document.getElementById('msheet');if(ms)ms.style.removeProperty('--dy');if(LY[LY.length-1]!=='sheet')lyPush('sheet');document.documentElement.classList.add('lock');modal.scrollTop=0}ov.classList.remove('closing');ov.classList.add('on');if(!was&&!reduce()){modal.classList.remove('enter');void modal.offsetWidth;let i=0;[...modal.children].forEach(el=>{el.style.setProperty('--d',Math.min(i++,10));el.classList.add('st')});modal.classList.add('enter');setTimeout(()=>modal.classList.remove('enter'),1300)}}
-const SUB={'멸치육수':'멸치 코인육수 1알 + 물 500ml','사골육수':'사골 코인육수 1알 + 물 500ml, 또는 사골곰탕 팩','잠봉':'베이컨, 슬라이스햄','요거트':'우유 + 레몬즙 약간','블루베리':'딸기 등 냉동 과일','생닭':'닭다리·닭봉','모듬전':'냉동 동그랑땡, 만두','갓김치':'배추김치','미나리':'쑥갓, 깻잎','단감':'사과, 배','냉동돈까스':'냉동만두를 바삭하게 구워서','샬롯':'적양파 1/3 분량, 또는 양파 흰 부분','레드와인식초':'사과식초나 일반 식초 + 레드와인 약간','발사믹':'간장·식초·꿀 1:1:1을 졸여서','스모크파프리카':'파프리카가루 + 고춧가루 약간(훈연향은 덜해요)','페퍼론치노':'베트남고추, 건고추, 청양고추','토마토페이스트':'케첩 1.5배(설탕은 줄이기)','두반장':'고추장 1 + 된장 1/2 + 고춧가루 약간','꿀':'올리고당이나 설탕','맛술':'소주 1 + 설탕 약간','쯔유':'간장 2 + 맛술 1 + 설탕 약간 + 물','부라타치즈':'생모짜렐라','루꼴라':'어린잎채소, 깻잎','레몬':'시판 레몬즙, 식초 약간','들기름':'참기름(향은 달라요)','마요네즈':'플레인 요거트 + 올리브유','바게트':'식빵 토스트','라이스페이퍼':'상추나 깻잎 쌈','칼국수면':'우동면, 수제비','라면사리':'우동면, 당면','파스타면':'소면(짧게 삶기)','소면':'중면, 쌀국수','우동면':'칼국수면, 파스타면','샤브샤브용소고기':'우삼겹, 불고기용 소고기','항정살':'삼겹살, 목살','돼지고기':'닭다리살','닭고기':'닭가슴살(덜 촉촉해요)','닭다리':'닭가슴살(덜 촉촉해요)','대파':'쪽파, 양파','양파':'대파 흰 부분','깻잎':'쑥갓, 생략 가능','부추':'쪽파, 대파','애호박':'주키니, 감자','버섯':'집에 있는 아무 버섯','슬라이스치즈':'피자치즈','모짜렐라치즈':'슬라이스치즈','어묵':'소시지, 두부','김치':'깍두기, 묵은지','묵은지':'잘 익은 김치','굴':'바지락, 홍합','새우':'냉동 칵테일새우, 오징어','꼬막':'바지락, 꼬막살 통조림','방어회':'연어회, 광어회','대하':'흰다리새우','꽃게':'냉동 꽃게, 홍게','주꾸미':'낙지, 오징어','자숙문어':'데친 오징어','양배추':'배추','당근':'파프리카','파프리카':'피망, 당근','두부':'순두부(잘 부서져요)','냉이':'달래, 시금치','달래':'냉이, 쪽파','미역':'배추, 무','딸기':'단감, 무화과','사과':'배, 양파 1/2개','무':'배추 줄기','김':'김가루','생크림':'우유 + 버터 1조각','코코넛밀크':'우유 + 생크림','또띠아':'식빵 얇게 민 것'};
+const SUB={'멸치육수':'멸치 코인육수 1알 + 물 500ml','사골육수':'사골 코인육수 1알 + 물 500ml, 또는 사골곰탕 팩','잠봉':'베이컨, 슬라이스햄','요거트':'우유 + 레몬즙 약간','블루베리':'딸기 등 냉동 과일','생닭':'닭다리·닭봉','모듬전':'냉동 동그랑땡, 만두','갓김치':'배추김치','미나리':'쑥갓, 깻잎','단감':'사과, 배','냉동돈까스':'냉동만두를 바삭하게 구워서','샬롯':'적양파 1/3 분량, 또는 양파 흰 부분','레드와인식초':'사과식초나 일반 식초 + 레드와인 약간','발사믹':'간장·식초·꿀 1:1:1을 졸여서','스모크파프리카':'파프리카가루 + 고춧가루 약간(훈연향은 덜해요)','페퍼론치노':'베트남고추, 건고추, 청양고추','토마토페이스트':'케첩 1.5배(설탕은 줄이기)','두반장':'고추장 1 + 된장 1/2 + 고춧가루 약간','꿀':'올리고당이나 설탕','설탕':'올리고당이나 꿀','맛술':'소주 1 + 설탕 약간','쯔유':'간장 2 + 맛술 1 + 설탕 약간 + 물','부라타치즈':'생모짜렐라','루꼴라':'어린잎채소, 깻잎','레몬':'시판 레몬즙, 식초 약간','들기름':'참기름(향은 달라요)','마요네즈':'플레인 요거트 + 올리브유','바게트':'식빵 토스트','라이스페이퍼':'상추나 깻잎 쌈','칼국수면':'우동면, 수제비','라면사리':'우동면, 당면','파스타면':'소면(짧게 삶기)','소면':'중면, 쌀국수','우동면':'칼국수면, 파스타면','샤브샤브용소고기':'우삼겹, 불고기용 소고기','항정살':'삼겹살, 목살','돼지고기':'닭다리살','닭고기':'닭가슴살(덜 촉촉해요)','닭다리':'닭가슴살(덜 촉촉해요)','대파':'쪽파, 양파','양파':'대파 흰 부분','깻잎':'쑥갓, 생략 가능','부추':'쪽파, 대파','애호박':'주키니, 감자','버섯':'집에 있는 아무 버섯','슬라이스치즈':'피자치즈','모짜렐라치즈':'슬라이스치즈','어묵':'소시지, 두부','김치':'깍두기, 묵은지','묵은지':'잘 익은 김치','굴':'바지락, 홍합','새우':'냉동 칵테일새우, 오징어','꼬막':'바지락, 꼬막살 통조림','방어회':'연어회, 광어회','대하':'흰다리새우','꽃게':'냉동 꽃게, 홍게','주꾸미':'낙지, 오징어','자숙문어':'데친 오징어','양배추':'배추','당근':'파프리카','파프리카':'피망, 당근','두부':'순두부(잘 부서져요)','냉이':'달래, 시금치','달래':'냉이, 쪽파','미역':'배추, 무','딸기':'단감, 무화과','사과':'배, 양파 1/2개','무':'배추 줄기','김':'김가루','생크림':'우유 + 버터 1조각','코코넛밀크':'우유 + 생크림','또띠아':'식빵 얇게 민 것'};
 const baseName=nm=>String(nm).replace(/\(.*?\)/g,'').split(/ 또는 |\+|·/)[0].trim();
 /* 재료 종류(2026-12-22): 화면에 덧붙이고 장보기 검색어로만 쓴다. 재료 이름·보유 판정은 바꾸지 않는다.
    [보통 쓰는 종류('' = 적혀 있을 때만 표시), 레시피 글에서 찾는 종류들[표시 이름, 정규식]] */
@@ -5885,7 +5885,7 @@ const dayRO=()=>{if(DB&&!canWrite){toast('보기 전용이라 바꿀 수 없어�
 /* 받침에 맞는 조사 */
 const josa=(w,a,b)=>{const c=String(w).charCodeAt(String(w).length-1)-44032;return c>=0&&c<11172&&c%28?a:b};
 const dayMeals=d=>(st.meals||[]).filter(m=>m&&m.at&&dKey(m.at)===d).sort((a,b)=>a.at-b.at);
-const OUTN=new Set(['외식','배달']);
+const OUTN=new Set(['외식','배달']),outM=m=>OUTN.has(m.r)||/^📍/.test(m.memo||'')/* 가게 이름을 적은 것은 집밥으로 세지 않는다 */;
 /* 요리에 쓰인 재료를 알아서 정리한다. 쓴 양을 아는 것만 줄이거나 뺀다. 되돌리기는 한 번에 */
 function useUp(n){const r=recOf(n),un=[];if(!r||st.sample||(DB&&!canWrite))return{n:0,undo(){}};const used=new Set();
   r.need.forEach(x=>{const k=canon(x),c=st.pantry.filter(p=>!used.has(p)&&!unsure(p)&&pGens(p).includes(k)).sort((a,b)=>left(a).d-left(b).d)[0];if(!c)return;used.add(c);const o=eatRow(r,x,c),s0=Object.assign({},c),ug=usgOf(r,x,c);if(!(ug&&(ug.u||ug.n)))return;/* 얼마나 썼는지 모르면 건드리지 않는다 */
@@ -6038,7 +6038,7 @@ const askBtnIn=n=>`${askMine(n)?faceH(DEV):''}<span>${askMine(n)?'보냈어요! 
 function askTap(b){if(dayRO())return;const n=b.dataset.n,on=askMine(n);if(on)delete ASKS[DEV];else ASKS[DEV]={r:n,at:Date.now(),d:TODAY};if(DB&&canWrite)wr('ask/'+DEV,()=>on?DB.doc('ask/'+DEV).delete():DB.doc('ask/'+DEV).set(ASKS[DEV]));buzz();b.setAttribute('aria-pressed',!on);b.innerHTML=askBtnIn(n);if(!reduce())b.animate([{transform:'scale(.97)'},{transform:'none'}],{duration:220,easing:'cubic-bezier(.22,1,.36,1)'});if(!on&&!whoOf(DEV))setTimeout(()=>whoSheet(),reduce()?60:500)}
 /* 이번 주 식탁 한 장: 일요일 하루와 월요일. 두 끼부터 */
 function weekOf(back){const t=new Date(TODAY+'T12:00');t.setDate(t.getDate()-(t.getDay()+6)%7-7*back);const D=[];for(let i=0;i<7;i++){const x=new Date(t);x.setDate(t.getDate()+i);const d=iso(x),M=dayMeals(d);D.push({d,M,m:M.find(m=>m.ph||PHOTOS.some(p=>p.m===m.id))||M[M.length-1]||null})}
-  const all=D.flatMap(o=>o.M),home=all.filter(m=>!OUTN.has(m.r)),sc=m=>stOf(m.id).length*10+(m.star||0),best=home.slice().sort((a,b)=>sc(b)-sc(a))[0];
+  const all=D.flatMap(o=>o.M),home=all.filter(m=>!outM(m)),sc=m=>stOf(m.id).length*10+(m.star||0),best=home.slice().sort((a,b)=>sc(b)-sc(a))[0];
   return{D,all,n:home.length,best:best&&sc(best)?best:null,hit:D.filter(o=>MATCHD[o.d]).length,st:all.reduce((a,m)=>a+stOf(m.id).length,0)}}
 const weekBack=()=>new Date(TODAY+'T12:00').getDay()===1?1:0;
 function hWeek(){const g=new Date(TODAY+'T12:00').getDay();if(g>1)return '';const b=weekBack(),w=weekOf(b);if(!w.all.length||localStorage.getItem('omh_wkseen')===w.D[0].d)return '';return `<button type="button" class="hln" data-wh="week" data-b="${b}"><span class="fwwkp" style="flex:none">${w.D.filter(o=>o.m).slice(-3).map(o=>mealImg(o.m)).join('')}</span><span><b>${b?'지난주':'이번 주'} 식탁이 한 장으로 모였어요</b></span>${IC.chev16}</button>`}
@@ -6167,8 +6167,8 @@ let FED=(()=>{try{const v=localStorage.getItem('omh_fed');return v===null?-1:+v|
 const fedSet=v=>{FED=v;lsSet('omh_fed',String(v))};
 const pigLast=()=>(st.meals||[]).filter(m=>m&&m.at&&m.r&&dKey(m.at)<=TODAY).reduce((a,m)=>!a||m.at>a.at?m:a,null);
 /* 적어 둔 기록에서만 센 최근 30일 집밥 수. 세 끼가 안 되면 말하지 않는다. '또 해 먹을까요?'는 저녁 카드 아래에 이미 있어서 되풀이하지 않는다 */
-function pigMem(){const n=(st.meals||[]).filter(m=>m&&m.at&&m.r&&!OUTN.has(m.r)&&Date.now()-m.at<30*864e5).length;return n>=3?`최근 한 달 집밥 ${n}끼`:''}
-function pigSay(){if(TODAY.slice(5)==='01-01'){const y=+TODAY.slice(0,4)-1,n=(st.meals||[]).filter(m=>m&&m.at&&new Date(m.at).getFullYear()===y&&!OUTN.has(m.r)).length;return n?`새해 복 많이 받으세요! 지난해 집밥 ${n}끼`:'새해 복 많이 받으세요!'}const l=pigLast();if(!l)return'첫 끼를 기다리는 중…';const h=(Date.now()-l.at)/36e5;return h<4?`냠냠, ${l.r} 맛있었어요`:h<=26?pigMem():h<48?'꼬르륵… 오늘은 뭐 먹어요?':'어서 와요! 오늘은 뭐 먹어요?'}
+function pigMem(){const n=(st.meals||[]).filter(m=>m&&m.at&&m.r&&!outM(m)&&Date.now()-m.at<30*864e5).length;return n>=3?`최근 한 달 집밥 ${n}끼`:''}
+function pigSay(){if(TODAY.slice(5)==='01-01'){const y=+TODAY.slice(0,4)-1,n=(st.meals||[]).filter(m=>m&&m.at&&new Date(m.at).getFullYear()===y&&!outM(m)).length;return n?`새해 복 많이 받으세요! 지난해 집밥 ${n}끼`:'새해 복 많이 받으세요!'}const l=pigLast();if(!l)return'첫 끼를 기다리는 중…';const h=(Date.now()-l.at)/36e5;return h<4?`냠냠, ${l.r} 맛있었어요`:h<=26?pigMem():h<48?'꼬르륵… 오늘은 뭐 먹어요?':'어서 와요! 오늘은 뭐 먹어요?'}
 const pigNext=f=>{const i=PIGG.findIndex(g=>g[3]>f),a=i>0?PIGG[i-1][3]:0;return i<0?{p:100,t:'옷장이 꽉 찼어요!'}:{g:PIGG[i],p:Math.round((f-a)/(PIGG[i][3]-a)*100),t:`선물까지 ${PIGG[i][3]-f}끼`}};
 let PGIFT=[];
 const kkgHTML=()=>{const L=pgLv(),b=pgBelly(),t=PGIFT.length?'선물이 왔어요! 열어 볼까요?':!pgAll().some(m=>+m.s>0)&&pgBowl()?`밥 ${pgBowl()}그릇이 왔어요! 먹여 볼까요?`:`Lv.${L.l} ${b<55?'놀러 오세요':'배불러요'}`;return `<button type="button" class="kkg" data-act="pigopen" aria-label="따지 키우기, ${t}"><i><b style="width:${L.p}%"></b></i><span>${t}</span>${IC.chev16}</button>`};
@@ -6250,7 +6250,7 @@ function pigRoomHTML(){const L=pgLv(),s=pgSt(L.l),f=pigFP(),o=pigNext(f),nx=PGR.
   <section class="prc"><h2>방 꾸미기</h2><p>${nx?`Lv.${nx[0]}이 되면 <b>${nx[2]}</b>${josa(nx[2],'이','가')} 생겨요`:'방이 다 꾸며졌어요!'}</p></section><p class="hint">가족이 같은 따지를 함께 키워요. 며칠 못 와도 떠나거나 작아지지 않아요.</p></div>`}
 const prHat=()=>({chef:15,crown:9}[PIGW.h]??(PIGW.h&&PIGW.h!=='ribbon'?9:PIGW.h?3:0));
 /* 따지가 먹은 집밥: 많이 해 먹은 요리일수록 테두리가 동, 은, 금으로 바뀐다 */
-const prAte=()=>{const M=new Map();(st.meals||[]).forEach(m=>{if(m&&m.at&&m.r&&!OUTN.has(m.r)){const o=M.get(m.r)||{n:0,m,at:0};o.n++;if(m.at>o.at){o.at=m.at;if(m.ph||!o.m.ph)o.m=m}M.set(m.r,o)}});const A=[...M].sort((a,b)=>b[1].n-a[1].n||b[1].at-a[1].at),t=A.reduce((a,x)=>a+x[1].n,0);
+const prAte=()=>{const M=new Map();(st.meals||[]).forEach(m=>{if(m&&m.at&&m.r&&!outM(m)){const o=M.get(m.r)||{n:0,m,at:0};o.n++;if(m.at>o.at){o.at=m.at;if(m.ph||!o.m.ph)o.m=m}M.set(m.r,o)}});const A=[...M].sort((a,b)=>b[1].n-a[1].n||b[1].at-a[1].at),t=A.reduce((a,x)=>a+x[1].n,0);
   return A.length?`<section class="prc"><h2>따지가 먹은 집밥</h2><p><b>${t}끼</b> · ${A.length}가지</p><div class="prme" role="list">${A.slice(0,12).map(([n,o])=>`<span role="listitem" class="${o.n>=10?'g':o.n>=5?'s':o.n>=3?'z':''}"><i>${mealImg(o.m)}</i><b>${esc(n)}</b><small>${o.n}번</small></span>`).join('')}</div>${A[0][1].n<10?`<p class="hint">${A[0][1].n<3?'같은 요리를 세 번 하면 동메달이 생겨요':A[0][1].n<5?'다섯 번이면 은메달이에요':'열 번이면 금메달이에요'}</p>`:''}</section>`:''};
 /* 요즘 일주일: 빈 날을 누르면 그날 기록, 채운 날을 누르면 달력의 그날로 간다 */
 const prWeek=()=>{const D=[-6,-5,-4,-3,-2,-1,0].map(plus),n=D.filter(d=>dayMeals(d).length).length;return `<section class="prc"><div class="hh"><h2>요즘 뭐 먹었어요?</h2><button type="button" class="lnk" data-act="prlog" data-d="${TODAY}">기록 보기</button></div><p>${n===7?'일주일이 꽉 찼어요!':`빈 날을 누르면 바로 적을 수 있어요`}</p><div class="prwk">${D.map(d=>{const L=dayMeals(d),m=L.slice().reverse().find(x=>x.ph||MPL[x.id]||PHOTOS.some(p=>p.m===x.id))||L[L.length-1],w=d===TODAY?'오늘':WKC[new Date(d+'T12:00').getDay()];return `<button type="button" class="${L.length?'on':''}${d===TODAY?' td':''}" data-act="${L.length?'prlog':'prday'}" data-d="${d}" aria-label="${+d.slice(5,7)}월 ${+d.slice(8)}일, ${L.length?esc(L.map(x=>x.r).join(', ')):'비었어요. 적기'}"><i>${m?mealImg(m):'+'}</i><small>${w}</small></button>`}).join('')}</div></section>`};
@@ -6280,7 +6280,7 @@ const prAn=(e,k,o)=>{try{return !reduce()&&e&&e.animate?e.animate(k,o):null}catc
 const prHop=()=>prAn(prQ('.prb'),[{transform:'none'},{transform:'scale(1.08,.88)',offset:.2},{transform:'translateY(-12%) scale(.95,1.07)',offset:.5},{transform:'scale(1.05,.94)',offset:.78},{transform:'none'}],{duration:460});
 function prFx(n,x,y,s){const z=prQ('#prs');if(!z||reduce())return;for(let i=0;i<n;i++){const e=document.createElement('i');e.className='prfx';e.innerHTML=s;e.style.left=x+'px';e.style.top=y+'px';z.appendChild(e);const a=(i/n)*6.28+Math.random(),r=34+Math.random()*46;const m=e.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:0},{transform:`translate(calc(-50% + ${Math.cos(a)*r*.6}px),calc(-50% + ${Math.sin(a)*r*.5-26}px)) scale(1.1)`,opacity:1,offset:.35},{transform:`translate(calc(-50% + ${Math.cos(a)*r}px),calc(-50% + ${Math.sin(a)*r*.6-70}px)) scale(.8)`,opacity:0}],{duration:900+Math.random()*400,easing:'cubic-bezier(.2,.7,.4,1)'});m.onfinish=()=>e.remove()}}
 const HRT='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 20.500S3.500 15.300 3.500 9.300A4.600 4.600 0 0 1 12 6.800a4.600 4.600 0 0 1 8.500 2.500c0 6-8.500 11.200-8.500 11.200z" fill="#ff7d6e"/></svg>',BUB='<svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="10" fill="#e6f6fd" stroke="#a9dcf0" stroke-width="1.500"/><path d="M7 10c.6-2.500 2-3.700 4-4" stroke="#fff" stroke-width="2.400" stroke-linecap="round" fill="none"/></svg>',RICE='<svg viewBox="0 0 10 10" width="9" height="9"><ellipse cx="5" cy="5" rx="4.500" ry="2.800" fill="#fff" stroke="#eadfce"/></svg>',SPK='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2l2.600 7.400L22 12l-7.400 2.600L12 22l-2.600-7.400L2 12l7.400-2.600z" fill="#ffd34d"/></svg>';
-const prAt=(fx,fy)=>{const a=prQ('#prs').getBoundingClientRect(),b=prQ('#prp').getBoundingClientRect();return[b.left-a.left+b.width*fx,b.top-a.top+b.height*fy]};
+const prAt=(fx,fy)=>{const A=prQ('#prs'),B=prQ('#prp');if(!A||!B)return[0,0];const a=A.getBoundingClientRect(),b=B.getBoundingClientRect();return[b.left-a.left+b.width*fx,b.top-a.top+b.height*fy]};
 /* 자란 만큼 더하고, 레벨이 오르면 알린다 */
 function pgXp(m,n){m.x=(+m.x||0)+n;pgPut(m);pgUp()}
 function pgUp(){const L=pgLv(),was=Math.max(1,+ckLoad('omh_pgl',1)||1);if(L.l===was)return;lsSet('omh_pgl',L.l);if(L.l<was)return;const g=PGR.filter(r=>r[0]>was&&r[0]<=L.l),s=pgSt(L.l),grow=pgSt(was)[1]!==s[1];setTimeout(()=>{if(!prQ('.pr3'))return;prSync();const [x,y]=prAt(.5,.3);prFx(12,x,y,SPK);prFx(8,x,y,HRT);prHop();buzz();const z=prQ('#prs');const c=document.createElement('div');c.className='prlv';c.innerHTML=`<b>Lv.${L.l}</b><span>${grow?`${s[1]}${josa(s[1],'이','가')} 됐어요!`:g.length?`${g.map(r=>r[2]).join(', ')}${josa(g[g.length-1][2],'이','가')} 생겼어요!`:'쑥쑥 크고 있어요!'}</span>`;z.appendChild(c);const a=prAn(c,[{transform:'translate(-50%,20px) scale(.8)',opacity:0},{transform:'translate(-50%,-4px) scale(1.04)',opacity:1,offset:.12},{transform:'translate(-50%,0)',opacity:1,offset:.2},{transform:'translate(-50%,0)',opacity:1,offset:.88},{transform:'translate(-50%,-10px)',opacity:0}],{duration:2800});if(a)a.onfinish=()=>c.remove();else setTimeout(()=>c.remove(),2600)},PRM?1500:200)}
@@ -6291,7 +6291,7 @@ function prFeed(from){if(PRM||dayRO())return;if(!pgBowl()){prSay(pgCan()?'아래
   const eat=()=>{prQ('#prp').innerHTML=prPig();prSay(dsh?`${dsh.r}! 냠냠냠`:'냠냠냠!',2600);let i=0;const c=()=>{if(!prQ('.pr3')){PRM='';return}if(i++<4){prAn(prQ('.pre'),[{transform:'scaleY(.2)'},{transform:'scaleY(1.1)'},{transform:'scaleY(.2)'}],{duration:240});prAn(prQ('.prb'),[{transform:'none'},{transform:'scale(1.02,.98)'},{transform:'none'}],{duration:240});prFx(3,x,y,RICE);prAn(f,[{transform:`translate(-50%,-30%) scale(${1.02-i*.12})`},{transform:`translate(-50%,-30%) scale(${.94-i*.12})`}],{duration:240,fill:'forwards'});setTimeout(c,270)}else{f.remove();PRM='joy';prQ('#prp').innerHTML=prPig();prHop();prFx(6,x,y-30,HRT);buzz();setTimeout(()=>{PRM='';if(!prQ('.pr3'))return;const q=prQ('#prbw');if(q)q.style.visibility='';prSync();prSay(['잘 먹었습니다!','한 그릇 뚝딱!','힘이 나요!'][m.s%3])},900)}};c()};
   const g=prAn(f,[{transform:`translate(calc(-50% + ${s[0]-x}px),calc(-30% + ${s[1]-y}px)) scale(1)`},{transform:`translate(calc(-50% + ${(s[0]-x)*.4}px),calc(-30% + ${(s[1]-y)*.3-60}px)) scale(1.1)`,offset:.55},{transform:'translate(-50%,-30%) scale(1)'}],{duration:from?180:520,easing:'cubic-bezier(.4,.1,.4,1)'});if(g)g.onfinish=eat;else eat();pgXp(m,10)}
 function prPlay(){if(PRM||dayRO())return;PRW=1;const z=prQ('.przz');if(z)z.remove();const m=pgMine(),n=pgPlay();PRM='joy';prQ('#prp').innerHTML=prPig();modal.scrollTo({top:0,behavior:reduce()?'auto':'smooth'});const [x,y]=prAt(.5,-.02),S=prQ('#prs'),b=document.createElement('span');b.className='prball';b.innerHTML=prQ('.pra [data-act=prplay] svg').outerHTML;b.style.left=x+'px';b.style.top=y+'px';S.appendChild(b);{const q=prQ('#prsay');if(q)q.innerHTML='';clearTimeout(PRT)}
-  const T=2100,a=prAn(b,[{transform:'translate(-260px,60px) rotate(-300deg)'},{transform:'translate(-50%,-50%)',offset:.2,easing:'cubic-bezier(.2,.7,.5,1)'},{transform:'translate(-50%,-150px) rotate(120deg)',offset:.36,easing:'cubic-bezier(.5,0,.8,.4)'},{transform:'translate(-50%,-50%) rotate(200deg)',offset:.52,easing:'cubic-bezier(.2,.7,.5,1)'},{transform:'translate(-50%,-150px) rotate(320deg)',offset:.68,easing:'cubic-bezier(.5,0,.8,.4)'},{transform:'translate(-50%,-50%) rotate(420deg)',offset:.82,easing:'ease-out'},{transform:'translate(240px,40px) rotate(760deg)'}],{duration:T});[.2,.52,.82].forEach(t=>setTimeout(()=>{prHop();buzz();const[u,v]=prAt(.5,.1);prFx(3,u,v,HRT)},reduce()?0:T*t-120));
+  const T=2100,a=prAn(b,[{transform:'translate(-260px,60px) rotate(-300deg)'},{transform:'translate(-50%,-50%)',offset:.2,easing:'cubic-bezier(.2,.7,.5,1)'},{transform:'translate(-50%,-150px) rotate(120deg)',offset:.36,easing:'cubic-bezier(.5,0,.8,.4)'},{transform:'translate(-50%,-50%) rotate(200deg)',offset:.52,easing:'cubic-bezier(.2,.7,.5,1)'},{transform:'translate(-50%,-150px) rotate(320deg)',offset:.68,easing:'cubic-bezier(.5,0,.8,.4)'},{transform:'translate(-50%,-50%) rotate(420deg)',offset:.82,easing:'ease-out'},{transform:'translate(240px,40px) rotate(760deg)'}],{duration:T});[.2,.52,.82].forEach(t=>setTimeout(()=>{if(!prQ('#prp')||!prQ('#prs'))return;prHop();buzz();const[u,v]=prAt(.5,.1);prFx(3,u,v,HRT)},reduce()?0:T*t-120));
   setTimeout(()=>{b.remove();PRM='';if(!prQ('.pr3'))return;if(n<3){m.pl=(+m.pl||0)+1;pgXp(m,4)}prSync();prSay(n<3?'또 놀아요!':'많이 놀았더니 졸려요…')},a?T:300)}
 /* 씻기기: 문지르면 거품이 붙고, 다 되면 물로 헹군다 */
 function prWash(){if(PRM||dayRO())return;PRW=1;const z=prQ('.przz');if(z)z.remove();PRM='joy';prQ('#prp').innerHTML=prPig();prQ('#prs').classList.add('wash');modal.scrollTo({top:0,behavior:reduce()?'auto':'smooth'});prSay('따지를 문질러 주세요!',9000);prWash.n=0;clearTimeout(prWash.t);prWash.t=setTimeout(()=>{if(PRM==='joy'&&prQ('#prs.wash'))prRinse()},12000)}
@@ -6885,7 +6885,7 @@ function entHTML(e){
  return `<article class="lent">${media}<div class="lbody"><div class="lt"><h4>${esc(e.r)}</h4><span>${e.kind==='photo'?'사진':slotOf(e.at)}</span></div>${starsH(e.star)}${e.memo?`<p class="lmemo">${esc(e.memo)}</p>`:''}${e.kind==='meal'?smHTML(e.id,e.r):''}<div class="lact">${acts}</div></div></article>`;
 }
 function heatHTML(E){
- const cnt={};E.forEach(e=>{if(e.kind==='meal'&&!OUTN.has(e.r))cnt[e.d]=(cnt[e.d]||0)+1});
+ const cnt={};E.forEach(e=>{if(e.kind==='meal'&&!outM(e))cnt[e.d]=(cnt[e.d]||0)+1});
  const t=new Date();t.setHours(12,0,0,0);const end=new Date(t);end.setDate(end.getDate()+(6-t.getDay()));
  const W=12,cols=[];let tot=0,days=0;
  for(let w=0;w<W;w++){const col=[];for(let r=0;r<7;r++){const d=new Date(end);d.setDate(end.getDate()-((W-1-w)*7+(6-r)));const k=iso(d),n=cnt[k]||0,fut=k>TODAY;if(!fut&&n){tot+=n;days++}
@@ -6895,7 +6895,7 @@ function heatHTML(E){
 }
 let STAMPN=-1,LDENS=(()=>{try{return 3}catch(e){return 3}})();
 function stampHTML(E){
- const ds=new Set(E.filter(e=>e.kind==='meal'&&!OUTN.has(e.r)&&e.d.startsWith(LOG.ym)).map(e=>e.d)),n=ds.size,N=10,key=LOG.ym+':'+n,isNew=STAMPN!==key&&n>0;STAMPN=key;
+ const ds=new Set(E.filter(e=>e.kind==='meal'&&!outM(e)&&e.d.startsWith(LOG.ym)).map(e=>e.d)),n=ds.size,N=10,key=LOG.ym+':'+n,isNew=STAMPN!==key&&n>0;STAMPN=key;
  const sl=[];for(let i=0;i<N;i++)sl.push(i<n?`<span class="stp on${isNew&&i===Math.min(n,N)-1?' new':''}"><img src="${PGF()}" alt=""></span>`:'<span class="stp"></span>');
  const mo=+LOG.ym.slice(5),t=n>=N?`${mo}월 도장판 완성!${n>N?` (+${n-N}일)`:''}`:n?`${mo}월 스탬프 <b>${n}</b>/${N} · ${N-n}일만 더 해 먹으면 한 판!`:`${mo}월 첫 도장 자리가 비었어요`;
  return `<section class="stamp st" style="--d:5" aria-label="${mo}월 스탬프 카드"><div class="stg" role="img" aria-label="${n}일 요리, 스탬프 ${Math.min(n,N)}개">${sl.join('')}</div><p class="hmt">${t}</p></section>`;
@@ -6912,7 +6912,7 @@ function calHTML(E){
  const cells=[];for(let i=0;i<pad;i++)cells.push('<span aria-hidden="true"></span>');
  for(let d=1;d<=nd;d++){const k=`${LOG.ym}-${String(d).padStart(2,'0')}`,L=byD[k]||[],pe=L.slice().reverse().find(e=>e.phs.length),ph=pe&&pe.phs[0],dw=(pad+d-1)%7,fut=k>TODAY;
   cells.push(`<button class="lcell${L.length?' has':''}${ph?' ph':''}${k===TODAY?' today':''}${k===LOG.sel?' sel':''}${dw===0?' sun':dw===6?' sat':''}" data-act="lday" data-d="${k}" aria-pressed="${k===LOG.sel}" aria-label="${mo}월 ${d}일${L.length?', '+esc(L.map(e=>e.r).join(', ')):''}"${fut?' disabled':''}>${ph?`<img src="${blob(ph,1)}" alt="" loading="lazy">`:''}<span class="dn">${d}</span>${L.length&&!ph?'<i class="ldot"></i>':''}${L.length>1?`<b class="lcnt">${L.length}</b>`:''}</button>`)}
- const mE=E.filter(e=>e.d.startsWith(LOG.ym)),meals=mE.filter(e=>e.kind==='meal'&&!OUTN.has(e.r)),outs=mE.filter(e=>e.kind==='meal'&&OUTN.has(e.r)).length,pics=mE.reduce((a,e)=>a+e.phs.length,0);
+ const mE=E.filter(e=>e.d.startsWith(LOG.ym)),meals=mE.filter(e=>e.kind==='meal'&&!outM(e)),outs=mE.filter(e=>e.kind==='meal'&&outM(e)).length,pics=mE.reduce((a,e)=>a+e.phs.length,0);
  const cnt={};meals.forEach(e=>cnt[e.r]=(cnt[e.r]||0)+1);const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
  const sum=meals.length||pics?`${mo}월에는 집밥을 <b>${meals.length}번</b> 기록했고 사진을 <b>${pics}장</b> 남겼어요.${top&&top[1]>1?` 가장 자주 먹은 요리는 <b>${esc(top[0])}</b>(${top[1]}번)이에요.`:''}${outs?` 외식·배달은 ${outs}번이에요.`:''}`:outs?`${mo}월에는 외식·배달을 <b>${outs}번</b> 기록했어요.`:`${mo}월은 아직 깨끗해요. 먹고 나서 '다 먹었어요'를 눌러 주세요.`;
  const cur=TODAY.slice(0,7),[sy,sm,sd]=LOG.sel.split('-').map(Number),sel=(byD[LOG.sel]||[]).slice().sort((a,b)=>a.at-b.at),fut=LOG.sel>TODAY;
@@ -6954,10 +6954,37 @@ function logView(dir){
  if(dir&&!reduce()){const im=document.getElementById('lvimg');im&&im.animate&&im.animate([{opacity:.25,transform:`translateX(${dir*28}px)`},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.22,1,.36,1)'})}
 }
 function logStep(dir){if(!LOGV||LOGV.list.length<2)return;const n=LOGV.list.length;LOGV.i=(LOGV.i+dir+n)%n;logView(dir)}
+/* ───── 먹은 것을 한 줄로 (2026-12-31, 넷이 낸 문제로 만든 것) ───── '그저께 저녁 삼겹살 맛있었어', '토요일 점심 교촌치킨 시켜먹음', '어제 봉피양에서 냉면'
+   날짜·때·별점·밖에서 먹은 것을 나누고 남은 말이 요리 이름이다. 앞날은 적지 않는다 */
+const LADD_S=m=>slotOf(m.at);
+const MDAY={하루:1,이틀:2,사흘:3,나흘:4,닷새:5,엿새:6,이레:7,여드레:8,아흐레:9,열흘:10,보름:15,일주일:7};
+function sayMeal(x){let s=' '+String(x||'').replace(/[.,!~?ㅋㅎㅠㅜ]+/g,' ').replace(/\s+/g,' ').trim()+' ',d='',slot='',star=0,where='',out='',m;const T=new Date(TODAY+'T12:00'),w=T.getDay(),ago=n=>{const z=new Date(T);z.setDate(z.getDate()-n);return iso(z)},cut=()=>{s=s.slice(0,m.index)+' '+s.slice(m.index+m[0].length)};
+  const md=(mo,da)=>{if(mo<1||mo>12||da<1||da>31)return'';const z=new Date(T.getFullYear(),mo-1,da,12);if(z.getMonth()!==mo-1)return'';if(z>T)z.setFullYear(z.getFullYear()-1);return iso(z)};
+  if((m=/\s(\d{1,2})월\s*(\d{1,2})일?(?:에|날)?(?=\s)/.exec(s))||(m=/\s(\d{1,2})\/(\d{1,2})(?:에)?(?=\s)/.exec(s))){const v=md(+m[1],+m[2]);if(v){d=v;cut()}}
+  else if((m=/\s(\d{1,2})\s*일\s*전(?:에)?/.exec(s))){d=ago(+m[1]);cut()}else if((m=/\s(하루|이틀|사흘|나흘|닷새|엿새|이레|여드레|아흐레|열흘|보름|일주일)\s*전(?:에)?/.exec(s))){d=ago(MDAY[m[1]]);cut()}
+  else if((m=/\s(?:지난\s*주|저번\s*주)\s*([월화수목금토일])(?:요일)?(?:에|날)?(?=\s)/.exec(s))){const k='월화수목금토일'.indexOf(m[1]);d=ago((w+6)%7+7-k);cut()}
+  else if((m=/\s(?:(?:지난|저번)\s*(?:주\s*)?)?주말(?:에)?(?=\s)/.exec(s))){d=ago(w===0||w===6?(/지난|저번/.test(m[0])?(w===0?8:7):w===0?0:0):(w+1)%7);cut()}
+  else if((m=/\s(?:지난|저번)?\s*([월화수목금토일])요일(?:에|날)?(?=\s)/.exec(s))){let n=(w-'일월화수목금토'.indexOf(m[1])+7)%7;if(!n&&/지난|저번/.test(m[0]))n=7;d=ago(n);cut()}
+  else if((m=/\s(그끄저께|그끄제|엊그저께|엊그제|그저께|그제|어저께|어제|엊저녁|어젯밤|오늘|방금|아까)(?:는|은|도)?(?=\s)/.exec(s))){const k=m[1];d=ago(/그끄/.test(k)?3:/엊그|그저께|그제/.test(k)?2:/어저께|어제|엊저녁|어젯밤/.test(k)?1:0);if(/엊저녁|어젯밤/.test(k))slot='저녁';cut()}
+  else if((m=/\s(\d{1,2})일(?:에|날)(?=\s)/.exec(s))){const z=new Date(T);z.setDate(+m[1]);if(z>T)z.setMonth(z.getMonth()-1);d=iso(z);cut()}
+  if((m=/\s(아침|아점|브런치|점심|낮|간식|저녁|야식|밤(?=에\s))(?:밥|때|에|에는|으로|은|는)?(?=\s)/.exec(s))){slot={아침:'아침',아점:'점심',브런치:'점심',점심:'점심',낮:'점심',간식:'간식',저녁:'저녁',야식:'저녁',밤:'저녁'}[m[1]];cut()}
+  if((m=/\s(?:별|별점)?\s*([1-5])\s*(?:점|개)(?=\s)/.exec(s))&&/별|점/.test(m[0])){star=+m[1];cut()}
+  if((m=/\s(?:진짜|정말|너무|꽤|좀|아주|완전|또|매우)?\s*(맛없\S*|노맛|별로\S*|실패\S*|최악|짰\S*)(?=\s)/.exec(s))){star=star||1;cut()}
+  else if((m=/\s(?:진짜|정말|너무|아주|완전|매우|꽤)?\s*(맛있\S*|맛나\S*|존맛\S*|최고\S*|굿|대박\S*|꿀맛)(?=\s)/.exec(s))){star=star||5;cut()}
+  else if((m=/\s(?:그냥|나름)?\s*(괜찮\S*|그럭저럭|보통\S*|쏘쏘|그저\s*그\S*|무난\S*|먹을만\S*)(?=\s)/.exec(s))){star=star||3;cut()}
+  const V='먹었\\S*|먹음|먹고\\S*|먹은\\S*|먹다|드셨\\S*|드심|했\\S*|함|마셨\\S*';
+  if((m=new RegExp('\\s(?:배달(?:로|시켜|음식)?|시켜\\s*('+V+')?|시킴|시켰\\S*|배민\\S*|쿠팡이츠|요기요)(?=\\s)').exec(s))){out='배달';cut();s=s.replace(/\s(배달|시켜|시킴)(?=\s)/,' ')}
+  if((m=/\s(\S{1,12}(?:\s\S{1,8})?)에서(?=\s)/.exec(s))&&!/^(집|우리\s*집|냉장고)$/.test(m[1])){where=m[1].trim();out=out||'외식';cut()}else if(m)cut();else if((m=/\s(\S{1,8}\s(?:앞|옆|근처))(?=\s\S)/.exec(s))){where=m[1];out=out||'외식';cut()}
+  if((m=/\s(외식(?:으로|함|했\S*)?|나가서|밖에서|사\s*먹\S*|포장\S*)(?=\s)/.exec(s))){out=out||'외식';cut()}
+  const s0=s.trim();s=s.replace(/\s\S{0,3}먹(?:었\S*|음|고\S*|은\S*|다)(?=\s)/g,' ').replace(new RegExp('\\s(?:해|만들어|끓여|구워|볶아|데워)?\\s*(?:'+V+')(?=\\s)','g'),' ').replace(/\s(이랑|하고)\s/g,' ').replace(/\s+/g,' ').trim().replace(/([가-힣]{2,})(?:을|를)$/,'$1');
+  const hit=!!(d||slot||star||out||s!==s0||/\s집에서\s|\s우리 집에서\s/.test(' '+x+' '));return{d,slot,star,where,out,n:out?out:s,memo:out?s:'',hit:hit&&!!(s||out)}}
+/* 적은 글을 칸으로 옮긴다. 이미 손으로 고른 칸도 글에 있으면 글을 따른다 */
+function laddRead(){if(!LADD)return false;const o=sayMeal(LADD.n);if(!o.hit||(!o.n))return false;if(recOf(String(LADD.n).trim())||OUTN.has(String(LADD.n).trim()))return false;LADD.n=o.n;if(o.d)LADD.d=o.d;if(o.slot)LADD.slot=o.slot;if(o.star)LADD.star=o.star;if(o.where)LADD.where=o.where;if(o.memo&&!LADD.memo)LADD.memo=o.memo;return true}
+document.addEventListener('change',e=>{/* 바로 다시 그리면 그 순간 누른 '기록하기'가 사라져 안 눌린다. 한 박자 뒤에 */if(e.target.id==='laddn'&&LADD){const L=LADD;setTimeout(()=>{if(LADD!==L||!byId('laddn')||document.activeElement===byId('laddn'))return;laddKeep();if(laddRead())laddView()},260)}});
 function laddView(){
  if(!LADD)return;const [,m,d]=LADD.d.split('-').map(Number);
- modal.innerHTML=`<h2>${m}월 ${d}일에 먹은 것</h2><p class="lead" style="margin:6px 0 14px">외식도 간식도 다 남겨요.</p>
- <label class="lfl"><span>요리 이름</span><input id="laddn" list="lrn" maxlength="40" autocomplete="off" placeholder="예: 김치볶음밥, 생일 외식" value="${esc(LADD.n||'')}"></label><datalist id="lrn">${[...new Set(R.filter(x=>!x.tmp&&!x.hidden).map(x=>x.n))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+ modal.innerHTML=`<h2>${m}월 ${d}일에 먹은 것</h2><p class="lead" style="margin:6px 0 14px">언제, 뭘, 어땠는지 한 줄로 적어도 알아들어요.</p>
+ <label class="lfl"><span>요리 이름</span><input id="laddn" list="lrn" maxlength="40" autocomplete="off" placeholder="예: 어제 점심 김치찌개 맛있었어" value="${esc(LADD.n||'')}"></label><datalist id="lrn">${[...new Set(R.filter(x=>!x.tmp&&!x.hidden).map(x=>x.n))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
  <div class="seg lslot" role="group" aria-label="먹은 때">${['아침','점심','간식','저녁'].map(x=>`<button aria-pressed="${LADD.slot===x}" data-act="lslot" data-v="${x}">${x}</button>`).join('')}</div>
  ${canPh()?phPick('laddphoto',LADD.purl):''}
  <h3 style="margin-top:18px">어땠어요?</h3><div class="rt3" role="group" aria-label="어땠어요">${[[5,'또 해먹을래요'],[3,'괜찮았어요'],[1,'별로였어요']].map(([v,l])=>`<button data-act="lstar3" data-v="${v}" aria-pressed="${(LADD.star||0)===v}">${l}</button>`).join('')}</div>
@@ -7489,14 +7516,14 @@ document.addEventListener('click',async e=>{
  else if(act==='lvdel'){const o=LOGV&&LOGV.list[LOGV.i];if(o&&sure(b,'한 번 더 누르면 지워져요')){photoDel(o.a);const L=logPics();if(!L.length){closeR();return}LOGV.list=L;LOGV.i=Math.min(LOGV.i,L.length-1);logView()}}
  else if(act==='ldel'){const e=logEntries().find(x=>x.id===b.dataset.id);if(e&&sure(b,e.phs.length?'사진도 지워져요. 한 번 더':'한 번 더 누르면 지워져요'))logDel(b.dataset.id)}
  else if(act==='ladd'){const h=new Date().getHours();LADD={d:LOG.sel,star:0,slot:LOG.sel===TODAY?(h<10?'아침':h<15?'점심':h<17?'간식':'저녁'):'저녁',n:'',memo:''};laddView();openSheet()}
- else if(act==='lstar3'){if(LADD){laddKeep();LADD.star=+b.dataset.v===LADD.star?0:+b.dataset.v;laddView()}}
- else if(act==='lslot'){if(LADD){laddKeep();LADD.slot=b.dataset.v;laddView()}}
- else if(act==='laddok'){if(!LADD)return;pgFix();const fp=LADD.pr,g0=pgBowl();laddKeep();const n=String(LADD.n||'').trim().slice(0,40);if(!n){toast('요리 이름을 적어 주세요');const i=document.getElementById('laddn');if(i)i.focus();return}
+ else if(act==='lstar3'){if(LADD){laddKeep();laddRead();LADD.star=+b.dataset.v===LADD.star?0:+b.dataset.v;laddView()}}
+ else if(act==='lslot'){if(LADD){laddKeep();laddRead();LADD.slot=b.dataset.v;laddView()}}
+ else if(act==='laddok'){if(!LADD)return;pgFix();const fp=LADD.pr,g0=pgBowl();laddKeep();const rd=laddRead();const n=String(LADD.n||'').trim().slice(0,40);if(!n){toast('요리 이름을 적어 주세요');const i=document.getElementById('laddn');if(i)i.focus();return}
   const [y,mo,d]=LADD.d.split('-').map(Number),H={아침:8,점심:12,간식:15,저녁:19}[LADD.slot]||19;
   const m={id:rid(),r:n,at:new Date(y,mo-1,d,H).getTime(),star:LADD.star||0,memo:((w,o)=>w?`📍${w}${o?` · ${o}`:''}`:o)(String(LADD.where||'').replace(/[·📍]/gu,' ').replace(/\s+/g,' ').trim().slice(0,24),String(LADD.memo||'').trim()).slice(0,60),manual:true,by:DEV};
   st.meals=(st.meals||[]).concat(m);if(DB&&canWrite)wr('meals/'+m.id,()=>DB.doc('meals/'+m.id).set(mealDoc(m)));else save();
   if(m.star===1)zSet(n,1);else if(m.star>=3)zSet(n,0);
-  const f=LADD.file,up=!!(f&&canPh());closeR();LOG.sel=dKey(m.at);LANIM={t:'day'};toast(up?`${n} 기록했어요 · 사진 올리는 중이에요…`:`${mo}월 ${d}일 ${n} 기록했어요${pgPlus(g0)}`,null,fp?null:eatAsk(m));render();if(fp){const g=pgBowl()-g0;setTimeout(()=>{pigOpen();setTimeout(()=>prGot(n,g),900)},reduce()?0:380)}if(up)upMealPhoto(m,f,true)}
+  const f=LADD.file,up=!!(f&&canPh());closeR();LOG.sel=dKey(m.at);LANIM={t:'day'};toast(up?`${n} 기록했어요 · 사진 올리는 중이에요…`:`${mo}월 ${d}일 ${rd?LADD_S(m)+' ':''}${n}${rd&&m.memo?`(${m.memo})`:''} 기록했어요${pgPlus(g0)}`,null,fp?null:eatAsk(m));render();if(fp){const g=pgBowl()-g0;setTimeout(()=>{pigOpen();setTimeout(()=>prGot(n,g),900)},reduce()?0:380)}if(up)upMealPhoto(m,f,true)}
   else if(act==='aigo'){const ni=document.getElementById('ainote');if(ni)AIQ.note=ni.value.trim();aiGo()}
   else if(act==='ain'){AIQ.n=+b.dataset.n;const ni=document.getElementById('ainote');if(ni)AIQ.note=ni.value.trim();render()}
   else if(act==='aichip'){AIQ.note=AIQ.note===b.dataset.c?'':b.dataset.c;render()}
@@ -7690,18 +7717,23 @@ function tbRender(){const urg=st.pantry.filter(p=>left(p).d<=0).length,sh=st.sho
   const KS={kd1:['질병관리청','https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=6584'],kd2:['질병관리청','https://www.kdca.go.kr/bbs/kdca/42/309906/artclView.do'],kd3:['질병관리청','https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=5239'],
     gg:['경기도','https://www.gg.go.kr/myggd/vol188/vol188_3_3.php'],dl:['데일리안 건강 기사','https://www.dailian.co.kr/news/view/1693603/'],
     po:['정책브리핑(식약처)','https://www.korea.kr/news/policyNewsView.do?newsId=148685268'],fd:['식약처','https://www.mfds.go.kr/brd/m_827/view.do?seq=3609'],th:['식약처','https://www.mfds.go.kr/webzine/202403/sub02.html'],et:['식약처','https://www.mfds.go.kr/webzine/202309/sub04.html'],ex:['정책브리핑','https://www.korea.kr/news/healthView.do?newsId=148911247'],dt:['식약처','https://www.mfds.go.kr/brd/m_827/view.do?seq=3616'],mk:['식약처','https://www.mfds.go.kr/brd/m_827/view.do?seq=3608'],
-    rd:['농촌진흥청 안내 기사','https://www.etoday.co.kr/news/view/2512673'],ns:['농촌진흥청 농사로','https://www.nongsaro.go.kr/portal/ps/psb/psby/vodPlay.ps?mvpNo=1161'],ws:['동대문구청','https://www.ddm.go.kr/www/contents.do?key=858'],ws3:['동대문구청 재활용','https://www.ddm.go.kr/www/contents.do?key=860'],ws2:['서울시','https://mediahub.seoul.go.kr/archives/2004122'],eg:['정책브리핑','https://www.korea.kr/news/reporterView.do?newsId=148945885'],fz:['식약처 기준 기사','https://www.segye.com/newsView/20251109500592'],fz2:['식약처 기준 기사 2','https://kormedi.com/1639198/'],cl:['경향신문 생활 기사','https://lady.khan.co.kr/health/article/202608101731001'],cl2:['위키트리 생활 기사','https://www.wikitree.co.kr/articles/1169357'],dr:['식약처 말을 옮긴 기사','https://www.wikitree.co.kr/articles/1173164']};
+    rd:['농촌진흥청 안내 기사','https://www.etoday.co.kr/news/view/2512673'],ns:['농촌진흥청 농사로','https://www.nongsaro.go.kr/portal/ps/psb/psby/vodPlay.ps?mvpNo=1161'],ws:['동대문구청','https://www.ddm.go.kr/www/contents.do?key=858'],ws3:['동대문구청 재활용','https://www.ddm.go.kr/www/contents.do?key=860'],ws2:['서울시','https://mediahub.seoul.go.kr/archives/2004122'],eg:['정책브리핑','https://www.korea.kr/news/reporterView.do?newsId=148945885'],fz:['식약처 기준 기사','https://www.segye.com/newsView/20251109500592'],fz2:['식약처 기준 기사 2','https://kormedi.com/1639198/'],cl:['경향신문 생활 기사','https://lady.khan.co.kr/health/article/202608101731001'],cl2:['위키트리 생활 기사','https://www.wikitree.co.kr/articles/1169357'],gs:['가스안전공사 기준 기사','https://www.wikitree.co.kr/articles/1163136'],gs2:['인천시','https://www.incheon.go.kr/safe/SAFE060301/1403964'],gl:['서울시','https://mediahub.seoul.go.kr/archives/2014828'],gl2:['위키트리 생활 기사','https://www.wikitree.co.kr/articles/1138965'],sa:['코메디닷컴 기사','https://kormedi.com/2834960/'],bp:['위키트리 생활 기사','https://www.wikitree.co.kr/articles/1163722'],mo:['정책브리핑(식약처)','https://www.korea.kr/news/policyNewsView.do?newsId=148922904'],dr:['식약처 말을 옮긴 기사','https://www.wikitree.co.kr/articles/1173164']};
   const KSRC=k=>String(k||'').split(',').filter(x=>KS[x]).map(x=>`<a class="ksrc" href="${KS[x][1]}" target="_blank" rel="noopener noreferrer">${KS[x][0]}${/기사( 2)?$/.test(KS[x][0])?'':' 안내'} 보기 ›</a>`).join('');
   const KSRS=k=>[...new Set(k.split(','))].filter(x=>KS[x]).map(x=>`<a href="${KS[x][1]}" target="_blank" rel="noopener noreferrer">${KS[x][0].replace(/\(.*/,'').replace('식약처 말을 옮긴 기사','기사')}</a>`).join('');
   /* 급할 때 */
   const KU=[
-    {id:'burn',t:'데었어요',k:/데었|데임|화상|뜨거/,s:'kd1',l:['흐르는 찬물에 20분 넘게 식혀요','반지나 시계는 붓기 전에 빼요','물집은 터뜨리지 않아요','물집이 잡혔거나 넓게 데었으면 병원에 가요']},
+    {id:'burn',t:'데었어요',k:/데었|데였|데임|뎄|덴|화상|뜨거|기름.*튀/,s:'kd1',l:['흐르는 찬물에 20분 넘게 식혀요','반지나 시계는 붓기 전에 빼요','물집은 터뜨리지 않아요','물집이 잡혔거나 넓게 데었으면 병원에 가요']},
     {id:'choke',t:'목에 걸렸어요',k:/목에|걸렸|질식|기도|하임리히|숨막/,s:'kd2',c:1,l:['숨을 못 쉬면 바로 119에 전화해요','등 가운데를 손바닥 아래쪽으로 세게 5번 두드려요','안 나오면 배를 5번 밀어 올려요. 나올 때까지 번갈아 해요','한 살이 안 된 아기는 배를 누르지 않아요. 등 5번, 가슴 5번을 번갈아 해요','의식을 잃으면 119 안내대로 심폐소생술을 시작해요']},
-    {id:'cut',t:'베었어요',k:/베었|베임|베인|칼에|지혈/,s:'dl',l:['씻는 것보다 피를 멈추는 게 먼저예요','깨끗한 거즈나 수건을 대고 꾹 눌러요','휴지나 지혈 가루는 쓰지 않아요','피가 안 멈추거나 깊으면 병원에 가요']},
+    {id:'cut',t:'베었어요',k:/베었|베였|베임|베인|칼에|지혈|피나|피가/,s:'dl',l:['씻는 것보다 피를 멈추는 게 먼저예요','깨끗한 거즈나 수건을 대고 꾹 눌러요','휴지나 지혈 가루는 쓰지 않아요','피가 안 멈추거나 깊으면 병원에 가요']},
     {id:'fire',t:'기름에 불났어요',k:/불났|불이|기름.*불|화재|소화기/,s:'gg',c:1,l:['물은 절대 붓지 않아요. 불이 더 커져요','냄비 뚜껑을 완전히 덮고 레인지를 꺼요','주방용(K급) 소화기가 있으면 써요','번지기 시작하면 문을 닫고 나가서 119에 전화해요']},
-    {id:'sick',t:'먹고 탈났어요',k:/식중독|배탈|설사|구토|토했|탈났|상한/,s:'kd3',l:['토하거나 설사하면 빠진 물부터 채워요','심하거나 열이 나면 병원에 가요. 아이와 어르신은 더 빨리 가요','같이 먹은 사람도 아프면 보건소에 알려요']}];
+    {id:'gas',t:'가스 냄새가 나요',k:/가스.*(냄새|새|누출)|가스냄/,s:'gs,gs2',c:1,l:['불을 켜지 않고, 환풍기·전등·플러그도 만지지 않아요. 불꽃이 튈 수 있어요','밸브를 잠그고 창문과 문을 손으로 활짝 열어요','냄새가 심하면 밸브보다 밖으로 나가는 게 먼저예요','밖에 나가서 119나 도시가스 회사에 전화해요']},
+    {id:'glass',t:'유리가 깨졌어요',k:/유리(?!병)|깨졌|깨진|깨짐|파편|컵.*깨|그릇.*깨|접시.*깨/,s:'gl,gl2',l:['큰 조각은 빗자루와 쓰레받기로 먼저 모아요','청소기는 바로 돌리지 않아요','신문지나 두꺼운 종이로 감싸 테이프로 붙이고 종량제 봉투에 버려요','봉투 겉에 깨진 유리라고 적어 두면 치우는 분이 안 다쳐요']},
+    {id:'sick',t:'먹고 탈났어요',k:/식중독|배탈|설사|구토|토했|탈났|상한|배아파|배가아/,s:'kd3',l:['토하거나 설사하면 빠진 물부터 채워요','심하거나 열이 나면 병원에 가요. 아이와 어르신은 더 빨리 가요','같이 먹은 사람도 아프면 보건소에 알려요']}];
   /* 살림 */
   const KH=[
+    {id:'salty',t:'너무 짜요',k:/짜요|짜다|짜서|너무짜|짠데|짤때|짜게|짭|간이쎄|간이세/,s:'sa',l:['물만 많이 부으면 맛까지 옅어져요. 양파·무·두부·버섯을 같이 더 넣어요','김치찌개처럼 새콤해도 되는 것은 식초를 아주 조금 넣어요','무침은 오이나 양파를 더 넣어 양념을 나눠요']},
+    {id:'burnt',t:'냄비가 탔어요',k:/탔어|탔을|탄냄비|탄팬|태웠|눌어|눌러붙|눌은|그을/,s:'bp',l:['식힌 다음, 탄 곳이 잠기게 물을 부어요','물 한 컵에 베이킹소다 한 큰술을 넣고 끓여요','나무 주걱으로 살살 밀어내요. 철수세미는 흠집이 나요']},
+    {id:'mold',t:'곰팡이가 피었어요',k:/곰팡이/,s:'mo',l:['곰팡이 핀 데만 도려내도 독소가 남아 있어요. 먹지 않아요','끓이거나 구워도 독소는 다 없어지지 않아요','색이나 냄새가 변한 것도 먹지 않아요']},
     {id:'temp',t:'익히는 온도',k:/온도|익히|익었|덜익|중심|몇도/,s:'fd',l:['고기는 속까지 75도, 1분 이상','조개·생선·새우는 속까지 85도, 1분 이상','계란은 노른자와 흰자가 다 단단해질 때까지']},
     {id:'thaw',t:'해동',k:/해동|녹이|녹여|얼린|재냉동/,s:'th',l:['냉장고 안에서 천천히. 먹기 6시간 전에 옮겨 둬요','실온이나 뜨거운 물에 두지 않아요. 세균이 늘어요','전자레인지로 녹였으면 바로 익혀요','한 번 녹인 고기는 다시 얼리지 않아요']},
     {id:'freeze',t:'얼려 두는 기간',k:/냉동(?!만두)|얼려|몇개월|얼리/,s:'fz,fz2',fz:1,l:['익히지 않은 생선·조개·새우는 3개월','익힌 생선은 1개월, 햄·베이컨은 2개월','익히지 않은 소고기는 1년, 익힌 소고기는 2~3개월','봉투에 얼린 날짜를 적어 두면 편해요']},
@@ -7733,13 +7765,13 @@ function tbRender(){const urg=st.pantry.filter(p=>left(p).d<=0).length,sh=st.sho
     <h3 class="kh">재료 이름으로 찾아봐요</h3><div class="kch">${[...new Set([...st.pantry.slice().sort((a,b)=>left(a).d-left(b).d).map(p=>p.n).slice(0,5),'계란','감자','삼겹살'])].slice(0,7).map(n=>`<button type="button" data-act="kset" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>`}
   try{localStorage.removeItem('omh_dong')}catch(e){}
   const kWaste=()=>`<section class="kc" id="k-waste"><h3>버리는 법</h3><ul class="kw">${KW.slice().sort((a,b)=>b[1]-a[1]).map(kTr).join('')}</ul><p class="kn">음식물은 물기를 빼고 버려요. 동대문구청과 서울시 기준이에요.</p>${KSRC('ws,ws3,ws2')}</section>`;
-  function kFind(q){const w=q.trim(),n=w.replace(/\s+/g,''),strip=w.replace(/\s*(보관법?|버리는\s*법|버리기|쓰레기|껍질|껍데기|온도|삶는\s*법|굽는\s*법|요리|레시피|어떻게|몇\s*분)\s*/g,' ').trim()||w,key=strip.replace(/\s+/g,'');
+  function kFind(q){const w=q.trim(),n=w.replace(/\s+/g,''),strip=w.replace(/\s*(보관법?|버리는\s*법|버리기|쓰레기|껍질|껍데기|온도|삶는\s*법|굽는\s*법|요리|레시피|어떻게|몇\s*분|(?:이|가)?\s*(?:없는데요?|없을\s*때|없으면|없어요?|떨어졌\S*)|대신\S*|대체\S*)\s*/g,' ').trim()||w,key=strip.replace(/\s+/g,'');
     const U=KU.filter(x=>x.k.test(n)||x.t.replace(/\s/g,'').includes(n)),H=KH.filter(x=>x.k.test(n)||x.t.replace(/\s/g,'').includes(n));let h='';
     h+=U.map(x=>kCard(x)).join('');
     if(/^(마트|시장|전통시장|편의점|약국|응급실|병원|와인샵|맛집|빵집|근처|위치|휴무|휴업|주변)/.test(n)||/쉬는날|근처|가까운/.test(n))h+=kNear();
     if(/계량|큰술|작은술|숟가락|스푼|종이컵|\dml|컵$/.test(n))h+=kCalc();
     const have=st.pantry.filter(p=>{const a=String(p.n).replace(/\s/g,'');return a.includes(key)||(canon(p.n)&&canon(p.n)===canon(strip))}).slice(0,4);
-    const known=have.length||kStore(strip)||kTrash(strip).length||R.some(r=>r.need&&r.need.some(x=>canon(x)===canon(strip)));
+    const known=have.length||kStore(strip)||SUB[strip]||SUB[canon(strip)]||kTrash(strip).length&&/버리|쓰레기|껍|뼈|찌꺼기|분리|배출|종량제/.test(n)||R.some(r=>r.need&&r.need.some(x=>canon(x)===canon(strip)));
     if(!U.length&&known){const sv=kStore(strip),ck=kCook(strip),tr=kTrash(strip),sb=SUB[strip]||SUB[canon(strip)];
       h+=`<section class="kc"><h3>${esc(strip)}</h3><dl class="kdl"><div><dt>우리 집</dt><dd>${have.length?have.map(p=>{const d=left(p).d;return `<b>${esc(p.n)} ${p.q||1}개</b> · ${esc(p.loc||'냉장')}${d>=9999?'':d<0?' · <em>기한 지남</em>':d===0?' · <em>오늘까지</em>':` · ${d}일 남음`}`}).join('<br>'):`지금은 없어요 <button type="button" class="kad" data-act="kshop" data-v="${esc(strip)}">장보기에 담기</button>`}</dd></div>${sv?`<div><dt>보관</dt><dd>${sv[0]}</dd></div>`:''}${ck?`<div><dt>익히기</dt><dd>${ck}</dd></div>`:''}${sb?`<div><dt>대신</dt><dd>${esc(typeof sb==='string'?sb:String(sb))}</dd></div>`:''}${tr.length?`<div><dt>버리기</dt><dd><ul class="kw">${tr.map(kTr).join('')}</ul></dd></div>`:''}</dl><p class="ksrs"><span>출처</span>${KSRS([...new Set([sv&&sv[1],ck&&(/계란|달걀/.test(strip)?'eg':'fd'),tr.length&&'ws,ws2'].filter(Boolean).join(',').split(','))].join(','))}</p></section>`}
     else if(/버리|쓰레기|분리|재활용|비닐|페트|종량제|배출/.test(n))h+=kWaste();
@@ -7990,6 +8022,10 @@ function dishHTML(E){const M=new Map();E.forEach(e=>{if(e.kind!=='meal'||OUTN.ha
   return `<p class="lsum st" style="--d:2">요리 <b>${L.length}가지</b>를 <b>${L.reduce((a,o)=>a+o.c,0)}번</b> 해 먹었어요.</p><div class="dsort st" style="--d:3" role="group" aria-label="정렬">${[['cnt','많이 먹은 순'],['star','별점 순'],['old','오래된 순']].map(([v,l])=>`<button type="button" data-act="dsort" data-v="${v}" aria-pressed="${DSORT===v}">${l}</button>`).join('')}</div><div class="gdl st" style="--d:4">${L.slice(0,120).map((o,i)=>{const r=recOf(o.n),[,m,d]=o.d.split('-').map(Number);return `<${r?`button type="button" data-act="open" data-i="${r.id}"`:'div'} class="drow"><span class="dth">${o.ph?`<img src="${blob(o.ph,1)}" alt="" loading="lazy">`:r?wImg(r,0):PLATEI}</span><span class="dtx"><b>${esc(o.n)}</b><small>${m}월 ${d}일 · ${ago(o.d)}${o.k?` · <span class="dst">★ ${(Math.round(av(o)*10)/10).toFixed(1).replace('.0','')}</span>`:''}</small></span><span class="dct num">${o.c}번</span></${r?'button':'div'}>`}).join('')}</div>`}
 /* 넣기 칸에서 재료를 누르면 화면이 다시 그려지는데, 보던 자리는 그대로 둔다 */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#fqhost [data-act=addq]');if(!b||tab!=='fridge')return;const y=window.scrollY;[40,140,320].forEach(ms=>setTimeout(()=>{if(tab==='fridge'&&FMODE==='add'&&Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)},ms))},true);
+/* 밤새 자리가 바뀐 것을 한 번만 알려 준다. 폰마다 한 번, 1월 14일이 지나면 안 나온다 */
+const NEWK='omh_new1231',newSay=()=>{try{if(TODAY>'2027-01-14'||TODAY<'2026-12-31'||localStorage.getItem(NEWK)||!st.pantry.length)return'';}catch(e){return''}
+  return `<section class="ttnw" aria-label="바뀐 것"><h2>조금 바뀌었어요</h2><ul><li>따지는 어느 화면에서나 <b>맨 위 오른쪽</b>에 있어요</li><li>찾기·재료 넣기·먹은 것 적기 칸에는 <b>말하듯</b> 적어도 돼요<small>안 매운 국 · 우유 2개 금요일까지 · 어제 점심 김치찌개</small></li><li>요리하다 화면이 닫히면 <b>아래 한 줄</b>을 눌러 하던 단계로 돌아가요</li></ul><button type="button" data-act="newok">알겠어요</button></section>`};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=newok]');if(!b)return;try{localStorage.setItem(NEWK,'1')}catch(_){}const c=b.closest('.ttnw');if(!c)return;if(reduce()||!c.animate){c.remove();return}c.style.overflow='hidden';c.animate([{height:c.offsetHeight+'px',opacity:1},{height:0,opacity:0,marginBottom:0,paddingTop:0,paddingBottom:0}],{duration:280,easing:'ease'}).onfinish=()=>c.remove()});
 function homeHTML(L0){
   const d=new Date(),W='일월화수목금토',nR=R.filter(r=>!r.tmp&&!r.hidden).length,H=HOMES;
   const S0=starterOn(),dy=H.day&&!S0,kk=H.hello?kkHTML():'';
@@ -7997,7 +8033,7 @@ function homeHTML(L0){
   if((RC_LOAD.busy||SHEET_S.k==='wait')&&!RC_LOAD.cache)return kk+skelHTML();
   if(S0)return kk+(H.day?dayHTML():'')+starterHTML();
   const yq=dy&&!!dayYestHTML();
-  const bk=dy?backHTML():'';let h=kk+bk+(dy?dayHTML():H.dice?`<button class="dicebtn" data-act="diceopen"><span class="di"><i data-e="🎲"></i></span>에라 모르겠다, 돌려!<small>랜덤</small></button>`:'')+kBar()+homeGo(L0)+homeOne(yq)+wqHTML();
+  const bk=dy?backHTML():'';let h=kk+newSay()+bk+(dy?dayHTML():H.dice?`<button class="dicebtn" data-act="diceopen"><span class="di"><i data-e="🎲"></i></span>에라 모르겠다, 돌려!<small>랜덤</small></button>`:'')+kBar()+homeGo(L0)+homeOne(yq)+wqHTML();
   const hSortBar='';
   const dn=dy?[...((DAYS[TODAY]||{}).c||[]),(DAYS[TODAY]||{}).p]:[],pl=pickList(L0,dn).slice(0,6);
   if(pl.length&&H.pick)h+=`<section class="hsec" aria-labelledby="h-pick"><div class="hh"><h2 id="h-pick">${dy?'이런 요리는 어때요?':'오늘 저녁, 이거 어때요'}</h2><span class="hs-sub">${HSORT==='rand'?'열 때마다 랜덤 추천':(L0.now.length?'안 해본 요리 먼저':'한두 개만 더 있으면')}</span></div>${hSortBar}<div class="hcar" id="hcar">${pl.map(hcard).join('')}</div>${pl.length>1?`<div class="dots" id="hdots" aria-hidden="true">${pl.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`:''}</section>`;
@@ -8595,7 +8631,7 @@ function ckDone(){if(!CK)return;const r=CK.r;try{sessionStorage.removeItem('ck-s
   vt(()=>{c.hidden=true;c.innerHTML='';CK=null;startEat(r,true)},'fade')}
 
  
-function weekInfo(){const now=new Date(),di=(now.getDay()+6)%7;const days=[];for(let i=0;i<7;i++)days.push(iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()-di+i)));const ms=(st.meals||[]).filter(m=>m&&m.at);const set=new Set(ms.map(m=>dKey(m.at)));const wk=ms.filter(m=>days.includes(dKey(m.at)));return{days,set,n:wk.length,home:wk.filter(m=>!OUTN.has(m.r)).length,ti:di}}
+function weekInfo(){const now=new Date(),di=(now.getDay()+6)%7;const days=[];for(let i=0;i<7;i++)days.push(iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()-di+i)));const ms=(st.meals||[]).filter(m=>m&&m.at);const set=new Set(ms.map(m=>dKey(m.at)));const wk=ms.filter(m=>days.includes(dKey(m.at)));return{days,set,n:wk.length,home:wk.filter(m=>!outM(m)).length,ti:di}}
 function confHTML(){const C=['#B4472F','#D0714F','#F1DFC4','#E0A030','#C2533A','#D9480F'];return Array.from({length:18},(_,i)=>{const rect=i%2===0;return `<span style="transform:rotate(${i*20+(i%3)*7-7}deg)"><span class="cf ${['da','db','dc'][i%3]}" style="width:${rect?6:8}px;height:${rect?11:8}px;border-radius:${rect?'2px':'50%'};background:${C[i%6]};animation-delay:${540+(i*37)%120}ms"></span></span>`}).join('')}
 function dnStarsHTML(){const E=EAT;
   return `<h2 id="dnrt">어땠어요?</h2><div class="rt3" role="group" aria-label="어땠어요">${[[5,'또 해먹을래요'],[3,'괜찮았어요'],[1,'별로였어요']].map(([v,l])=>`<button data-act="star3" data-v="${v}" aria-label="${l}" aria-pressed="${(E.star||0)===v}" style="--k:${l==='또 해먹을래요'?0:l==='괜찮았어요'?1:2}">${l}</button>`).join('')}</div><input class="memoin" id="eatmemo" maxlength="60" placeholder="한 줄 후기 (선택) 예: 간장 조금 덜 넣기" value="${esc(E.memo||'')}" aria-label="한 줄 후기">${canPh()?phPick('eatphoto',E.purl):''}`}
@@ -10256,7 +10292,7 @@ function djStep(){const e=document.querySelector('#djlog .djst');if(e&&CHAT)e.te
 /* 처음 화면: 오늘 우리 집 사정에 맞는 질문을 먼저 보여 준다 */
 function djHi(){
   const c=CHAT,h=new Date().getHours(),r=c.about&&djRec(c.about);if(r){const a=an(r);return{t:`<strong>${esc(r.n)}</strong> 이야기해요. 뭐든 물어봐 주세요.`,s:c.step2?['지금 단계에서 뭘 보면 돼요?','눌어붙으면 어떡해요?','간이 싱거우면 뭘 더 넣어요?','얼마나 익혀야 해요?']:[a.miss.length?`${a.miss[0]} 대신 뭐 넣으면 돼요?`:'더 맛있게 하는 법 알려 주세요',/매콤|매운|고추|김치|불닭|마라/.test(r.n+r.need.join())?'덜 맵게 하려면요?':'매콤하게 바꾸려면요?','남으면 며칠까지 괜찮아요?','뭐랑 같이 먹으면 좋아요?']}}
-  const U=st.pantry.map(p=>({n:p.n,d:left(p).d})).filter(x=>x.d>=0&&x.d<=3).sort((x,y)=>x.d-y.d)[0],y=dayMeals(plus(-1)).filter(m=>!OUTN.has(m.r)).pop(),p=planHas(TODAY),cold=(()=>{try{return WXD&&WXD.cur?WXD.cur.t<=8:[12,1,2].includes(new Date().getMonth()+1)}catch(e){return false}})(),w=U?(U.d===0?`오늘까지인 <strong>${esc(U.n)}</strong>${josa(U.n,'이','가')} 있어요.`:`<strong>${esc(U.n)}</strong>${josa(U.n,'이','가')} ${U.d===1?'하루':U.d===2?'이틀':'사흘'} 남았어요.`):'';
+  const U=st.pantry.map(p=>({n:p.n,d:left(p).d})).filter(x=>x.d>=0&&x.d<=3).sort((x,y)=>x.d-y.d)[0],y=dayMeals(plus(-1)).filter(m=>!outM(m)).pop(),p=planHas(TODAY),cold=(()=>{try{return WXD&&WXD.cur?WXD.cur.t<=8:[12,1,2].includes(new Date().getMonth()+1)}catch(e){return false}})(),w=U?(U.d===0?`오늘까지인 <strong>${esc(U.n)}</strong>${josa(U.n,'이','가')} 있어요.`:`<strong>${esc(U.n)}</strong>${josa(U.n,'이','가')} ${U.d===1?'하루':U.d===2?'이틀':'사흘'} 남았어요.`):'';
   const s=[U&&`${U.n}부터 써야 하는데 뭐 해 먹죠?`,p?`${p.n} 맛있게 하는 법 알려 주세요`:h<10?'아침으로 간단한 거 뭐 있어요?':h<14?'점심 15분 안에 되는 거요':h<21?'오늘 저녁 뭐 먹죠?':'지금 먹기 좋은 야식 있어요?',cold?'따끈한 국물 요리 추천해 주세요':'가볍게 먹을 만한 거 추천해 주세요','이번 주 저녁 식단 짜 주세요',y?`어제 ${y.r} 먹었는데 오늘은 뭐가 좋아요?`:'냉장고에 있는 걸로만 뭐 돼요?'].filter(Boolean);
   return{t:`${h<5?'늦은 시간이네요.':h<11?'좋은 아침이에요!':h<18?'안녕하세요!':'오늘도 고생했어요.'} ${w||'오늘 뭐 먹을지, 이 재료로 뭐가 되는지 뭐든 물어봐 주세요.'}`,s:[...new Set(s)].slice(0,4)}}
 function djHiHTML(){const h=djHi(),p=!CHAT.about&&djStore().l.find(c=>c.id!==CHAT.id&&c.m&&c.m.some(x=>x.u)&&(c.at||0)>Date.now()-7*864e5);
@@ -14107,5 +14143,12 @@ html.lock .ttcb,html.docked .ttcb{visibility:hidden}
 body.ttck .ux-top{bottom:calc(152px + var(--sb,0px))}body.ttck #view{padding-bottom:72px}
 body.ttck .toast{bottom:calc(152px + env(safe-area-inset-bottom))}
 @media(max-width:350px){ul.shop .shn .shq{font-size:15px}}
+.ksrs:not(:has(a)){display:none}
+#helpS .kh,.kug h3{font-size:17px}.ttjk b,.ttjk button b{font-size:17px}
+.ttnw{margin:0 0 12px;padding:20px;border-radius:20px;background:var(--surface)}
+.ttnw h2{margin:0 0 12px;font-size:20px;font-weight:700;line-height:1.3}.ttnw ul{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.ttnw li{font-size:15px;line-height:1.5;color:var(--ink2);word-break:keep-all}.ttnw li b{font-weight:700;color:var(--ink)}.ttnw li small{display:block;margin-top:2px;font-size:13px;color:var(--mute)}
+.ttnw button{width:100%;min-height:48px;margin-top:16px;border:0;border-radius:12px;background:#F2F4F6;color:var(--ink);font:600 15px/1 var(--font)}.ttnw button:active{opacity:.6}
+.djkt b{font-size:17px!important}
 </style>
 </body></html>
