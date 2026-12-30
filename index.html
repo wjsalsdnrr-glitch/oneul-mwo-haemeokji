@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-31-0230';
+  const POLL_MS = 15000, BUILD = '2026-12-31-0245';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -8395,6 +8395,7 @@ function tcardHTML(i){const t=tmr(i);if(!t)return '';const C=364.4,idle=!t.run&&
   return `<div class="tcard${t.done?' done':''}" id="tcard"><span class="tring lqh${t.run?' run':''}">${LIQ(t.done?100:t.left/t.total*100)}<svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true"><path class="tck" d="M66 13v7M66 112v7M13 66h7M112 66h7"/><circle class="tp" cx="66" cy="66" r="58" fill="none" stroke="${t.done?'#D9480F':'#B4472F'}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" transform="rotate(-90 66 66)" style="stroke-dashoffset:${t.done?0:(C*(1-t.left/t.total)).toFixed(1)}"/></svg><span class="tx"><b class="num" role="timer">${mmss(t.left)}</b><span>${t.done?'다 됐어요':t.run?'남았어요':paused?'멈춤':'준비'}</span></span></span>
   <span class="tctl"><b>${fmtDur(t.orig)} 타이머</b><button class="tmain${t.run?' run':''}" data-act="ckt">${t.done?'다시 시작':t.run?'일시정지':paused?'계속':'시작'}</button><span class="trow"><button data-act="ckplus">+1분</button><button data-act="ckreset">처음부터</button></span></span></div>`}
 function ckStepHTML(){const i=CK.i,n=CK.steps.length,m=CK.meta[i];
+  if(CK.r.kit){const k=CK.r.kit;return `<div class="ck-step ktb" id="ckstep"><p class="ck-n">${esc(k.w)}의 비법</p><p class="ktbh">${esc(k.h)}</p><p class="ck-t l" aria-live="polite">${esc(CK.steps[0])}</p>${k.more?`<p class="ktbm">${esc(k.more)}</p>`:''}${m.sec?tcardHTML(i):''}<ul class="ktbl">${k.N.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`}
   return `<div class="ck-step${CK.dir?' '+CK.dir:''}" id="ckstep"><p class="ck-n"><b class="num">${i+1}</b>단계<span> / ${n}</span></p><p class="ck-t${CK.steps[i].length<46?' l':CK.steps[i].length<90?' m':''}" aria-live="polite">${esc(CK.steps[i])}</p>
   ${m.heat||m.ings.length?`<div class="ck-chips">${m.heat?`<span class="ck-chip h">${IC.heat}${esc(m.heat)}</span>`:''}${m.ings.map(([a,b])=>`<span class="ck-chip">${esc(a)}${b?`<b class="num">${esc(b)}</b>`:''}</span>`).join('')}</div>`:''}
   ${(k=>k?`<p class="kck">${IC.heat}<span>${k}</span></p>`:'')(kStep(CK.steps[i]))}${m.sec?tcardHTML(i):''}<div class="khl"><button type="button" data-act="djask" data-n="${esc(CK.r.n)}" data-s="${n}단계 가운데 ${i+1}단계: ${esc(CK.steps[i])}">따지에게 묻기</button></div>${i<n-1?`<div class="ck-next"><b>다음</b><span>${esc(CK.steps[i+1])}</span></div>`:''}<p class="hint" style="margin-top:18px">옆으로 휙 밀어도 넘어가요.</p></div>`}
@@ -8403,7 +8404,7 @@ function ckHTML(){const n=CK.steps.length;
   <div class="ck-prog" id="ckprog" style="--n:${n}">${CK.steps.map((_,k)=>`<button data-act="ckgo" data-k="${k}" aria-label="${k+1}단계로 가기" aria-current="${k===CK.i?'step':'false'}"><span><i style="width:${k<=CK.i?100:0}%"></i></span></button>`).join('')}</div>
   <div class="pgsc ck-sc" id="cksc"><div class="zm" id="ckw">${ckStepHTML()}</div></div>
   <div class="ck-bot"><div class="pcta-in pcta" style="position:static;padding:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none" id="ckbot">${ckBotHTML()}</div></div>`}
-function ckBotHTML(){const i=CK.i,n=CK.steps.length;return `<button class="sec" data-act="ckprev"${i===0?' disabled':''}>이전</button>${i<n-1?'<button class="pri" data-act="cknext">다음 단계</button>':`<button class="pri" data-act="ckdone">${IC.checkW}완성!</button>`}`}
+function ckBotHTML(){const i=CK.i,n=CK.steps.length;if(CK.r.kit)return '<button class="pri" data-act="ckdone">다 했어요</button>';return `<button class="sec" data-act="ckprev"${i===0?' disabled':''}>이전</button>${i<n-1?'<button class="pri" data-act="cknext">다음 단계</button>':`<button class="pri" data-act="ckdone">${IC.checkW}완성!</button>`}`}
 function ckPaint(){if(!CK)return;const w=byId('ckw');if(w)w.innerHTML=ckStepHTML();const b=byId('ckbot');if(b)b.innerHTML=ckBotHTML();
   byId('ckprog').querySelectorAll('button').forEach((x,k)=>{x.setAttribute('aria-current',k===CK.i?'step':'false');x.querySelector('i').style.width=(k<=CK.i?100:0)+'%'});
   const mid=byId('ckmid');if(mid)mid.innerHTML=liveHTML();CK.dir=''}
@@ -8569,11 +8570,11 @@ document.addEventListener('click',e=>{
   else if(act==='ick'){const rr=R[RPID];if(!rr)return;const k=+b.dataset.k;const s=CHK[rr.n]||(CHK[rr.n]=new Set());const on=!s.has(k);if(on)s.add(k);else s.delete(k);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));const tot=document.querySelectorAll('#rp .irow').length,n=[...s].filter(i=>i<tot).length;const bar=byId('rpbar'),c=byId('rpon');if(bar)bar.style.width=(tot?Math.round(n/tot*100):0)+'%';if(c)c.textContent=n;if(on)buzz()}
   else if(act==='share'){if(r)rpShare(r)}
   else if(act==='cook'){if(r)cookOpen(r)}
-  else if(act==='ckclose')ckClose();
+  else if(act==='ckclose'){if(CK&&CK.r.kit)kitBack();else ckClose()}
   else if(act==='ckgo')ckGo(+b.dataset.k);
   else if(act==='ckprev'){if(CK)ckGo(CK.i-1)}
   else if(act==='cknext'){if(CK)ckGo(CK.i+1)}
-  else if(act==='ckdone')ckDone();
+  else if(act==='ckdone'){if(CK&&CK.r.kit)kitBack(1);else ckDone()}
   else if(act==='ckt'){if(!CK)return;const i=CK.i,t=tmr(i);if(!t)return;audioInit();if(t.run){t.left=Math.max(0,(t.end-Date.now())/1000);t.run=false}else{if(t.done){t.total=t.orig;t.left=t.orig;t.done=false}t.run=true;t.end=Date.now()+t.left*1000;tickOn()}ckPaint()}
   else if(act==='ckplus'){if(!CK)return;const t=tmr(CK.i);if(!t)return;t.total+=60;t.left+=60;t.done=false;if(t.run)t.end+=60000;ckPaint()}
   else if(act==='ckreset'){if(!CK)return;const t=tmr(CK.i);if(!t)return;t.run=false;t.done=false;t.total=t.orig;t.left=t.orig;ckPaint()}
@@ -10061,7 +10062,12 @@ function kitHTML(m,i){const k=m.kit;if(!k.L)return `<div class="ktq"><label clas
   const L=k.all?kitPick(k.d,k.ing,1):k.L;
   return `<div class="kts">${L.map((j,o)=>{const x=KICKS[j];if(!x)return'';const hf=/h/.test(x[8]||'')&&!/p/.test(x[8])&&x[4]>0,z=kitSafe(x,k),a=z||kitAmt(x[4]*(hf?.5:1),x[5],x[6],k.n),own=typeof x[6]==='string'?x[6]:x[6]+'인분',near=!x[2].split(',').includes(k.d),g=kitGot(x),w=kitSame(x,x[2].split(',')[0]).size,G=KIT_G[kitRole(x)],y=G?`<b>${G[0]}</b> ${G[1]}`:'',id=kitId(x);
     const tk=/t/.test(x[8]||''),base=tk?'재료를 더하지 않고 순서만 바꾸는 방법이라 간이 변하지 않아요.':hf?`매운 양념이 이미 든 제품이라 반으로 줄인 양이에요. 요리사는 ${own}에 ${kitAmt(x[4],x[5],x[6],0)}을 써요.`:z?(x[4]?`이미 간이 된 제품이라 줄인 양이에요. 요리사는 양념 없는 재료 ${own}에 ${kitAmt(x[4],x[5],x[6],0)}을 써요.`:'이미 간이 된 제품이라 따지가 적게 잡은 양이에요. 출처에는 양이 없어요.'):!a?'양은 출처에 없어요. 조금씩 넣고 맛을 보세요.':/p/.test(x[8]||'')?`요리사가 완제품 ${own}에 넣은 양이에요.`:typeof x[6]==='string'?`${own} 기준이에요.`:k.n&&k.n!==x[6]?`${k.n}인분에 맞춘 양이에요. 원래 방법은 ${own}에 ${kitAmt(x[4],x[5],x[6],0)}.`:k.n?'':`${own} 기준이에요.`;
-    return `<article class="ktc${o?'':' top'}"><p class="ktw"><b>${esc(x[0])}</b> ${esc(x[1])}${g==='g'?'<em>우리 집에서 맛있었어요</em>':kitHome(x[3])?'<em>집에 있어요</em>':''}</p><h4>${esc(x[3])}${a?` <strong>${a}</strong>`:''}</h4><p class="ktn">${esc(x[7]||'넣는 때는 출처에서 확인해 주세요.')}${x[10]&&!z?` ${esc(x[10])}`:''}</p>${y?`<p class="kty">${y}</p>`:''}${base?`<small>${esc(base)}</small>`:''}${w>1?`<small>요리사 ${w}명이 이 음식에 같은 재료를 써요.</small>`:''}${/굴소스|조개/.test(x[3]+(x[10]||''))?'<small>조개류 알레르기가 있으면 넣지 마세요.</small>':/땅콩/.test(x[3])?'<small>땅콩 알레르기가 있으면 넣지 마세요.</small>':/새우/.test(x[3]+(x[10]||''))?'<small>새우 알레르기가 있으면 넣지 마세요.</small>':''}${near?`<small>${esc(x[2].split(',')[0])}에 쓰는 방법이에요.</small>`:''}<a href="${esc(x[9])}" target="_blank" rel="noopener">출처 보기</a><div class="ktg" role="group" aria-label="해 본 결과"><span>해 보니</span>${[['g','맛있음'],['o','비슷함'],['b','별로']].map(([v,t])=>`<button type="button" data-act="kitgot" data-id="${id}" data-v="${v}" data-i="${i}" aria-pressed="${g===v}">${t}</button>`).join('')}</div></article>`}).join('')}</div>${k.more>0&&!k.all?`<button type="button" class="ktm" data-act="kitall" data-i="${i}">다른 비법 ${k.more}개 더 보기</button>`:''}`}
+    return `<article class="ktc${o?'':' top'}"><p class="ktw"><b>${esc(x[0])}</b> ${esc(x[1])}${g==='g'?'<em>우리 집에서 맛있었어요</em>':kitHome(x[3])?'<em>집에 있어요</em>':''}</p><h4>${esc(x[3])}${a?` <strong>${a}</strong>`:''}</h4><p class="ktn">${esc(x[7]||'넣는 때는 출처에서 확인해 주세요.')}${x[10]&&!z?` ${esc(x[10])}`:''}</p>${y?`<p class="kty">${y}</p>`:''}${base?`<small>${esc(base)}</small>`:''}${w>1?`<small>요리사 ${w}명이 이 음식에 같은 재료를 써요.</small>`:''}${/굴소스|조개/.test(x[3]+(x[10]||''))?'<small>조개류 알레르기가 있으면 넣지 마세요.</small>':/땅콩/.test(x[3])?'<small>땅콩 알레르기가 있으면 넣지 마세요.</small>':/새우/.test(x[3]+(x[10]||''))?'<small>새우 알레르기가 있으면 넣지 마세요.</small>':''}${near?`<small>${esc(x[2].split(',')[0])}에 쓰는 방법이에요.</small>`:''}<div class="ktv"><button type="button" data-act="kitbig" data-j="${j}" data-i="${i}">크게 보며 요리하기</button><a href="${esc(x[9])}" target="_blank" rel="noopener">출처 보기</a></div><div class="ktg" role="group" aria-label="해 본 결과"><span>해 보니</span>${[['g','맛있음'],['o','비슷함'],['b','별로']].map(([v,t])=>`<button type="button" data-act="kitgot" data-id="${id}" data-v="${v}" data-i="${i}" aria-pressed="${g===v}">${t}</button>`).join('')}</div></article>`}).join('')}</div>${k.more>0&&!k.all?`<button type="button" class="ktm" data-act="kitall" data-i="${i}">다른 비법 ${k.more}개 더 보기</button>`:''}`}
+/* 조리대 앞에서: 비법 하나를 요리 화면 크기로. 화면도 켜 둔다. 카드에 적힌 양을 그대로 옮긴다 */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=kitbig]');if(!b||!CHAT)return;const m=CHAT.msgs[+b.dataset.i],x=KICKS[+b.dataset.j];if(!m||!m.kit||!x)return;const h=b.closest('.ktc').querySelector('h4').textContent.trim(),t=/t/.test(x[8]||''),keep=!/^(라면|만두|곰탕|스테이크)$/.test(m.kit.d);
+  const N=[...(keep?[t?'제품에 든 양념은 3분의 2만 먼저 넣어요.':'제품에 든 양념은 3분의 2만 먼저 넣고 나머지는 남겨 둬요.','맛을 본 뒤 남은 양념으로 간을 맞춰요.']:['맛을 본 뒤 간을 맞춰요.']),'나머지 순서는 포장에 적힌 대로 해요.',...[...b.closest('.ktc').querySelectorAll('small')].map(s=>s.textContent).filter(s=>/알레르기/.test(s))];
+  closeR();setTimeout(()=>{cookOpen({n:m.kit.name||m.kit.d,id:'kit',steps:[x[7]||'넣는 때는 출처에서 확인해 주세요.'],need:[],base:[],kit:{h,w:x[0],N,more:x[10]&&!kitSafe(x,m.kit)?x[10]:''}})},reduce()?0:260)});
+function kitBack(ok){ckClose();setTimeout(()=>{chatOpen({back:1});if(ok)toast('해 보니 어땠는지 알려 주세요')},reduce()?0:360)}
 const kitJosa=w=>{const c=w.charCodeAt(w.length-1);return c>=44032&&c<=55203&&(c-44032)%28?'이에요':'예요'};
 function kitSay(k){const x=KICKS[k.L[0]],t=/t/.test(x[8]||''),a=t?'':kitSafe(x,k)||kitAmt(x[4]*(/h/.test(x[8]||'')&&!/p/.test(x[8])?.5:1),x[5],x[6],k.n),h=k.name&&k.name!==k.d?`**${k.name}**, ${k.d}${kitJosa(k.d)}.`:`**${k.d}**${kitJosa(k.d)}.`,z=!/^(라면|만두|곰탕|스테이크)$/.test(k.d);
   return `${h} ${t?`먼저 **${x[3]}**부터 해 보세요. 재료를 더하지 않아서 간이 변하지 않아요.${z?' 제품에 든 양념은 **3분의 2만** 넣고, 맛을 본 뒤 나머지로 간을 맞추세요.':''}`:`${z?'제품에 든 양념은 **3분의 2만** 먼저 넣으세요. 그다음 ':''}**${x[3]}${a?' '+a:''}**${kitEul(a||x[3])} 더하고, ${z?'맛을 본 뒤 남은 양념으로 간을 맞추세요.':'맛을 본 뒤 간을 맞추세요.'}`} 비법은 한 번에 하나만 쓰는 게 좋아요.${k.dup.length?`\n\n${k.dup.join(', ')}${kitEun(k.dup[k.dup.length-1])} 이 제품에 벌써 들어 있어서 뺐어요.`:''}`}
@@ -13901,5 +13907,15 @@ ul.shop input[type=checkbox]{flex:none}
 .tnwq+.tnwc{margin-top:16px}
 .tnwc em{display:block;margin-bottom:4px;font-style:normal;font-size:13px;font-weight:700;color:var(--greenink)}
 #wlist .wpin+*{scroll-margin-top:calc(var(--navh) + var(--st) + 114px)!important}
+/* 비법 크게 보기 */
+.ktv{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.ktv button{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--ink);color:#fff;font-family:inherit;font-size:14px;font-weight:700;white-space:nowrap}
+.ktv a{margin:0!important;white-space:nowrap}
+#ck:has(.ktb) .ck-prog{display:none}
+.ktbh{margin:8px 0 14px!important;font-size:30px;font-weight:800;line-height:1.3;letter-spacing:-.03em;color:var(--greenink);word-break:keep-all}
+.ktbm{margin:14px 0 0;font-size:17px;line-height:1.6;color:var(--ink2);word-break:keep-all}
+.ktbl{margin:24px 0 0;padding:18px 18px 18px 36px;border-radius:20px;background:#F2F4F6}
+.ktbl li{font-size:17px;font-weight:600;line-height:1.55;word-break:keep-all}.ktbl li+li{margin-top:8px}
+.obx small{-webkit-line-clamp:3}
 </style>
 </body></html>
