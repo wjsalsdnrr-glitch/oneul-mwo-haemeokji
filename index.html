@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-31-0130';
+  const POLL_MS = 15000, BUILD = '2026-12-31-0150';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -8170,7 +8170,7 @@ function oneBuy(){const key=TODAY+'|'+R.length+'|'+st.pantry.map(p=>p.id+canon(p
   const v=[...M.values()].filter(x=>x.L.length>1).map(x=>{x.L.sort((a,b)=>b.s-a.s);const N=[];x.L.forEach(z=>{if(N.length<3&&!N.some(u=>nameKin(u.n,z.r.n)))N.push(z.r)});return{n:x.n,c:x.L.length,N}}).sort((a,b)=>b.c-a.c).slice(0,4);ONEC={k:key,v};return v}
 const oneHTML=()=>{const L=oneBuy();return L.length?`<section class="obx" aria-labelledby="h-obx"><h2 id="h-obx">하나만 사면 바로 되는 요리</h2><ul>${L.map(x=>`<li><span class="obe">${fE(baseName(x.n))}</span><div><b>${esc(x.n)}<em class="num">${x.c}가지</em></b><small>${x.N.map(r=>esc(r.n)).join(', ')}</small></div><button type="button" data-act="lowadd" data-n="${esc(x.n)}" aria-label="${esc(x.n)} 장보기에 담기">담기</button></li>`).join('')}</ul></section>`:''};
 function shopHTML(){const total=st.shop.length,done=st.shop.filter(x=>x.done).length,pct=total?Math.round(done/total*100):0;render.spct=pct;
-  if(!SHDN)SHDN=new Set(st.shop.filter(x=>x.done).map(x=>x.id));const items=st.shop.map((x,k)=>({x,k,g:sCatOf(shopName(x.n))})),SHB=i=>i.x.done&&SHDN.has(i.x.id);
+  if(!SHDN)SHDN=new Set(st.shop.filter(x=>x.done).map(x=>x.id));const items=st.shop.map((x,k)=>({x,k,g:sCatOf(parseShop(x.n).n||shopName(x.n))})),SHB=i=>i.x.done&&SHDN.has(i.x.id);
   const TP_URL='https://tpirates.com/%EC%8B%9C%EC%84%B8';
   const shUrl=(n,g)=>{const q=encodeURIComponent(shopName(n)||n);const emWeb='https://emile.emarteveryday.co.kr/search/SearchResult?searchWord='+q;const ssgWeb='https://m.ssg.com/search.ssg?target=all&query='+q;const arr=[
     ['컬리','https://www.kurly.com/search?sword='+q,''],
@@ -8179,14 +8179,14 @@ function shopHTML(){const total=st.shop.length,done=st.shop.filter(x=>x.done).le
     ['에브리데이',emWeb,'emile://open?moveUrl='+encodeURIComponent(emWeb)],
     ['롯데마트','https://lottemartzetta.com/products/search?q='+q,'']
   ];if(g==='수산물')arr.push(['인어교주',TP_URL,'']);return arr};
-  const li=({x,k,g})=>{const sp=parseShop(x.n),kd=ingKindFor(sp.n,String(x.src||'').split(', ')[0]),kt=[kd?`검색: ${kd.t} (${kd.r?'레시피':'보통'})`:'',isWine(sp.n)?'술은 온라인 배송이 안 돼요. 매장에서 사세요':'',!x.done&&(h=>h?`냉장고에 ${h}개 있어요`:'')(st.pantry.filter(p=>canon(p.n)===canon(sp.n)&&left(p).d>=0).reduce((a,p)=>a+(+p.q||1),0))].filter(Boolean).join(' · ');return `<li class="${x.done?'done':''}${x.done&&TICK.id===x.id&&Date.now()-TICK.t<900?' just':''}"><div class="sh-top"><label><input type="checkbox" data-act="tick" data-k="${k}" ${x.done?'checked':''}><span class="shtx"><span class="shn">${iemo(sp.n)}${esc(sp.n)}${sp.q&&sp.u?` <b class="shq num">${esc(numF(sp.q)+sp.u)}</b>`:''}${x.alt?` · ${esc(x.alt)}`:""}</span>${x.src?`<small>${esc(x.src)}</small>`:""}${kt?`<small class="shkd">${esc(kt)}</small>`:''}</span></label>${x.done?'':`<button type="button" class="shf" data-shf="${k}" aria-expanded="false" aria-label="${esc(x.n)} 마트 찾기">마트<i> 찾기</i>${IC.chev16}</button>`}<button data-act="del" data-k="${k}" aria-label="${esc(x.n)} 삭제">삭제</button></div>${x.done?'':`<div class="shw"><div class="sh-links">${shUrl(kd?kd.q:x.n,g).map(([lb,u,app])=>app?`<a href="${u}" data-app="${esc(app)}" rel="noopener noreferrer">${lb}</a>`:`<a href="${u}" target="_blank" rel="noopener noreferrer">${lb}</a>`).join('')}</div></div>`}</li>`};
+  const li=({x,k,g})=>{const sp=parseShop(x.n),kd=ingKindFor(sp.n,String(x.src||'').split(', ')[0]),kt=[kd?`검색: ${kd.t} (${kd.r?'레시피':'보통'})`:'',isWine(sp.n)?'술은 온라인 배송이 안 돼요. 매장에서 사세요':'',!x.done&&(h=>h?`냉장고에 ${h}개 있어요`:'')(st.pantry.filter(p=>canon(p.n)===canon(sp.n)&&left(p).d>=0).reduce((a,p)=>a+(+p.q||1),0))].filter(Boolean).join(' · ');return `<li class="${x.done?'done':''}${x.done&&TICK.id===x.id&&Date.now()-TICK.t<900?' just':''}"><div class="sh-top"><label><input type="checkbox" data-act="tick" data-k="${k}" ${x.done?'checked':''}><span class="shtx"><span class="shn">${iemo(sp.n)}${esc(sp.n)}${sp.q&&sp.u?` <b class="shq num">${esc(numF(sp.q)+sp.u)}</b>`:''}${x.alt?` · ${esc(x.alt)}`:""}</span>${x.src?`<small>${esc(x.src)}</small>`:""}${kt?`<small class="shkd">${esc(kt)}</small>`:''}</span></label>${x.done?'':`<button type="button" class="shf" data-shf="${k}" aria-expanded="false" aria-label="${esc(x.n)} 마트 찾기">마트<i> 찾기</i>${IC.chev16}</button>`}<button data-act="del" data-k="${k}"  class="shx" aria-label="${esc(x.n)} 삭제">${IC.x22}</button></div>${x.done?'':`<div class="shw"><div class="sh-links">${shUrl(kd?kd.q:x.n,g).map(([lb,u,app])=>app?`<a href="${u}" data-app="${esc(app)}" rel="noopener noreferrer">${lb}</a>`:`<a href="${u}" target="_blank" rel="noopener noreferrer">${lb}</a>`).join('')}</div></div>`}</li>`};
   const head=`<div class="lt-b"><div><h1 class="lt">${total-done?`살 게 <em class="num rl">${total-done}개</em> 남았어요!`:total?'장보기 끝!':'살 게 하나도 없어요'}</h1><p class="lt-sub2">${total?`전체 ${total}개 중 <span class="ltc num">${done}개</span> 샀어요`:'레시피에서 없는 재료를 담으면 여기 모여요'}</p></div></div>`;
   return head+`<form class="add" id="shopf"><input id="shopi" placeholder="장볼 재료 직접 추가" autocomplete="off" enterkeyhint="done" aria-label="장볼 재료"><button>추가</button></form>${lowBox()}
   ${total?`<section class="shop-progress"><div class="shop-progress-top"><b>${pct===100?'다 샀어요':`남은 <span class="num">${total-done}</span>개`}</b><span class="num">전체 ${total}개</span></div><div class="match-track"><i style="width:${pct}%"></i></div>${pct===100?'<p class="hint" style="margin:8px 0 0">다 샀으면 냉장고로 옮겨요.</p>':''}</section>
   
   ${(m=>m?`<p class="shoff">${m}</p>`:'')(mLine(false))}
   <div class="shop-groups">${(SHOPBY?[...new Set(items.map(i=>i.x.src||'직접 추가'))]:SHEET_CATS).map(g=>{const its=items.filter(i=>(SHOPBY?(i.x.src||'직접 추가'):i.g)===g&&(!SHOPHIDE||!i.x.done)&&!SHB(i));return its.length?`<section class="shop-group"><h3>${esc(g)} <small>${its.length}</small>${g==='수산물'?`<a class="sh-tpirates" href="${TP_URL}" target="_blank" rel="noopener noreferrer">오늘 시세 ›</a>`:''}</h3><ul class="shop">${its.map(li).join('')}</ul></section>`:''}).join('')}${(D=>D.length&&!SHOPHIDE?`<section class="shop-group"><h3>산 것 <small>${D.length}</small></h3><ul class="shop">${D.map(li).join('')}</ul></section>`:'')(items.filter(SHB))}</div>
-  ${done?`<div class="sh-done-bar"><button class="pri wide sld" data-act="tofridge" aria-label="체크한 ${done}개 냉장고로 옮기기"><i aria-hidden="true">${IC.chev18}</i><span>밀어서 ${done}개 냉장고로</span></button></div>`:""}${done?`<div class="row"><button class="hld" data-act="cleardone" aria-label="체크한 것 지우기"><span>꾹 눌러 지우기</span></button></div>`:""}${oneHTML()}${shopMore()}`:`${oneHTML()}<div class="shempty"><p class="empty">장보기가 텅 비었어요.</p></div>${shopMore()}`}`}
+  ${done?`<div class="sh-done-bar"><button class="pri wide sld" data-act="tofridge" aria-label="체크한 ${done}개 냉장고로 옮기기"><i aria-hidden="true">${IC.chev18}</i><span>밀거나 눌러서 ${done}개 냉장고로</span></button></div>`:""}${done?`<div class="row"><button class="hld" data-act="cleardone" aria-label="체크한 것 지우기"><span>꾹 눌러 지우기</span></button></div>`:""}${oneHTML()}${shopMore()}`:`${oneHTML()}<div class="shempty"><p class="empty">장보기가 텅 비었어요.</p></div>${shopMore()}`}`}
 
  
 /* 피클: 탭을 바꿀 때 #view에 아주 짧은 페이드 한 번 (reduce면 생략) */
@@ -8198,7 +8198,7 @@ function tabFade(){if(reduce())return;const v=document.getElementById('view');if
 const HNO={};
 /* 와인·위스키 밑줄이 옆으로 미끄러진다 */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=lqs]');if(!b||b.getAttribute('aria-pressed')==='true'||reduce())return;const k=b.dataset.k,d=k==='whisky'?-100:100;setTimeout(()=>{const n=document.querySelector(`#view [data-act=lqs][data-k="${k}"]`);if(n&&n.animate)try{n.animate([{transform:`translateX(${d}%)`},{transform:'none'}],{duration:280,easing:'cubic-bezier(.22,1,.36,1)',pseudoElement:'::after'})}catch(x){}},0)},true);
-function shfSync(){const B=[...document.querySelectorAll('#view .shf')];if(!B.length)return;const o=SHO===''?null:B.find(b=>b.dataset.shf===SHO)||B[0];B.forEach(b=>{const y=b===o;b.setAttribute('aria-expanded',y);const l=b.closest('li');l.classList.toggle('op',y);const w=l.querySelector('.shw');if(w)w.inert=!y})}
+function shfSync(){const B=[...document.querySelectorAll('#view .shf')];if(!B.length)return;const o=SHO===''?null:B.find(b=>b.dataset.shf===SHO)||null;B.forEach(b=>{const y=b===o;b.setAttribute('aria-expanded',y);const l=b.closest('li');l.classList.toggle('op',y);const w=l.querySelector('.shw');if(w)w.inert=!y})}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.shf');if(!b)return;SHO=b.getAttribute('aria-expanded')==='true'?'':b.dataset.shf;shfSync()});
 /* 머리말 숫자: 같은 화면에서 값이 바뀔 때만 짧게 굴린다 */
 function headRoll(entering){const e=document.querySelector('#view .lt em.rl'),v=e?e.textContent:'',o=HNO[tab];HNO[tab]=v;if(!e||entering||o===undefined||o===v||reduce()||!e.animate)return;const up=parseInt(v)>=(parseInt(o)||0)?1:-1;e.animate([{transform:`translateY(${up*60}%)`,opacity:0},{transform:'none',opacity:1}],{duration:300,easing:'cubic-bezier(.22,1,.36,1)'})}
@@ -13835,5 +13835,21 @@ details.sfdet>summary small{margin:0 6px 0 auto}
 .ck-top{padding-bottom:0}
 #view .shw>.sh-links a{padding:0 7px}
 @media(max-width:380px){.pgw span,.pgw button,.pgw b,.pgw small{letter-spacing:-.07em}.pgw{letter-spacing:-.07em}}
+/* 장보기 줄: 마트에서 한 손으로 */
+#view ul.shop li{min-height:64px}
+#view ul.shop li .sh-top{gap:4px}
+#view ul.shop li .sh-top label{min-height:60px}
+ul.shop .shn{font-size:18px;font-weight:600}
+ul.shop .shtx{padding-left:42px}
+ul.shop .shn .emj{width:34px;height:34px;font-size:25px!important}
+ul.shop input[type=checkbox]{width:28px;height:28px}
+.shopck{width:28px;height:28px;margin-top:-14px;border-radius:9px!important;box-shadow:inset 0 0 0 2px #B0B8C1}
+.shopck svg{width:17px;height:17px}
+ul.shop li .sh-top label:active{opacity:.6}
+#view .sh-top>button.shx[data-act=del]{display:grid;place-items:center;width:36px;min-height:44px;padding:0;background:none;color:#8B95A1}
+.shx svg{width:18px;height:18px}
+ul.shop input[type=checkbox]{flex:none}
+.shn .shq{font-size:16px}
+@media(max-width:350px){ul.shop .shn{font-size:16px}ul.shop .shtx{padding-left:32px}ul.shop .shn .emj{width:26px;height:26px;font-size:20px!important}#view ul.shop li .sh-top{gap:0}#view ul.shop li .sh-top label{gap:8px}.shx.shx{width:32px!important}}
 </style>
 </body></html>
