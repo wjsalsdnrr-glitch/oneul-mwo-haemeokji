@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-30-1002';
+  const POLL_MS = 15000, BUILD = '2026-12-30-1140';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -228,8 +228,11 @@
     if (!loaded) return Promise.resolve({ queued: true });
     if (body === null) col(c).delete(id); else col(c).set(id, JSON.parse(body));
     later(() => { emitCol(c); emitDoc(p); });
-    return obSend(p);
+    return obGate(() => obSend(p));
   }
+  /* 한꺼번에 많이 바꿔도 요청은 넷씩만 나간다 */
+  let obRun = 0; const obWait = [];
+  function obGate(f) { return new Promise((ok, no) => { const go = () => { obRun++; f().then(ok, no).finally(() => { obRun--; const n = obWait.shift(); if (n) n(); }); }; if (obRun < 4) go(); else obWait.push(go); }); }
   const docRef = (c, id) => ({
     id,
     set: (d, o) => write(c, id, d, !!(o && o.merge)),
@@ -2412,6 +2415,8 @@ body{background:#F2F4F6;font-family:var(--font);letter-spacing:-.015em}</style>
     <div class="setsec setcut" id="psortsec"><h3>레시피 정렬</h3><div class="setrow"><p class="setsync" id="psortnow">지금: 재료 많은 순</p><button class="lnk" type="button" data-act="sortreset">기본으로 되돌리기</button></div><p class="hint">레시피 탭에서 고른 정렬로 다음에 열어요. 이 기기에만 적용돼요.</p></div>
     <div class="setsec setcut" id="dicesec"><h3>돌림판 후보</h3><div class="seg" id="dicesd" role="group" aria-label="돌림판 후보"></div><p class="hint">돌림판이 이 범위로 시작해요. 안에서 바꾸면 그 판에서만 바뀌어요. 이 기기에만 적용돼요.</p></div>
     <div class="setsec" id="exwrap"></div>
+    <div class="setsec"><h3>저녁 5시 알림</h3><div class="kitb"><a class="calb" href="dinner.ics" target="_blank" rel="noopener" data-act="calgo">휴대폰 달력에 넣기</a></div><p class="hint">한 번만 넣으면 매일 5시에 알려 줘요. 그만 받고 싶으면 휴대폰 달력에서 그 일정을 지우세요.</p></div>
+    <div class="setsec" id="usesec"><h3>우리 집, 잘 쓰고 있나요?</h3><div id="useb"></div></div>
     <div class="setsec"><h3>화면 판</h3><p class="setsync" id="buildTag">-</p><p class="hint">폰에 예전 화면이 남아 있는지 확인할 때 써요.</p></div><details class="setdt"><summary>점검</summary><div class="setsec" id="fdstWrap" hidden><h3>식약처 레시피 DB, 이달 제철</h3><p class="setsync" id="fdst" style="white-space:pre-line"></p><p class="hint" id="fdstH"></p></div><div class="setsec" id="vidstWrap" hidden><h3>유튜브 영상 기준 레시피</h3><p class="setsync" id="vidst"></p><p class="hint" id="vidstH"></p></div><div class="setsec" id="thstWrap" hidden><h3>썸네일 저장</h3><p class="setsync" id="thst"></p><p class="hint" id="thstH"></p></div><div class="setsec" id="webstWrap" hidden><h3>레시피 사진</h3><p class="setsync" id="webst"></p><p class="hint" id="webstH"></p></div><div class="setsec"><h3>레시피</h3><p class="setsync" id="rcst">불러오는 중</p><p class="hint" id="rcstH"></p></div></details>
   </div>
  </section>
@@ -4594,7 +4599,13 @@ const mob=()=>window.matchMedia('(max-width:900px)').matches;
 let tab=OLDTAB[location.hash.slice(1)]||'home';
 let haveSet=new Set();
 /* 보유 재료 이름이 '라오간마 고추기름'처럼 상표·제품 이름이 붙어 있어도 레시피 재료로 맞춘다 — 넓히는 규칙은 위 pGens (낱말마다 다 치면 '소고기 다시다'가 소고기로 잡혀서, 맨 뒤 재료와 그 종류만 친다) */
-const hs=()=>{stkReset();haveSet=new Set(st.pantry.flatMap(p=>pGens(p)))};
+/* 확인 안 됨 (2026-12-30): 적어만 두고 오래 안 본 재료를 '있다'고 믿으면 틀린 요리를 권하게 된다.
+   지우지는 않고 추천에서만 뺀다. 확인하면(ck) 다시 들어온다 */
+const agoD=s=>s?Math.round((Date.parse(TODAY)-Date.parse(s))/864e5):9999;
+function unsure(p){if(st.sample||!p)return false;const c=Math.min(agoD(p.ck),agoD(p.add)),fz=p.loc==='냉동',k=shelf(p.n,p.loc);
+  if(p.exp){const d=-left(p).d;return d>(fz?60:k<=14?3:k<=40?7:30)&&agoD(p.ck)>7}
+  return k<=120&&c<9000&&c>Math.max(fz?90:7,k*1.5)}
+const hs=()=>{stkReset();haveSet=new Set(st.pantry.filter(p=>!unsure(p)).flatMap(p=>pGens(p)))};
 const BASIC_ALL=new Set(BASIC.map(b=>canon(b)));
 {const ST=[['전분',/전분/],['굴소스',/굴소스/],['맛술',/맛술|미림/],['케첩',/케첩|케찹/],['버터',/(^|[^콩])버터/],['올리브유',/올리브유|올리브 ?오일/],['밀가루',/밀가루/],['카레가루',/카레가루/],['고추기름',/고추기름/],['식초',/식초/],['참기름',/참기름/],['고춧가루',/고춧가루/],['고추장',/고추장/],['된장',/된장/]];
  R.forEach(r=>{const d=DETAIL[r.n];if(!d||!Array.isArray(d.s))return;const all=[...r.need,...r.base].map(x=>gens(x)).flat();
@@ -4660,7 +4671,7 @@ const flookHTML=()=>{const L=freshL();return L.length?`<section class="flk" aria
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act^=flk]');if(!b)return;const a=b.dataset.act;if(a==='flkcook'){SQ=canon(b.dataset.n);RMODE='all';RTAB='find';goTab('recipes');return}
   const it=st.pantry.find(p=>p.id===b.dataset.id);if(!it||(DB&&!canWrite))return;const o={loc:it.loc,ck:it.ck||null,add:it.add};if(a==='flkfrz')P.upd(it,{loc:'냉동',add:TODAY});else P.upd(it,{ck:TODAY});render();toast(a==='flkfrz'?`${it.n}, 냉동실로 옮겨 적었어요`:`${it.n}, 내일 다시 알려 드릴게요`,()=>{P.upd(it,o);render()})});
 const FKN=/라면|볶음면|스톡|육수|소스|과자|젓|맛|캔|통조림|햄|소시지|가루|액젓|김치|장$/;
-const urgentMap=()=>{const m=new Map();st.pantry.forEach(p=>{const l=left(p);if(l.d<=IMMD())pGens(p).forEach(g=>{if(!m.has(g)||m.get(g).d>l.d)m.set(g,{p,d:l.d})})});return m};
+const urgentMap=()=>{const m=new Map();st.pantry.forEach(p=>{const l=left(p);if(l.d<=IMMD()&&!unsure(p))pGens(p).forEach(g=>{if(!m.has(g)||m.get(g).d>l.d)m.set(g,{p,d:l.d})})});return m};
 const amtOf=(r,x)=>{const d=DETAIL[r.n];if(!d)return '';const k=canon(x);let w='';for(const [n0,v0] of d.a){const [n,v]=nmAmt(n0,v0),P=String(n).replace(/\(.*?\)/g,'').split(/ 또는 |\+|·/).map(s=>s.trim());if(canon(P[0])===k)return v;if(!w&&P.length>1&&P.some(s=>canon(s)===k))w=v}return w};
 /* ==== 재료 양 (2026-12-19): 냉장고와 레시피가 같은 기준으로 말한다 ====
    낱개로 세는 재료는 개수를 크게, 무게를 작게. 고기처럼 재서 쓰는 재료는 무게만. 숟가락 계량은 그대로 둔다.
@@ -5763,6 +5774,11 @@ const dayRO=()=>{if(DB&&!canWrite){toast('보기 전용이라 바꿀 수 없어�
 const josa=(w,a,b)=>{const c=String(w).charCodeAt(String(w).length-1)-44032;return c>=0&&c<11172&&c%28?a:b};
 const dayMeals=d=>(st.meals||[]).filter(m=>m&&m.at&&dKey(m.at)===d).sort((a,b)=>a.at-b.at);
 const OUTN=new Set(['외식','배달']);
+/* 요리에 쓰인 재료를 알아서 정리한다. 쓴 양을 아는 것만 줄이거나 뺀다. 되돌리기는 한 번에 */
+function useUp(n){const r=recOf(n),un=[];if(!r||st.sample||(DB&&!canWrite))return{n:0,undo(){}};const used=new Set();
+  r.need.forEach(x=>{const k=canon(x),c=st.pantry.filter(p=>!used.has(p)&&!unsure(p)&&pGens(p).includes(k)).sort((a,b)=>left(a).d-left(b).d)[0];if(!c)return;used.add(c);const o=eatRow(r,x,c),s0=Object.assign({},c),ug=usgOf(r,x,c);if(!(ug&&(ug.u||ug.n)))return;/* 얼마나 썼는지 모르면 건드리지 않는다 */
+    if(o.mode==='all'){P.del(c);un.push(()=>P.add(s0))}else if(o.mode==='one'){const q=c.q,lv=c.lv;P.upd(c,{q:Math.max(1,c.q-(o.n||1)),lv:undefined});un.push(()=>P.upd(c,{q,lv}))}else if(o.mode==='part'&&o.lv!==LV(c)){const lv=c.lv;P.upd(c,{lv:o.lv>=100?undefined:o.lv});un.push(()=>P.upd(c,{lv}))}});
+  return{n:un.length,undo(){un.forEach(f=>f())}}}
 function mealAdd(m){pgFix();st.meals=(st.meals||[]).concat(m);if(DB&&canWrite)wr('meals/'+m.id,()=>DB.doc('meals/'+m.id).set(mealDoc(m)));else save()}
 function mealDel(id){st.meals=(st.meals||[]).filter(x=>x.id!==id);pgFix();if(DB&&canWrite)wr('meals/'+id,()=>DB.doc('meals/'+id).delete());else save()}
 
@@ -5790,7 +5806,7 @@ function dinScore(o,d,seed,used){const r=o.r,f=o.f||(o.f=dinFit(r)),off=dayOff(d
   const fm=freshSet(),fu=r.need.map(x=>fm.get(canon(x))).filter(Boolean);if(fu.length){const g=Math.min(...fu.map(x=>x.m-x.d))-off;if(g>=0)s+=Math.max(4,22-5*g)}
   (o.a.use||[]).forEach(u=>{if(u.d>=off&&!(used&&used.has(u.n)))s+=Math.max(6,24-4*(u.d-off))});
   if(r.s&&r.s.includes(NOW_M))s+=4;const rt=rate(r.n);if(rt.c)s+=(rt.avg-3)*8;s+=Math.min(9,Math.log10((+r.lk||0)+1)*1.9);
-  const la=lastDays(r.n);if(la!=null&&la<21)s-=44*(1-la/21);if(frmOf(r)==='반찬')s-=9;if(D_INSTN.test(r.n))s-=26;if(/죽$/.test(r.n))s-=16;if(/도시락|아이|아기|다이어트/.test(r.n))s-=8;if(r.need.length>9)s-=8;if(r.t>45)s-=w>0&&w<6?16:4;if(r.t>90)s-=16;return s}
+  const la=lastDays(r.n);if(la!=null&&la<21)s-=44*(1-la/21);if(frmOf(r)==='반찬')s-=9;if(D_INSTN.test(r.n))s-=26;if(/죽$/.test(r.n))s-=16;if(/도시락|아이|아기|다이어트/.test(r.n))s-=8;if(r.need.length>9)s-=8;if(r.t>45)s-=w>0&&w<6?16:4;if(r.t>90)s-=16;if(w>0&&w<6&&r.t<=20)s+=7;return s}
 /* 곁들일 것: 집에 있는 것만으로, 30분 안에, 본 요리와 겹치지 않게 */
 const SIDE_OK=/국$|찌개$|무침$|나물$|샐러드$|겉절이$|계란찜$|볶음$|조림$|전$|구이$|생채$|계란말이$/,SIDE_NO=/삼겹|불고기|갈비|제육|스테이크|닭볶음|찜닭|파스타|덮밥|볶음밥|비빔밥|김밥|주먹밥|면$|우동|라면|떡볶이|장아찌|피클|케이크|디저트/;
 const ONEB=/덮밥|볶음밥|비빔밥|솥밥|국밥|김밥|파스타|스파게티|국수|면$|우동|라면|피자|리조또|카레|오므라이스|수제비|떡국|짜장|짬뽕|샤브|전골|타코|버거|죽$/;
@@ -6020,22 +6036,23 @@ const pigFP=()=>{const M={};(st.meals||[]).forEach(m=>{if(m&&m.at&&m.r){const d=
 let FED=(()=>{try{const v=localStorage.getItem('omh_fed');return v===null?-1:+v||0}catch(e){return -1}})(),PIGT=0;
 const fedSet=v=>{FED=v;lsSet('omh_fed',String(v))};
 const pigLast=()=>(st.meals||[]).filter(m=>m&&m.at&&m.r&&dKey(m.at)<=TODAY).reduce((a,m)=>!a||m.at>a.at?m:a,null);
-function pigSay(){const l=pigLast();if(!l)return'첫 끼를 기다리는 중…';const h=(Date.now()-l.at)/36e5;return h<4?`냠냠, ${l.r} 맛있었어요`:h<=26?'':h<48?'꼬르륵… 오늘은 뭐 먹어요?':h<168?`${Math.floor(h/24)}일째 굶었어요. 꼬르르륵…`:'기다렸어요! 오늘은 뭐 먹어요?'}
+function pigSay(){const l=pigLast();if(!l)return'첫 끼를 기다리는 중…';const h=(Date.now()-l.at)/36e5;return h<4?`냠냠, ${l.r} 맛있었어요`:h<=26?'':h<48?'꼬르륵… 오늘은 뭐 먹어요?':'어서 와요! 오늘은 뭐 먹어요?'}
 const pigNext=f=>{const i=PIGG.findIndex(g=>g[3]>f),a=i>0?PIGG[i-1][3]:0;return i<0?{p:100,t:'옷장이 꽉 찼어요!'}:{g:PIGG[i],p:Math.round((f-a)/(PIGG[i][3]-a)*100),t:`선물까지 ${PIGG[i][3]-f}끼`}};
-const kkgHTML=()=>{const L=pgLv(),b=pgBelly(),t=!pgAll().some(m=>+m.s>0)&&pgBowl()?`밥 ${pgBowl()}그릇이 왔어요! 먹여 볼까요?`:`Lv.${L.l} ${b<20?'꼬르륵 소리가 나요':b<55?'조금 출출해요':'배불러요'}`;return `<button type="button" class="kkg" data-act="pigopen" aria-label="따지 키우기, ${t}"><i><b style="width:${L.p}%"></b></i><span>${t}</span>${IC.chev16}</button>`};
+let PGIFT=[];
+const kkgHTML=()=>{const L=pgLv(),b=pgBelly(),t=PGIFT.length?'선물이 왔어요! 열어 볼까요?':!pgAll().some(m=>+m.s>0)&&pgBowl()?`밥 ${pgBowl()}그릇이 왔어요! 먹여 볼까요?`:`Lv.${L.l} ${b<55?'놀러 오세요':'배불러요'}`;return `<button type="button" class="kkg" data-act="pigopen" aria-label="따지 키우기, ${t}"><i><b style="width:${L.p}%"></b></i><span>${t}</span>${IC.chev16}</button>`};
 function pigCheck(){clearTimeout(PIGT);if(tab!=='home'||!HOMES.hello||!byId('kk'))return;if(!dayLive()){PIGT=setTimeout(pigCheck,900);return}const f=pigFP();if(f===FED||(FED<0&&!f)){if(FED<0)fedSet(0);return}if(f<FED){fedSet(f);const g=document.querySelector('.kkg');if(g)g.outerHTML=kkgHTML();return}
   PIGT=setTimeout(()=>{if(tab!=='home')return;if(document.hidden||anyLayer()||document.body.matches('.pin-locked,.intro-only,.diceon')||byId('intro')){PIGT=setTimeout(pigCheck,600);return}const n=pigFP(),a=Math.max(0,FED);if(n<=a)return;fedSet(n);pigFeed(a,n)},500)}
 const FEMO={'밥':'🍚','면':'🍜','국물':'🍲','분식':'🍢','샐러드':'🥗','메인요리':'🍖','반찬':'🍳'};
 function pigFeed(a,n){const k=byId('kk'),l=pigLast(),gf=PIGG.filter(g=>g[3]>a&&g[3]<=n);if(!k)return;
   const bar=()=>{const g=document.querySelector('.kkg'),t=pigNext(n);if(g){if(gf.length)g.querySelector('span').textContent='선물이 왔어요!';else g.outerHTML=kkgHTML()}const s=k.querySelector('#kkl span:not(.x)');if(s&&l)s.textContent=l.by&&l.by!==DEV?`가족이 밥을 줬어요: ${l.r}`:`냠냠, ${l.r} 맛있어요`},
-   fin=()=>{bar();if(gf.length)setTimeout(()=>{if(tab==='home'&&!anyLayer())giftOpen(gf);else{const g=document.querySelector('.kkg');if(g)g.outerHTML=kkgHTML()}},900)};
+   fin=()=>{bar();if(gf.length){PGIFT=PGIFT.concat(gf);const g=document.querySelector('.kkg');if(g)g.outerHTML=kkgHTML()}};
   if((window.scrollY||0)>40)window.scrollTo({top:0,behavior:reduce()?'auto':'smooth'});if(reduce()||!k.animate){fin();return}
   setTimeout(()=>{const pg=k.querySelector('.kkb');if(!pg||!pg.isConnected){fin();return}const b=pg.getBoundingClientRect(),f=document.createElement('span'),x=b.left+b.width*.47,y=b.top+b.height*.44,r=l&&recOf(l.r);f.className='kkfood';f.innerHTML=`<i data-e="${l&&OUTN.has(l.r)?(l.r==='배달'?'🥡':'🍽️'):FEMO[r?frmOf(r):'밥']||'🍚'}"></i>`;document.body.appendChild(f);const sx=innerWidth*.34,sy=Math.min(innerHeight*.5,y+260);
     const an1=f.animate([{transform:`translate(${sx-26}px,${sy}px) scale(.3)`,opacity:0},{transform:`translate(${sx-26}px,${sy-34}px) scale(1.15)`,opacity:1,offset:.24},{transform:`translate(${(sx+x)/2-26}px,${Math.min(y,sy)-66}px) scale(1)`,opacity:1,offset:.62},{transform:`translate(${x-26}px,${y-26}px) scale(.34)`,opacity:1,offset:.96},{transform:`translate(${x-26}px,${y-26}px) scale(.1)`,opacity:0}],{duration:900,easing:'cubic-bezier(.4,.1,.5,1)',fill:'both'});
     an1.onfinish=()=>{f.remove();buzz();bar();kkA(pg,[{transform:'none'},{transform:'scale(1.12,.86)'},{transform:'scale(.95,1.06)'},{transform:'scale(1.09,.9)'},{transform:'scale(.97,1.04)'},{transform:'scale(1.05,.95)'},{transform:'none'}],{duration:760,easing:'ease-in-out'});
       [[-18,-46,0],[6,-60,90],[26,-42,180]].forEach(([dx,dy,dl])=>{const h=document.createElement('span');h.className='kkhrt';h.textContent='♥';h.style.left=x+'px';h.style.top=(b.top+10)+'px';document.body.appendChild(h);h.animate([{transform:'translate(-50%,0) scale(.3)',opacity:0},{transform:`translate(calc(-50% + ${dx*.6}px),${dy*.6}px) scale(1.1)`,opacity:1,offset:.4},{transform:`translate(calc(-50% + ${dx}px),${dy}px) scale(.9)`,opacity:0}],{duration:900,delay:dl+150,easing:'ease-out',fill:'both'}).onfinish=()=>h.remove()});fin()}},(window.scrollY||0)>40?420:0)}
 const pigBig=w=>`<div class="pgs"><span class="pgb"><img src="intro-pig.png" width="360" height="397" alt="${['h','f','b'].map(k=>(PIGG.find(g=>g[0]===w[k])||[])[1]).filter(Boolean).join(', ')||'꼬르륵'}">${pigDress(w)}</span></div>`;
-function giftOpen(L){const g=L[L.length-1],one=L.length===1;openSheet();modal.innerHTML=`<div class="gift">${pigBig(one?Object.assign({},PIGW,{[g[2]]:g[0]}):{h:(L.filter(x=>x[2]==='h').pop()||[])[0],f:(L.filter(x=>x[2]==='f').pop()||[])[0],b:(L.filter(x=>x[2]==='b').pop()||[])[0]})}<h2>${one?'선물이 왔어요!':`선물 ${L.length}개가 왔어요!`}</h2><p>${one?`밥 ${g[3]}끼를 먹은 따지에게 <b>${g[1]}</b>${josa(g[1],'이','가')} 생겼어요.`:`그동안 기록한 밥 덕분에 <b>${L.map(x=>x[1]).join(', ')}</b>${josa(g[1],'이','가')} 생겼어요. 앞으로도 먹은 것을 남기면 선물이 와요.`}</p><div class="sheetbar">${one?`<button type="button" class="pri" data-act="pigwear" data-k="${g[0]}" data-go="1">입혀 주기</button><button type="button" data-act="pigopen">옷장 보기</button>`:'<button type="button" class="pri" data-act="pigopen">골라서 입혀 주기</button><button type="button" data-act="close">나중에</button>'}</div></div>`;const G=document.querySelector('.kkg');if(G)G.outerHTML=kkgHTML();if(window.__uxConf&&!reduce())setTimeout(()=>window.__uxConf(innerWidth/2,innerHeight*.42,40),260)}
+function giftOpen(L){PGIFT=[];const g=L[L.length-1],one=L.length===1;openSheet();modal.innerHTML=`<div class="gift">${pigBig(one?Object.assign({},PIGW,{[g[2]]:g[0]}):{h:(L.filter(x=>x[2]==='h').pop()||[])[0],f:(L.filter(x=>x[2]==='f').pop()||[])[0],b:(L.filter(x=>x[2]==='b').pop()||[])[0]})}<h2>${one?'선물이 왔어요!':`선물 ${L.length}개가 왔어요!`}</h2><p>${one?`밥 ${g[3]}끼를 먹은 따지에게 <b>${g[1]}</b>${josa(g[1],'이','가')} 생겼어요.`:`그동안 기록한 밥 덕분에 <b>${L.map(x=>x[1]).join(', ')}</b>${josa(g[1],'이','가')} 생겼어요. 앞으로도 먹은 것을 남기면 선물이 와요.`}</p><div class="sheetbar">${one?`<button type="button" class="pri" data-act="pigwear" data-k="${g[0]}" data-go="1">입혀 주기</button><button type="button" data-act="pigopen">옷장 보기</button>`:'<button type="button" class="pri" data-act="pigopen">골라서 입혀 주기</button><button type="button" data-act="close">나중에</button>'}</div></div>`;const G=document.querySelector('.kkg');if(G)G.outerHTML=kkgHTML();if(window.__uxConf&&!reduce())setTimeout(()=>window.__uxConf(innerWidth/2,innerHeight*.42,40),260)}
 const GIFTI='<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="17" width="26" height="17" rx="4" fill="#ecd9c6"/><rect x="5" y="12" width="30" height="8" rx="3" fill="#e2c9b1"/><path d="M20 12v22" stroke="#cda98a" stroke-width="4"/><path d="M20 12c-3-7-12-7-11-2 .5 2.500 6 2.500 11 2 5 .5 10.500.5 11-2 1-5-8-5-11 2z" fill="none" stroke="#cda98a" stroke-width="2.600"/></svg>';
 /* ───── 따지 키우기 (2026-12-29) ─────
    집밥을 남기고 저녁을 정하면 밥이 생기고, 그 밥으로 키운다. 안 와도 작아지거나 떠나지 않는다. 배만 고프다.
@@ -6187,7 +6204,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   else if(a==='daywine')dayWine(n);
   else if(a==='dayout'){if(dayRO())return;const m={id:rid(),r:n,at:Date.now(),star:0,memo:'',manual:true,by:DEV};const g0=pgBowl();mealAdd(m);toast(`${n} 기록했어요${pgPlus(g0)}`,()=>{mealDel(m.id);render()});render()}
   else if(a==='daywrite'){const go=()=>{LOG.sel=TODAY;LOG.ym=TODAY.slice(0,7);LADD={d:TODAY,star:0,slot:slotOf(Date.now()),n:'',memo:''};openSheet();laddView();modal.scrollTop=0};go()}
-  else if(a==='dayyes'){const y=plus(-1),p=(DAYS[y]||{}).p;if(!p||dayRO())return;const m={id:rid(),r:p,at:new Date(y+'T19:00').getTime(),star:0,memo:'',by:DEV};const g0=pgBowl();mealAdd(m);toast(`어제 ${p}${josa(p,'을','를')} 기록했어요${pgPlus(g0)}`,()=>{mealDel(m.id);render()});render()}
+  else if(a==='dayyes'){const y=plus(-1),p=(DAYS[y]||{}).p;if(!p||dayRO())return;const m={id:rid(),r:p,at:new Date(y+'T19:00').getTime(),star:0,memo:'',by:DEV};const g0=pgBowl();mealAdd(m);const u=useUp(p);toast(`어제 ${p}${josa(p,'을','를')} 기록했어요${u.n?` · 쓴 재료 ${u.n}개도 정리했어요`:pgPlus(g0)}`,()=>{mealDel(m.id);u.undo();render()});render()}
   else if(a==='dayno'){const y=plus(-1),p=(DAYS[y]||{}).p,D=DAYS[TODAY]||{};if(dayRO())return;dayPut(y,{no:1});if(p&&dayRec(p)&&!D.p&&D.c&&!D.c.includes(p)){dayPut(TODAY,{c:[p,...D.c].slice(0,3)});toast(`${p}${josa(p,'을','를')} 오늘 후보에 넣어 뒀어요`)}render()}
   else if(a==='dayw'){if(d>TODAY||(d===TODAY&&!dayMeals(d).length))planOpen();else{LOG.mode='cal';LOG.sel=d;LOG.ym=d.slice(0,7);goTab('log',{top:true,after:()=>{const x=byId('ldet');if(x)window.scrollTo(0,Math.max(0,x.getBoundingClientRect().top+window.scrollY-innerHeight*.45))}})}}
   else if(a==='planopen')planOpen();
@@ -6199,13 +6216,40 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   else if(a==='dayset'){if(dayRO())return;planDays().forEach(k=>{if(k!==d&&(DAYS[k]||{}).p===n)dayPut(k,{p:null})});closeR();dayGo(n,d);askPaint(n)}
   else if(a==='daylater'){const i=COOKQ.indexOf(n);if(i<0)COOKQ.unshift(n);else COOKQ.splice(i,1);COOKQ=COOKQ.slice(0,20);wqSave();closeR();toast(i<0?'홈의 "곧 해 먹을 요리"에 담았어요':'목록에서 뺐어요');askPaint(n);if(tab==='home')render()}
   else if(a==='chky'||a==='chke'||a==='chkx')chkDo(b.dataset.id,a.slice(3));
-  else if(a==='pigopen')pigOpen();
+  else if(a==='pigopen'){if(PGIFT.length&&!anyLayer())giftOpen(PGIFT);else pigOpen()}
   else if(a==='pigwear')pigWear(b.dataset.k,b.dataset.go);
   else if(a==='pinev'){lsSet('omh_pin_every',b.dataset.v);lsSet('omh_pin_at',String(Date.now()));setRender()}
   else if(a==='diceday'){const r=DICER&&DICER.r;if(!r||dayRO())return;diceClose(1);if(tab!=='home')goTab('home',{top:true});dayGo(r.n)}});
 /* ───── 덜어낸 홈 · 톡톡 담기 · 재밌는 레시피 탭 (2026-12-24) ───── */
 /* ── 홈: 소식은 하나만, 바로가기는 셋만 ── */
 const hNew=()=>{if(!NEWR.l.length||Date.now()-NEWR.at>3*864e5)return '';const n=NEWR.l.map(dayRec).filter(Boolean).length;return n?`<button type="button" class="hln" data-act="gonew"><i data-e="✨"></i><span><b>새 요리 ${n}개가 들어왔어요</b></span>${IC.chev16}</button>`:''};
+/* 며칠 쉬었다 열었을 때: 밀린 것을 늘어놓지 않고, 오늘 쓰고 싶은 재료 셋까지만 고르게 한다 */
+let BACK=null;const backGap=()=>{const T=[...st.pantry.flatMap(p=>[p.ck,p.add]),...(st.meals||[]).filter(m=>m&&m.at).map(m=>dKey(m.at)),...Object.keys(DAYS).filter(d=>d<=TODAY&&(DAYS[d]||{}).p)].filter(Boolean).map(agoD).filter(x=>x>=0);return T.length?Math.min(...T):0};
+function backL(){const U={};R.forEach(r=>{if(!r.hidden&&!r.tmp&&dinOk(r))r.need.forEach(x=>{const k=canon(x);U[k]=(U[k]||0)+1})});const seen=new Set();
+  return st.pantry.map(p=>({p,u:Math.max(0,...pGens(p).map(g=>U[g]||0)),w:unsure(p)})).filter(o=>o.u>4&&!seen.has(canon(o.p.n))&&seen.add(canon(o.p.n))).sort((a,b)=>(b.w-a.w)*40+b.u-a.u).slice(0,8)}
+/* 최근 4주 동안 저녁을 정했거나 먹은 것을 남긴 날. 새로 세지 않고 이미 쌓인 기록으로만 셈한다 */
+/* 저녁 5시 일정: 한 번 넣으면 매일 되풀이된다. 한 번만 권하고, 설정에서 언제든 넣는다 */
+const calSeen=()=>{try{return localStorage.getItem('omh_cal')}catch(e){return '1'}},calLink=(t,c)=>`<a class="${c}" href="dinner.ics" target="_blank" rel="noopener" data-act="calgo">${t}</a>`;
+function cal5HTML(){if(calSeen()||st.sample||BACK||(st.meals||[]).length<3)return '';return `<section class="cal5" id="cal5"><p><b>저녁 5시에 달력이 알려 줄까요?</b><span>한 번만 넣으면 매일 알려 주고, 일정에서 앱을 열 수 있어요.</span></p><div>${calLink('달력에 넣기','pri')}<button type="button" data-act="calno">괜찮아요</button></div></section>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=calgo],[data-act=calno]');if(!b)return;lsSet('omh_cal','1');const c=byId('cal5');if(c)setTimeout(()=>c.remove(),b.dataset.act==='calgo'?800:0)});
+/* 확인 안 된 재료: 지우지 않고 추천에서만 뺀다. 아직 있으면 누르기만 하면 된다 */
+function uqHTML(){const L=st.pantry.filter(unsure);if(!L.length||FSELMODE)return '';return `<details class="uqb"><summary>확인 안 된 재료 ${L.length}개는 추천에서 빼 뒀어요</summary><p>아직 있고 상태도 괜찮은 것만 눌러 주세요.</p><div class="bkc">${L.map(p=>`<button type="button" data-act="uqok" data-id="${esc(p.id)}">${iemo(p.n)}${esc(p.n)}</button>`).join('')}${L.length>2?'<button type="button" class="uqa" data-act="uqall">다 괜찮아요</button>':''}</div></details>`}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-act=uqall]')){if(DB&&!canWrite)return;const L=st.pantry.filter(unsure).map(p=>[p,p.ck]);L.forEach(([p])=>P.upd(p,{ck:TODAY}));hs();render();toast(`${L.length}개를 다시 추천에 넣었어요`,()=>{L.forEach(([p,ck])=>P.upd(p,{ck}));hs();render()});return}
+  const b=e.target.closest&&e.target.closest('[data-act=uqok]');if(!b)return;const p=st.pantry.find(x=>x.id===b.dataset.id);if(!p||(DB&&!canWrite))return;const ck=p.ck;P.upd(p,{ck:TODAY});hs();render();const d=document.querySelector('.uqb');if(d)d.open=true;toast(`${p.n}, 다시 추천에 넣었어요`,()=>{P.upd(p,{ck});hs();render()})});
+function useHTML(){const D=new Set([...(st.meals||[]).filter(m=>m&&m.at).map(m=>dKey(m.at)),...Object.keys(DAYS).filter(d=>(DAYS[d]||{}).p)]),W=[0,0,0,0];D.forEach(d=>{const a=agoD(d);if(a>=0&&a<28)W[3-Math.floor(a/7)]++});
+  const first=[...D].map(agoD).filter(a=>a>=0).sort((a,b)=>b-a)[0],wk=first===undefined?0:Math.min(4,Math.floor(first/7)+1),t=W.reduce((a,b)=>a+b,0),av=wk?t/wk:0,by=new Set((st.meals||[]).filter(m=>m&&m.at&&m.by&&agoD(dKey(m.at))<28).map(m=>m.by)).size;
+  return `<div class="usw">${W.map((n,i)=>`<div><b class="num">${n}일</b><i style="--h:${n/7}"${n>=2?' class="ok"':''}></i><span>${['3주 전','2주 전','지난주','이번 주'][i]}</span></div>`).join('')}</div><p class="usm">${!wk?'아직 기록이 없어요.':wk<4?`쓰기 시작한 지 ${wk}주째예요. 4주가 차면 다시 봐요.`:av>=2?`일주일에 ${av.toFixed(1)}일꼴로 썼어요. 계속할 만해요.`:`일주일에 ${av.toFixed(1)}일꼴이에요. 저녁 고르기와 장보기만 남기는 건 어때요?`}</p>${by?`<p class="hint">먹은 것을 남긴 휴대폰은 ${by}대예요.${by===1?' 한 사람만 애쓰고 있다면 일을 줄이는 게 먼저예요.':''}</p>`:''}<p class="hint">최근 28일 동안 저녁을 정했거나 먹은 것을 남긴 날이에요. 7일씩 묶었어요. 일주일에 2일이 안 되면 기능을 줄이기로 했어요. 저절로 바뀌는 것은 없어요.</p>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=sopen][data-s=setS]');if(b){const u=byId('useb');if(u)u.innerHTML=useHTML()}});
+function backHTML(){if(st.sample||(DB&&(!canWrite||syncState!=='live')))return '';if(BACK===null){const g=backGap();BACK=g>=5&&localStorage.getItem('omh_back')!==TODAY&&st.pantry.length>=3?{g,L:backL().map(o=>o.p.id),on:new Set()}:0}
+  if(!BACK)return '';const L=BACK.L.map(id=>st.pantry.find(p=>p.id===id)).filter(Boolean);if(L.length<2)return '';const n=BACK.on.size;
+  return `<section class="bk" id="bk" aria-labelledby="bkt"><h2 id="bkt">오랜만이에요!</h2><p>정리는 안 하셔도 돼요. 오늘 쓰고 싶은 재료만 셋까지 골라 주세요.</p><div class="bkc">${L.map(p=>`<button type="button" data-act="bkp" data-id="${esc(p.id)}" aria-pressed="${BACK.on.has(p.id)}">${iemo(p.n)}${esc(p.n)}</button>`).join('')}</div><div class="bkb"><button type="button" class="pri" data-act="bkgo"${n?'':' disabled'}>${n?`${n}개로 저녁 고르기`:'재료를 골라 주세요'}</button><button type="button" data-act="bkx">그냥 볼게요</button></div></section>`}
+function backAct(a,b){if(!BACK)return;
+  if(a==='bkp'){const id=b.dataset.id;if(BACK.on.has(id))BACK.on.delete(id);else if(BACK.on.size>=3){toast('셋까지만 골라요');return}else BACK.on.add(id);buzz();const o=byId('bk');if(o){const t=document.createElement('div');t.innerHTML=backHTML();o.replaceWith(t.firstChild);const q=document.querySelector(`#bk [data-id="${CSS.escape(id)}"]`);if(q)q.focus({preventScroll:true})}return}
+  lsSet('omh_back',TODAY);const on=[...BACK.on];BACK=0;if(a==='bkx'){render();return}if(dayRO())return;
+  const L=on.map(id=>st.pantry.find(p=>p.id===id)).filter(Boolean);L.forEach(p=>P.upd(p,{ck:TODAY}));hs();const K=L.map(p=>new Set(pGens(p))),ex=exSet();
+  const c=R.filter(r=>!r.hidden&&!r.tmp&&!isEx(r,ex)&&!zZz(r.n)&&dinOk(r)).map(r=>({r,h:K.filter(k=>r.need.some(x=>k.has(canon(x)))).length,m:an(r).miss.length,t:r.t||60,z:Math.random()})).filter(o=>o.h).sort((x,y)=>y.h-x.h||x.m-y.m||(x.t>40)-(y.t>40)||x.z-y.z).slice(0,3).map(o=>o.r.n);
+  if(c.length)dayPut(TODAY,{p:null,c});render();toast(c.length?`${L.map(p=>p.n).join(', ')}${josa(L[L.length-1].n,'으로','로')} 골라 봤어요`:'맞는 요리를 못 찾아서 다른 걸로 골랐어요')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act^=bk]');if(b&&/^bk(p|go|x)$/.test(b.dataset.act))backAct(b.dataset.act,b)});
 function homeOne(q){const fm=q?'':hStamp()||hWeek();if(fm)return fm;const an=annivHomeHTML(1);if(/ today"/.test(an))return an;return wxCardHTML()||an}
 /* ───── 사주 (2026-12-29) ─────
    생년월일은 이 휴대폰에만 둔다(omh_saju). 서버로도 가족에게도 보내지 않는다.
@@ -7039,6 +7083,9 @@ function rcRow(it,k){
    ${rcPriceHTML(it,k)}
   </div>`;
 }
+/* 장 본 날의 귀찮음을 줄이려고 처음에는 재료 이름만 보인다. 읽은 가격과 할인은 그대로 저장된다 (2026-12-30) */
+let RCDT=false;document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=rcdt]');if(!b)return;RCDT=!RCDT;modal.classList.toggle('rcs',!RCDT);b.setAttribute('aria-expanded',RCDT);b.textContent=RCDT?'간단히 보기':'가격·개수·보관 고치기'});
+new MutationObserver(()=>modal.classList.toggle('rcs',!RCDT&&!!byId('rcTot'))).observe(document.getElementById('modal'),{childList:true});
 function phViewRc(){
   if(!PH)return;
   const isOrd=PH.kind==='order';
@@ -7058,6 +7105,7 @@ function phViewRc(){
    ${dup?'<p class="rcdup" role="alert">이미 넣은 영수증/주문 같아요</p>':''}
    <p class="lead" style="margin:4px 0 8px">${PH.store?esc(PH.store)+' · ':''}${mm}월 ${da}일에 산 것으로 넣어요.${PH.skipped?` 식품이 아닌 ${PH.skipped}줄은 뺐어요.`:''}</p>
    <section class="rcm" id="rcTot" aria-label="영수증 금액">${rcMoneyHTML()}</section>
+   <button type="button" class="rcdt" data-act="rcdt" aria-expanded="${RCDT}">${RCDT?'간단히 보기':'가격·개수·보관 고치기'}</button>
    ${PH.dateNote?`<p class="hint rcnote2">${esc(PH.dateNote)}</p>`:''}${PH.cutoff?'<p class="hint rcnote2">영수증이 길어서 뒤쪽 품목이 빠졌을 수 있어요. 남은 부분은 나눠 찍어 한 번 더 올려 주세요.</p>':''}
    <div class="dates rcdates"><label class="dl">산 날<input type="date" id="rcAdd" value="${esc(dd)}" max="${TODAY}"></label><label class="dl">유통기한<input type="date" id="rcExp" value="${esc(PH.exp||'')}"></label></div>
    <div class="thumbs">${PH.urls.map(u=>`<img src="${u}" alt="올린 사진">`).join('')}</div>
@@ -7882,7 +7930,7 @@ function homeHTML(L0){
   if((RC_LOAD.busy||SHEET_S.k==='wait')&&!RC_LOAD.cache)return kk+skelHTML();
   if(S0)return kk+starterHTML();
   const yq=dy&&!!dayYestHTML();
-  let h=kk+(dy?dayHTML():H.dice?`<button class="dicebtn" data-act="diceopen"><span class="di"><i data-e="🎲"></i></span>에라 모르겠다, 돌려!<small>랜덤</small></button>`:'')+kBar()+homeGo(L0)+homeOne(yq)+wqHTML()+annivRailHTML();
+  const bk=dy?backHTML():'';let h=kk+bk+(dy?dayHTML():H.dice?`<button class="dicebtn" data-act="diceopen"><span class="di"><i data-e="🎲"></i></span>에라 모르겠다, 돌려!<small>랜덤</small></button>`:'')+kBar()+homeGo(L0)+cal5HTML()+homeOne(yq)+wqHTML()+annivRailHTML();
   const hSortBar='';
   const dn=dy?[...((DAYS[TODAY]||{}).c||[]),(DAYS[TODAY]||{}).p]:[],pl=pickList(L0,dn).slice(0,6);
   if(pl.length&&H.pick)h+=`<section class="hsec" aria-labelledby="h-pick"><div class="hh"><h2 id="h-pick">${dy?'이런 요리는 어때요?':'오늘 저녁, 이거 어때요'}</h2><span class="hs-sub">${HSORT==='rand'?'열 때마다 랜덤 추천':(L0.now.length?'안 해본 요리 먼저':'한두 개만 더 있으면')}</span></div>${hSortBar}<div class="hcar" id="hcar">${pl.map(hcard).join('')}</div>${pl.length>1?`<div class="dots" id="hdots" aria-hidden="true">${pl.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`:''}</section>`;
@@ -8076,7 +8124,7 @@ const iemo=n=>{n=String(n||'');const dr=idrw(n);if(dr)return dr;let e=IEMC.get(n
 function frow(o){const {p,d}=o,v=stkV(p),lv=LV(p),ex=p.exp?p.exp.split('-').map(Number):null,W='일월화수목금토',now=new Date();
   const md=ex?`${ex[0]!==now.getFullYear()?ex[0]+'년 ':''}${ex[1]}월 ${ex[2]}일`:'',sub=!ex?'':d<0?`${md}까지였어요`:d===0?'오늘까지':`${md} (${W[new Date(ex[0],ex[1]-1,ex[2]).getDay()]})까지`;
   const has=typeof p.price==='number'&&isFinite(p.price),L=[sub?`<span class="${d<=0?'u':''}">${sub}</span>`:'',p.pn?`<span class="pn">${esc(p.pn)}</span>`:'',has?`<span class="fpr">${won(p.price)}원${p.lp>p.price?`<s aria-label="정가">${won(p.lp)}원</s>`:''}</span>`:''].filter(Boolean).join('');
-  const tx=`<span class="ftx"><b><span>${iemo(p.n)}${esc(p.n)}</span>${p.loc&&p.loc!=='냉장'?`<em class="loc${p.loc==='냉동'?' fz':''}">${esc(p.loc)}</em>`:''}</b>${L?`<span class="fsub">${L}</span>`:''}</span>`;
+  const uq=unsure(p),tx=`<span class="ftx"><b><span>${iemo(p.n)}${esc(p.n)}</span>${uq?'<em class="uq">확인 안 됨</em>':''}${p.loc&&p.loc!=='냉장'?`<em class="loc${p.loc==='냉동'?' fz':''}">${esc(p.loc)}</em>`:''}</b>${L?`<span class="fsub">${L}</span>`:''}</span>`;
   const am=`<span class="fam num${v.dim?' dim':''}"><b>${esc(v.m)}</b>${v.s?`<small>${esc(v.s)}</small>`:''}${lv<100?`<i class="fgg" aria-hidden="true"><i style="width:${lv}%"></i></i>`:''}</span>`;
   if(FSELMODE){const on=FSEL.has(p.id);return `<div class="frow sel${on?' on':''}" id="fr-${esc(p.id)}"><button class="fchk" data-act="fselpick" data-id="${esc(p.id)}" aria-pressed="${on}"><span class="bx">${on?'✓':''}</span>${tx}${am}</button></div>`}
   const [c,tc]=dcolH(d),lab=d<0?`D+${-d}`:d===0?'오늘':d>999?'1년+':`D-${d}`,isNew=render.done&&!SEEN.has(p.id),open=FOPEN===p.id,use=p.q>1?'1개 썼어요':'다 썼어요';
@@ -8149,7 +8197,7 @@ function fridgeHTML(){
   h+=flistHTML(vis,fq);
   h+=`</div>`;
   if(FSELMODE)h+=`<div class="fselbar"><span class="num">${FSEL.size}개 골랐어요</span><button data-act="fseluse"${FSEL.size?'':' disabled'}>다 썼어요</button><button data-act="fseltoss"${FSEL.size?'':' disabled'}>버렸어요</button></div>`;
-  return h+`<p class="fhint">${FSELMODE?'지울 것만 콕콕 고르고 한 번에 정리해요.':'줄을 왼쪽으로 밀면 \'다 썼어요\'와 \'버렸어요\'가 나와요. 위의 정리를 누르면 여러 개를 한 번에 고를 수 있어요.'}</p>`;
+  return h+uqHTML()+`<p class="fhint">${FSELMODE?'지울 것만 콕콕 고르고 한 번에 정리해요.':'줄을 왼쪽으로 밀면 \'다 썼어요\'와 \'버렸어요\'가 나와요. 위의 정리를 누르면 여러 개를 한 번에 고를 수 있어요.'}</p>`;
 }
 function closeRows(){document.querySelectorAll('.frow.open').forEach(x=>{x.classList.remove('open');const f=x.querySelector('.fact');if(f){f.setAttribute('aria-hidden','true');f.querySelectorAll('button').forEach(b=>b.tabIndex=-1)}});FOPEN=null}
 function feView(){const k=st.pantry.findIndex(p=>p.id===FEDIT);if(k<0){FEDIT=null;closeR();return}const it=st.pantry[k];
@@ -13627,5 +13675,22 @@ html.kb .djk{padding-bottom:10px}
 /* 가까이·멀리 단추 사이 줄이 둥글게 휘어 보이던 것 */
 .orzc button{border-radius:0}
 @media (prefers-reduced-motion:reduce){.orh{transition:none}}
+
+/* 계속 쓰게 하기 (2026-12-30) */
+.bk{margin-top:12px;padding:20px 16px 16px;border-radius:20px;background:var(--surface)}.bk h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.03em}.bk p{margin:6px 0 14px;color:var(--mute);font-size:15px;line-height:1.5;word-break:keep-all}
+.bkc{display:flex;flex-wrap:wrap;gap:8px}.bkc button{min-height:44px;padding:0 14px;border:0;border-radius:14px;background:#F2F4F6;color:var(--ink);font:600 15px var(--font);transition:background-color .16s,color .16s}.bkc button[aria-pressed=true]{background:#B4472F;color:#fff}
+.bkb{display:flex;gap:8px;margin-top:16px}.bkb button{min-height:48px;border:0;border-radius:14px;padding:0 16px;background:#F2F4F6;color:var(--ink);font:700 15px var(--font);white-space:nowrap}.bkb .pri{flex:1;background:#B4472F;color:#fff}.bkb .pri:disabled{background:#E5E8EB;color:#6B7684;opacity:1}
+.ftx .uq{margin-left:6px;padding:2px 7px;border-radius:8px;background:#F2F4F6;color:#6B7684;font:600 12px var(--font);font-style:normal;white-space:nowrap}
+.rcdt{display:block;min-height:44px;margin:2px 0 4px;padding:0 4px;border:0;background:none;color:#4E5968;font:600 14px var(--font);text-decoration:underline;text-underline-offset:3px}
+#modal.rcs .rcpr .pn,#modal.rcs .rcpr .prb,#modal.rcs .rcpr .rcd2,#modal.rcs .rcpr .rcoff,#modal.rcs #rcTot>:not(.f,[data-m=miss],p:not(.ok)){display:none}#modal.rcs .rcpr{padding-top:6px;padding-bottom:6px}
+.usw{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}.usw b{font-size:15px}.usw i{display:block;height:56px;margin:6px auto;width:28px;border-radius:8px;background:linear-gradient(#D1D6DB,#D1D6DB) bottom/100% calc(var(--h)*100%) no-repeat #F2F4F6}.usw i.ok{background-image:linear-gradient(#B4472F,#B4472F)}.usw span{font-size:13px;color:var(--mute)}.usm{margin:12px 0 6px;font-size:15px;font-weight:600;line-height:1.5;word-break:keep-all}
+
+.cal5{margin-top:12px;padding:16px;border-radius:20px;background:var(--surface)}.cal5 b{display:block;font-size:16px}.cal5 p{margin:0}.cal5 span{display:block;margin-top:4px;color:var(--mute);font-size:14px;line-height:1.5;word-break:keep-all}.cal5 div{display:flex;gap:8px;margin-top:12px}.cal5 a,.cal5 button,.calb{display:grid;place-items:center;min-height:44px;padding:0 16px;border:0;border-radius:14px;background:#F2F4F6;color:var(--ink);font:700 15px var(--font);text-decoration:none}.cal5 .pri{flex:1;background:#B4472F;color:#fff}
+
+.bk,.cal5{margin-bottom:12px}
+.uqb{margin:0 0 12px;padding:0 16px;border-radius:16px;background:var(--surface)}.uqb summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 15px var(--font);cursor:pointer;list-style:none;word-break:keep-all}.uqb summary::-webkit-details-marker{display:none}.uqb summary::after{content:'';flex:none;width:8px;height:8px;border:solid #6B7684;border-width:0 2px 2px 0;transform:rotate(45deg)}.uqb[open] summary::after{transform:rotate(-135deg)}.uqb p{margin:0 0 10px;color:var(--mute);font-size:14px}.uqb .bkc{padding-bottom:16px}
+.uqb .uqa{background:#B4472F;color:#fff}
+.uqb{margin:16px 0 4px}
+#day .dyy{margin-bottom:16px}
 </style>
 </body></html>
