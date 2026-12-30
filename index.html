@@ -3,7 +3,7 @@
 <script>
  
 (function () {
-  const POLL_MS = 15000, BUILD = '2026-12-31-0150';
+  const POLL_MS = 15000, BUILD = '2026-12-31-0210';
   let PICKLOCK = 0;
 
   const normErr = e => {
@@ -6768,6 +6768,12 @@ function stampHTML(E){
  const mo=+LOG.ym.slice(5),t=n>=N?`${mo}월 도장판 완성!${n>N?` (+${n-N}일)`:''}`:n?`${mo}월 스탬프 <b>${n}</b>/${N} · ${N-n}일만 더 해 먹으면 한 판!`:`${mo}월 첫 도장 자리가 비었어요`;
  return `<section class="stamp st" style="--d:5" aria-label="${mo}월 스탬프 카드"><div class="stg" role="img" aria-label="${n}일 요리, 스탬프 ${Math.min(n,N)}개">${sl.join('')}</div><p class="hmt">${t}</p></section>`;
 }
+/* 지난 오늘: 같은 날짜(몇 달 전)나 같은 요일(지난주)에 먹은 것 하나. 사진 있는 것부터 */
+function oldHTML(){if(LOG.ym!==TODAY.slice(0,7)||LOG.sel!==TODAY)return '';const [y,m,a]=TODAY.split('-').map(Number),C=[];
+  [[12,'1년'],[6,'반년'],[3,'석 달'],[2,'두 달'],[1,'한 달']].forEach(([n,t])=>{const d=new Date(y,m-1-n,a,12);if(d.getDate()===a)C.push([iso(d),t+' 전 오늘'])});C.push([plus(-14),'2주 전 오늘'],[plus(-7),'지난주 오늘']);
+  const M=st.meals||[];let g=null;for(const [d,t] of C){const L=M.filter(x=>x&&x.at&&dKey(x.at)===d);if(!L.length)continue;const x=L.find(x=>x.ph||PHOTOS.some(p=>p.m===x.id))||L[L.length-1];g={d,t,x};break}
+  return g?`<button type="button" class="lold st" data-act="lold" data-d="${g.d}"><span class="dth">${mealImg(g.x)}</span><span><small>${g.t}</small><b>${esc(g.x.r)}</b></span>${IC.chev16}</button>`:''}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=lold]');if(!b)return;LOG.ym=b.dataset.d.slice(0,7);LOG.sel=b.dataset.d;LANIM={t:'day',scroll:1};render()});
 function calHTML(E){
  const byD={};E.forEach(e=>(byD[e.d]||(byD[e.d]=[])).push(e));
  const [y,mo]=LOG.ym.split('-').map(Number),pad=new Date(y,mo-1,1).getDay(),nd=new Date(y,mo,0).getDate();
@@ -6780,7 +6786,7 @@ function calHTML(E){
  const cur=TODAY.slice(0,7),[sy,sm,sd]=LOG.sel.split('-').map(Number),sel=(byD[LOG.sel]||[]).slice().sort((a,b)=>a.at-b.at),fut=LOG.sel>TODAY;
  const old=E.filter(e=>e.phs.length&&e.d<=plus(-7));let mem='';
  if(old.length){const h=[...TODAY].reduce((a,c)=>a+c.charCodeAt(0),0),e=old[h%old.length],[my,mm,md]=e.d.split('-').map(Number);mem=`<button class="lmem st" style="--d:2" data-act="lview" data-id="${esc(e.id)}" data-a="${esc(e.phs[0])}" data-from="mem"><img src="${blob(e.phs[0])}" alt="" loading="lazy"><span><small>이날 기억나요? 그 맛</small><b>${esc(e.r)}</b><span>${my}년 ${mm}월 ${md}일${e.memo?' · '+esc(e.memo):''}</span></span>${CHR}</button>`}
- return `${prRecHTML()}<section class="lcal st" style="--d:3" aria-label="${y}년 ${mo}월 달력"><div class="lmh"><h3>${y}년 ${mo}월</h3>${LOG.ym!==cur||LOG.sel!==TODAY?'<button class="ltoday" data-act="ltoday">오늘</button>':''}<button data-act="lmon" data-v="-1" aria-label="지난달">${CHL}</button><button data-act="lmon" data-v="1" aria-label="다음 달"${LOG.ym>=cur?' disabled':''}>${CHR}</button></div><div class="lwd" aria-hidden="true">${WD.map(w=>`<span>${w}</span>`).join('')}</div><div class="lgrid">${cells.join('')}</div><section class="ldet" id="ldet"><h3>${sm}월 ${sd}일 ${WD[new Date(sy,sm-1,sd).getDay()]}요일${LOG.sel===TODAY?' <span>오늘</span>':''}</h3>${sel.map(entHTML).join('')||`<p class="lnone">${fut?'아직 안 온 날이에요.':'이날은 뭘 먹었을까요?'}</p>`}${fut?'':`<button class="ladd" data-act="ladd">${sel.length?'이날 먹은 것 더 기록하기':'이날 먹은 것 기록하기'}</button>`}</section></section>
+ return `${prRecHTML()}${oldHTML()}<section class="lcal st" style="--d:3" aria-label="${y}년 ${mo}월 달력"><div class="lmh"><h3>${y}년 ${mo}월</h3>${LOG.ym!==cur||LOG.sel!==TODAY?'<button class="ltoday" data-act="ltoday">오늘</button>':''}<button data-act="lmon" data-v="-1" aria-label="지난달">${CHL}</button><button data-act="lmon" data-v="1" aria-label="다음 달"${LOG.ym>=cur?' disabled':''}>${CHR}</button></div><div class="lwd" aria-hidden="true">${WD.map(w=>`<span>${w}</span>`).join('')}</div><div class="lgrid">${cells.join('')}</div><section class="ldet" id="ldet"><h3>${sm}월 ${sd}일 ${WD[new Date(sy,sm-1,sd).getDay()]}요일${LOG.sel===TODAY?' <span>오늘</span>':''}</h3>${sel.map(entHTML).join('')||`<p class="lnone">${fut?'아직 안 온 날이에요.':'이날은 뭘 먹었을까요?'}</p>`}${fut?'':`<button class="ladd" data-act="ladd">${sel.length?'이날 먹은 것 더 기록하기':'이날 먹은 것 기록하기'}</button>`}</section></section>
  ${(()=>{const past=LOG.ym===cur?+TODAY.slice(8):nd,dn=new Set(meals.map(e=>e.d)).size,tp=top&&top[1]>1?top:null;return `<section class="bento st" style="--d:4" aria-hidden="true"><div class="bn bn1 lqh">${LIQ(dn/past*100)}<b><em class="num">${dn}</em>일</b><span>${past}일 중에<br>집밥 먹은 날</span></div><div class="bn"><b><em class="num">${pics}</em>장</b><span>남긴 사진</span></div><div class="bn"><b><em class="num">${outs}</em>번</b><span>외식·배달</span></div><div class="bn bn4"><span>제일 자주 먹은 요리</span><b>${tp?`${esc(tp[0])} <em class="num">${tp[1]}번</em>`:'아직 겹친 게 없어요'}</b></div></section>`})()}
    <p class="lsum sr6">${sum}</p>
  ${mem}`;
@@ -7826,19 +7832,24 @@ let CHD=ckLoad('omh_chore',{});const chId=(k,d)=>k+'-'+d;
 const chDays=k=>Object.values(CHD).filter(x=>x&&x.k===k&&/^\d{4}-\d\d-\d\d$/.test(x.d)&&x.d<=TODAY).map(x=>x.d).sort().reverse();
 const chAgo=d=>{const n=Math.round((Date.parse(TODAY)-Date.parse(d))/864e5);return n<=0?'오늘':n===1?'어제':n+'일 전'};
 const chMD=d=>{const [y,m,a]=d.split('-').map(Number);return `${y!==+TODAY.slice(0,4)?y+'년 ':''}${m}월 ${a}일`};
-const choreHTML=()=>`<div class="gdl chl st" style="--d:2">${CHORES.map(([k,n,ic])=>{const L=chDays(k),t=L[0]===TODAY;return `<div class="drow"><button type="button" class="chn" data-act="chopen" data-k="${k}" aria-label="${n}, ${L[0]?'마지막 '+chMD(L[0]):'기록 없음'}, 날짜 보기"><span class="dth">${ic}</span><span class="dtx"><b>${n}${IC.chev16}</b><small>${L[0]?`<em>${chAgo(L[0])}</em> · ${chMD(L[0])}`:'아직 기록이 없어요'}</small></span></button><button type="button" class="gda chb" data-act="chdo" data-k="${k}" aria-pressed="${t}" aria-label="${n} ${t?'오늘 기록 취소':'오늘 했어요'}">${t?'완료':'했어요'}</button></div>`}).join('')}</div>`;
+/* 며칠마다: 고른 것이 있으면 그것, 없으면 세 번 넘게 적힌 날짜로 셈한 평소 간격. 지어내지 않는다 */
+const chGap=k=>{const L=chDays(k);return L.length>2?Math.round((Date.parse(L[0])-Date.parse(L[L.length-1]))/864e5/(L.length-1)):0},chSet=k=>+((CHD['set-'+k]||{}).every)||0,chEv=k=>chSet(k)||chGap(k),chN=k=>{const L=chDays(k);return L[0]?Math.round((Date.parse(TODAY)-Date.parse(L[0]))/864e5):-1},chDue=k=>{const e=chEv(k),n=chN(k);return e>0&&n>=e};
+const chWord=()=>{const L=CHORES.filter(c=>chDue(c[0])).map(c=>c[1]);return L.length?`${L[0]}${L.length>1?` 외 ${L.length-1}가지`:''}, 슬슬 해 볼까요?`:'하고 나서 누르면 오늘 날짜로 남아요'};
+const chEvT=e=>e===7?'일주일마다':e===14?'2주마다':e===30?'한 달마다':e===90?'석 달마다':e+'일마다';
+const choreHTML=()=>`<div class="gdl chl st" style="--d:2">${CHORES.map(([k,n,ic])=>{const L=chDays(k),t=L[0]===TODAY;return `<div class="drow"><button type="button" class="chn" data-act="chopen" data-k="${k}" aria-label="${n}, ${L[0]?'마지막 '+chMD(L[0]):'기록 없음'}, 날짜 보기"><span class="dth">${ic}</span><span class="dtx"><b>${n}${IC.chev16}</b><small${chDue(k)?' class="due"':''}>${L[0]?`<em>${chAgo(L[0])}</em> · ${chSet(k)?chEvT(chSet(k)):chGap(k)?`보통 ${chGap(k)}일마다`:chMD(L[0])}`:'아직 기록이 없어요'}</small>${L[0]&&chEv(k)?`<i class="chbr${chDue(k)?' due':''}" aria-hidden="true"><i style="width:${Math.min(100,Math.max(4,chN(k)/chEv(k)*100)).toFixed(0)}%"></i></i>`:''}</span></button><button type="button" class="gda chb" data-act="chdo" data-k="${k}" aria-pressed="${t}" aria-label="${n} ${t?'오늘 기록 취소':'오늘 했어요'}">${t?'완료':'했어요'}</button></div>`}).join('')}</div>`;
 /* 집안일 칸에서는 머리말도 집안일 이야기로 */
-function choreHead(v){const h=v.querySelector('.lt-b h1'),p=v.querySelector('.lt-b .lt-sub2'),on=LOG.mode==='chore';if(!h||!p||on===(h.dataset.ch==='1'))return;if(on){h._o=h.innerHTML;p._o=p.innerHTML;h.dataset.ch='1';h.textContent='언제 했더라?';p.textContent='하고 나서 누르면 오늘 날짜로 남아요'}else{h.dataset.ch='';if(h._o){h.innerHTML=h._o;p.innerHTML=p._o;const n=h.querySelector('.rl');if(n)n.classList.remove('rl')}}}
+function choreHead(v){const h=v.querySelector('.lt-b h1'),p=v.querySelector('.lt-b .lt-sub2'),on=LOG.mode==='chore';if(on&&p&&h&&h.dataset.ch==='1')p.textContent=chWord();if(!h||!p||on===(h.dataset.ch==='1'))return;if(on){h._o=h.innerHTML;p._o=p.innerHTML;h.dataset.ch='1';h.textContent='언제 했더라?';p.textContent=chWord()}else{h.dataset.ch='';if(h._o){h.innerHTML=h._o;p.innerHTML=p._o;const n=h.querySelector('.rl');if(n)n.classList.remove('rl')}}}
 function chPut(k,d,on){const id=chId(k,d),v={k,d,at:Date.now()};CHD=Object.assign({},CHD);if(on)CHD[id]=v;else delete CHD[id];lsSet('omh_chore',CHD);if(DB&&canWrite)wr('chore/'+id,()=>on?DB.doc('chore/'+id).set(v):DB.doc('chore/'+id).delete());chPaint()}
 function chPaint(){if(tab==='log'&&LOG.mode==='chore')render();const w=modal.querySelector('.chs');if(w&&ov.classList.contains('on')){const y=modal.scrollTop;modal.innerHTML=chSheet(w.dataset.k);modal.scrollTop=y}}
 function choreSub(db){db.collection('chore').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const v=d.data();if(v&&typeof v.k==='string'&&typeof v.d==='string')o[d.id]=v});CHD=o;lsSet('omh_chore',CHD);chPaint()},()=>{})}
-function chSheet(k){const c=CHORES.find(x=>x[0]===k),L=chDays(k),gap=L.length>2?Math.round((Date.parse(L[0])-Date.parse(L[L.length-1]))/864e5/(L.length-1)):0;
-  return `<div class="chs" data-k="${k}"><h2>${c[1]}</h2><p class="lead">${L.length?`마지막은 ${chAgo(L[0])}이에요.${gap?` 보통 ${gap}일마다 했어요.`:''}`.replace('어제이에요','어제예요'):'아직 기록이 없어요.'}</p><div class="chd"><label for="chdate">한 날</label><input type="date" id="chdate" value="${TODAY}" max="${TODAY}"><button type="button" class="gda" data-act="chadd" data-k="${k}">남기기</button></div>${L.length?`<ul class="chh">${L.slice(0,60).map(d=>`<li><span><b>${chMD(d)}</b><small>${WD[new Date(d+'T00:00').getDay()]}요일 · ${chAgo(d)}</small></span><button type="button" data-act="chdel" data-k="${k}" data-d="${d}" aria-label="${chMD(d)} 기록 지우기">×</button></li>`).join('')}</ul>`:''}<div class="sheetbar"><button type="button" data-act="close">닫기</button></div></div>`}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,k=b.dataset.k;if(!/^ch(do|open|add|del)$/.test(a))return;const c=CHORES.find(x=>x[0]===k);if(!c)return;
+function chSheet(k){const c=CHORES.find(x=>x[0]===k),L=chDays(k),gap=chGap(k),ev=chSet(k);
+  return `<div class="chs" data-k="${k}"><h2>${c[1]}</h2><p class="lead">${L.length?`마지막은 ${chAgo(L[0])}이에요.${gap?` 보통 ${gap}일마다 했어요.`:''}`.replace('어제이에요','어제예요'):'아직 기록이 없어요.'}</p><div class="chd"><label for="chdate">한 날</label><input type="date" id="chdate" value="${TODAY}" max="${TODAY}"><button type="button" class="gda" data-act="chadd" data-k="${k}">남기기</button></div>${L.includes(plus(-1))||L[0]===TODAY?'':`<button type="button" class="chy" data-act="chadd" data-k="${k}" data-d="${plus(-1)}">어제 했어요</button>`}<div class="chvv"><b>며칠마다 할까요?</b><div role="group" aria-label="며칠마다">${[[0,gap?`알아서 (${gap}일)`:'안 정함'],[7,'1주'],[14,'2주'],[30,'1달'],[90,'3달']].map(([v,t])=>`<button type="button" data-act="chev" data-k="${k}" data-v="${v}" aria-pressed="${ev===v}">${t}</button>`).join('')}</div></div>${L.length?`<ul class="chh">${L.slice(0,60).map(d=>`<li><span><b>${chMD(d)}</b><small>${WD[new Date(d+'T00:00').getDay()]}요일 · ${chAgo(d)}</small></span><button type="button" data-act="chdel" data-k="${k}" data-d="${d}" aria-label="${chMD(d)} 기록 지우기">×</button></li>`).join('')}</ul>`:''}<div class="sheetbar"><button type="button" data-act="close">닫기</button></div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,k=b.dataset.k;if(!/^ch(do|open|add|del|ev)$/.test(a))return;const c=CHORES.find(x=>x[0]===k);if(!c)return;
   if(a==='chopen'){openSheet();modal.innerHTML=chSheet(k);return}
   if(DB&&!canWrite)return fail({code:'invalid_argument'});buzz();
+  if(a==='chev'){const id='set-'+k,v=+b.dataset.v;CHD=Object.assign({},CHD);if(v)CHD[id]={k:'set-'+k,d:'',every:v,at:Date.now()};else delete CHD[id];lsSet('omh_chore',CHD);if(DB&&canWrite)wr('chore/'+id,()=>v?DB.doc('chore/'+id).set(CHD[id]):DB.doc('chore/'+id).delete());chPaint();return}
   if(a==='chdo'){const on=chDays(k)[0]!==TODAY;chPut(k,TODAY,on);toast(on?`${c[1]}, 오늘 했어요`:'오늘 기록을 지웠어요',()=>chPut(k,TODAY,!on))}
-  else if(a==='chadd'){const d=(byId('chdate')||{}).value||'';if(!/^\d{4}-\d\d-\d\d$/.test(d)||d>TODAY)return toast('오늘이나 지난 날짜를 골라 주세요');if(chDays(k).includes(d))return toast('그날은 벌써 남겨 뒀어요');chPut(k,d,true);toast(`${chMD(d)}로 남겼어요`,()=>chPut(k,d,false))}
+  else if(a==='chadd'){const d=b.dataset.d||(byId('chdate')||{}).value||'';if(!/^\d{4}-\d\d-\d\d$/.test(d)||d>TODAY)return toast('오늘이나 지난 날짜를 골라 주세요');if(chDays(k).includes(d))return toast('그날은 벌써 남겨 뒀어요');chPut(k,d,true);toast(`${chMD(d)}로 남겼어요`,()=>chPut(k,d,false))}
   else if(a==='chdel'){const d=b.dataset.d;chPut(k,d,false);toast(`${chMD(d)} 기록을 지웠어요`,()=>chPut(k,d,true))}});
 function dishHTML(E){const M=new Map();E.forEach(e=>{if(e.kind!=='meal'||OUTN.has(e.r))return;let o=M.get(e.r);if(!o)M.set(e.r,o={n:e.r,c:0,s:0,k:0,at:0,d:'',ph:''});o.c++;if(e.star){o.s+=e.star;o.k++}if((e.at||0)>=o.at){o.at=e.at||0;o.d=e.d}if(e.phs[0])o.ph=e.phs[0]});
   const L=[...M.values()],av=o=>o.k?o.s/o.k:0;if(!L.length)return '<p class="empty st" style="--d:2">아직 기록이 없어요. ‘다 먹었어요’를 누르면 뭘 몇 번 먹었는지 쌓여요.</p>';
@@ -13851,5 +13862,17 @@ ul.shop li .sh-top label:active{opacity:.6}
 ul.shop input[type=checkbox]{flex:none}
 .shn .shq{font-size:16px}
 @media(max-width:350px){ul.shop .shn{font-size:16px}ul.shop .shtx{padding-left:32px}ul.shop .shn .emj{width:26px;height:26px;font-size:20px!important}#view ul.shop li .sh-top{gap:0}#view ul.shop li .sh-top label{gap:8px}.shx.shx{width:32px!important}}
+/* 집안일 주기 */
+.dtx small.due,.dtx small.due em{color:var(--greenink);font-weight:600}
+.chbr{display:block;height:5px;margin-top:7px;max-width:150px;border-radius:3px;background:#F2F4F6;overflow:hidden}
+.chbr>i{display:block;height:100%;border-radius:3px;background:#B0B8C1}.chbr.due>i{background:var(--greenfill)}
+.chy{width:100%;min-height:48px;margin-top:10px;border:0;border-radius:14px;background:#F2F4F6;color:var(--ink);font-family:inherit;font-size:15px;font-weight:600}
+.chvv{margin-top:22px}.chvv b{display:block;margin-bottom:10px;font-size:15px;font-weight:700}
+.chvv div{display:flex;flex-wrap:wrap;gap:6px}.chvv button{flex:1 1 auto;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:#F2F4F6;color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;white-space:nowrap}
+.chvv button[aria-pressed=true]{background:#333D4B;color:#fff}
+/* 지난 오늘 */
+.lold{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;margin:0 0 14px;padding:10px 16px 10px 12px;border:0;border-radius:20px;background:#fff;color:var(--ink);font-family:inherit;text-align:left}
+.lold>span:nth-child(2){flex:1;min-width:0}.lold small{display:block;font-size:13px;color:var(--mute)}.lold b{display:block;margin-top:2px;font-size:17px;font-weight:700;word-break:keep-all}
+.lold>svg{flex:none;color:var(--mute)}
 </style>
 </body></html>
